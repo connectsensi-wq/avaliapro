@@ -313,10 +313,26 @@ export async function emitInvoiceNfse(
     company.simples_regime
   );
 
-  const hasPisCofins = pisValue > 0 || cofinsValue > 0;
+  const hasPis = pisValue > 0;
+  const hasCofins = cofinsValue > 0;
+  const hasPisCofins = hasPis || hasCofins;
   const hasCsll = csllValue > 0;
   const tpRetPisCofins =
-    hasPisCofins && hasCsll ? "1" : hasPisCofins ? "3" : "2";
+    hasPis && hasCofins && hasCsll
+      ? "3"
+      : hasPis && hasCofins
+        ? "4"
+        : hasPis && hasCsll
+          ? "5"
+          : hasCofins && hasCsll
+            ? "6"
+            : hasCofins
+              ? "7"
+              : hasCsll
+                ? "8"
+                : hasPis
+                  ? "9"
+                  : "0";
 
   const tribIssqn = (serviceRow?.trib_issqn ??
     (invoice.operation_nature === "imune"
@@ -382,6 +398,11 @@ export async function emitInvoiceNfse(
     company.state?.toString() ||
     "PE"
   ).toUpperCase();
+
+  // Regra E1521 (Anexo VII LC 214/2025): se o local da prestação diferir do município da empresa emissora,
+  // utiliza automaticamente cIndOp = 030102 (serviço prestado presencialmente no local da prestação).
+  const effectiveCIndOp =
+    servicePrestMunCode !== companyMunCode ? "030102" : svcCodes.cIndOp;
 
   let signedPayloadXml = "";
 
@@ -451,7 +472,7 @@ export async function emitInvoiceNfse(
         ? {
             finNFSe: "0",
             indFinal: "0",
-            cIndOp: svcCodes.cIndOp,
+            cIndOp: effectiveCIndOp,
             indDest: "0",
             cst: svcCodes.cstIbsCbs,
             cClassTrib: svcCodes.cClassTrib,
@@ -558,7 +579,7 @@ export async function emitInvoiceNfse(
         ? {
             finNFSe: "0",
             indFinal: "0",
-            cIndOp: svcCodes.cIndOp,
+            cIndOp: effectiveCIndOp,
             indDest: "0",
             cst: svcCodes.cstIbsCbs,
             cClassTrib: svcCodes.cClassTrib,
@@ -676,14 +697,28 @@ export async function emitInvoiceNfse(
   }
 
   // Rejeitada -> mantem Invoice salva sem gerar AR/AP
-  const errors = response.errors ?? [];
+  const errors = (response.errors ?? []) as Array<{
+    Codigo?: string;
+    Descricao?: string;
+    Complemento?: string;
+    codigo?: string;
+    descricao?: string;
+    complemento?: string;
+  }>;
   const firstError = errors[0];
-  const rejCode = firstError?.Codigo || "REJEITADA";
+  const rejCode = firstError?.Codigo || firstError?.codigo || "REJEITADA";
   const rejMsg =
     errors
-      .map((e) => `${e.Codigo ? `[${e.Codigo}] ` : ""}${e.Descricao}`)
+      .map((e) => {
+        const c = e.Codigo || e.codigo || "";
+        const d = e.Descricao || e.descricao || "";
+        const comp = e.Complemento || e.complemento || "";
+        const body = [d, comp].filter(Boolean).join(" — ");
+        return `${c ? `[${c}] ` : ""}${body}`.trim();
+      })
+      .filter(Boolean)
       .join(" | ") ||
-    "Prefeitura não autorizou a NFS-e.";
+    "Prefeitura não autorizou a NFS-e (sem mensagem detalhada).";
 
   await db.invoice.update({
     where: { id: invoice.id },
@@ -873,9 +908,24 @@ export async function cancelInvoiceNfse(
     );
 
     if (!cancelResult.ok) {
+      const cancelErrors = (cancelResult.errors ?? []) as Array<{
+        Codigo?: string;
+        Descricao?: string;
+        Complemento?: string;
+        codigo?: string;
+        descricao?: string;
+        complemento?: string;
+      }>;
       const errMsg =
-        (cancelResult.errors ?? [])
-          .map((e) => `${e.Codigo ? `[${e.Codigo}] ` : ""}${e.Descricao}`)
+        cancelErrors
+          .map((e) => {
+            const c = e.Codigo || e.codigo || "";
+            const d = e.Descricao || e.descricao || "";
+            const comp = e.Complemento || e.complemento || "";
+            const body = [d, comp].filter(Boolean).join(" — ");
+            return `${c ? `[${c}] ` : ""}${body}`.trim();
+          })
+          .filter(Boolean)
           .join(" | ") ||
         "Prefeitura rejeitou o cancelamento da NFS-e.";
       throw new Error(`Cancelamento rejeitado pela prefeitura: ${errMsg}`);

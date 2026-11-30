@@ -22,12 +22,18 @@ export class TinusOlindaProvider implements NfseProvider {
       credentials,
     });
 
+    const mappedErrors = (res.parsed.errors ?? []).map((e) => ({
+      Codigo: e.codigo,
+      Descricao: e.descricao,
+      Complemento: e.complemento,
+    }));
+
     return {
       ok: res.parsed.ok,
       httpStatus: res.httpStatus,
       accessKey: res.parsed.accessKey,
       nfseXml: res.parsed.nfseXml,
-      errors: res.parsed.errors,
+      errors: mappedErrors,
       rawResponse: {
         httpStatus: res.httpStatus,
         nfseNumber: res.parsed.nfseNumber,
@@ -50,11 +56,17 @@ export class TinusOlindaProvider implements NfseProvider {
       credentials,
     });
 
+    const mappedErrors = (res.parsed.errors ?? []).map((e) => ({
+      Codigo: e.codigo,
+      Descricao: e.descricao,
+      Complemento: e.complemento,
+    }));
+
     return {
       ok: res.parsed.ok && Boolean(res.parsed.cancelled),
       httpStatus: res.httpStatus,
       eventoXml: res.parsed.outputXml,
-      errors: res.parsed.errors,
+      errors: mappedErrors,
       rawResponse: {
         httpStatus: res.httpStatus,
         cancelled: res.parsed.cancelled,
