@@ -11,7 +11,7 @@ import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, Command
 import { Checkbox } from "../ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Textarea } from "../ui/textarea";
-import { Plus, Trash2, Lock, Search, FileText, UserCheck, Calculator } from "lucide-react";
+import { Plus, Trash2, Lock, Search, FileText, UserCheck, Calculator, Send, Save, AlertTriangle } from "lucide-react";
 import { Invoice, InvoiceServiceItem } from "@/src/types/invoice";
 import { Client } from "@/src/types/client";
 import { Professional } from "@/src/types/professional";
@@ -110,13 +110,25 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     }
   }, [invoice, clients]);
 
+  const selectedService = useMemo(
+    () => services.find((s) => s.code.toString() === formData.service_code) || null,
+    [services, formData.service_code]
+  );
+
   const handleClientChange = (clientId: string) => {
     const client = clients.find(c => c.id === clientId);
     setSelectedClient(client || null);
 
+    const clientIssRetained = Boolean(client?.iss_retained);
+    const nextTaxRate = clientIssRetained
+      ? (client?.iss_retained_rate ?? 5)
+      : (selectedService?.default_iss_rate ?? formData.tax_rate ?? 2);
+
     setFormData(prev => ({
       ...prev,
-      client_id: clientId
+      client_id: clientId,
+      tax_retained: clientIssRetained,
+      tax_rate: nextTaxRate,
     }));
 
     if (client?.document_type === "cpf" || client?.is_simple_national_optant) {
@@ -128,24 +140,40 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
         pis_pasep_percentage: 0,
         other_retentions_percentage: 0,
       });
-    } else {
+    } else if (client) {
+      const irrfPct = client.retain_irrf !== false ? (client.irrf_rate ?? 1.5) : 0;
+      const csllPct = client.retain_csll !== false ? (client.csll_rate ?? 1) : 0;
+      const cofinsPct = client.retain_cofins !== false ? (client.cofins_rate ?? 3) : 0;
+      const pisPct = client.retain_pis !== false ? (client.pis_rate ?? 0.65) : 0;
+      const inssPct = client.retain_inss ? (client.inss_rate ?? 0) : 0;
+      const csrfPct = round2(csllPct + cofinsPct + pisPct);
+
       setRetentions({
-        inss_percentage: invoice?.retentions?.inss_percentage ?? 0,
-        irpj_percentage: invoice?.retentions?.irpj_percentage ?? 1.5,
-        csll_percentage: invoice?.retentions?.csll_percentage ?? 1,
-        cofins_percentage: invoice?.retentions?.cofins_percentage ?? 3,
-        pis_pasep_percentage: invoice?.retentions?.pis_pasep_percentage ?? 0.65,
-        other_retentions_percentage: invoice?.retentions?.other_retentions_percentage ?? 4.65,
+        inss_percentage: inssPct,
+        irpj_percentage: irrfPct,
+        csll_percentage: csllPct,
+        cofins_percentage: cofinsPct,
+        pis_pasep_percentage: pisPct,
+        other_retentions_percentage: csrfPct,
       });
     }
   };
 
   const handleServiceChange = (serviceCode: string) => {
     const service = services.find(s => s.code.toString() === serviceCode);
-    setFormData(prevData => ({
-      ...prevData,
-      service_code: serviceCode,
-    }));
+    setFormData(prevData => {
+      const keepClientRetained = Boolean(selectedClient?.iss_retained);
+      const issRetained = keepClientRetained || Boolean(service?.default_iss_retained);
+      const nextRate = keepClientRetained
+        ? (selectedClient?.iss_retained_rate ?? 5)
+        : (service?.default_iss_rate ?? prevData.tax_rate);
+      return {
+        ...prevData,
+        service_code: serviceCode,
+        tax_retained: issRetained,
+        tax_rate: nextRate,
+      };
+    });
   };
 
   const handleProfessionalChange = (professionalId: string) => {
@@ -221,18 +249,18 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     } as AccountsPayable;
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const isNewOrDraftOrRejected =
+    !invoice ||
+    invoice.fiscal_status === "draft" ||
+    invoice.fiscal_status === "rejected";
+
+  const submitInvoice = async (emitNfse: boolean) => {
     if (isSaving) return;
 
     setIsSaving(true);
-    const requiredFields = [
-      "invoice_number",
-      "issue_date",
-      "operation_nature",
-      "service_code",
-      "service_location",
-    ];
+    const requiredFields = isNewOrDraftOrRejected
+      ? ["issue_date", "operation_nature", "service_code", "service_location"]
+      : ["invoice_number", "issue_date", "operation_nature", "service_code", "service_location"];
 
     const emptyField = requiredFields.find(
       (field) => !formData[field as keyof typeof formData]
@@ -240,6 +268,12 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
 
     if (emptyField) {
       toast.error("Preencha todos os campos obrigatórios antes de salvar.");
+      setIsSaving(false);
+      return;
+    }
+
+    if (!formData.client_id) {
+      toast.error("Selecione o Tomador do Serviço antes de salvar.");
       setIsSaving(false);
       return;
     }
@@ -252,6 +286,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
 
     const invoicePartial: Partial<Invoice> = {
       ...formData,
+      emit_nfse: emitNfse,
       is_substitute: toYesNoEnum(formData.is_substitute),
       from_rps: toYesNoEnum(formData.from_rps),
       operation_nature: formData.operation_nature as OperationNature,
@@ -289,8 +324,23 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitInvoice(isNewOrDraftOrRejected);
+  };
+
   return (
     <form onSubmit={handleSubmit} className="space-y-5 font-sans text-foreground">
+      {invoice?.fiscal_status === "rejected" && invoice.rejection_message && (
+        <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold">Motivo da rejeição anterior pela Prefeitura:</p>
+            <p className="mt-0.5 break-words">{invoice.rejection_message}</p>
+          </div>
+        </div>
+      )}
+
       {/* Card Dados Básicos */}
       <Card className="bg-card border-border rounded-xl shadow-inner">
         <CardHeader className="pb-2 border-b border-border">
@@ -301,15 +351,15 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
         <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="invoice_number" className="text-xs font-medium text-muted-foreground">
-              Número do Documento *
+              Número do Documento {isNewOrDraftOrRejected ? "(Automático ao emitir)" : "*"}
             </Label>
             <Input
               id="invoice_number"
-              type="number"
+              type="text"
               value={formData.invoice_number}
               onChange={(e) => setFormData({ ...formData, invoice_number: e.target.value })}
-              required
-              placeholder="Ex: 1042"
+              required={!isNewOrDraftOrRejected}
+              placeholder={isNewOrDraftOrRejected ? "Gerado automaticamente pela Prefeitura" : "Ex: 1042"}
               className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
             />
           </div>
@@ -495,11 +545,17 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                 <Checkbox
                   id="tax_retained"
                   checked={formData.tax_retained}
-                  onCheckedChange={(checked) => setFormData({ ...formData, tax_retained: checked as boolean })}
+                  onCheckedChange={(checked) => {
+                    const isRet = Boolean(checked);
+                    const nextRate = isRet
+                      ? (selectedClient?.iss_retained_rate ?? 5)
+                      : (selectedService?.default_iss_rate ?? 2);
+                    setFormData({ ...formData, tax_retained: isRet, tax_rate: nextRate });
+                  }}
                   className="data-[state=checked]:bg-sidebar-primary data-[state=checked]:text-primary-foreground border-border"
                 />
                 <Label htmlFor="tax_retained" className="text-xs font-semibold text-foreground cursor-pointer">
-                  Imposto ISS Retido na Fonte
+                  Imposto ISS Retido na Fonte ({formData.tax_retained ? `Alíquota ${formData.tax_rate}%` : "Não retido"})
                 </Label>
               </div>
 
@@ -559,10 +615,45 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                 </div>
               </div>
 
-              {currentService.description && (
-                <div className="p-3 bg-secondary/40 border border-border rounded-xl">
-                  <Label className="text-[11px] text-muted-foreground">Descrição do Serviço</Label>
-                  <p className="text-sm font-semibold text-foreground">{currentService.description}</p>
+              {selectedService && (
+                <div className="p-3.5 bg-secondary/40 border border-border rounded-xl space-y-2">
+                  <Label className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                    Parâmetros Fiscais do Serviço ({selectedService.code} — {selectedService.description})
+                  </Label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
+                    <div>
+                      <span className="text-muted-foreground block">cTribNac</span>
+                      <strong className="text-foreground">{selectedService.c_trib_nac || "Auto"}</strong>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">cTribMun</span>
+                      <strong className="text-foreground">{selectedService.c_trib_mun || "-"}</strong>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">NBS</span>
+                      <strong className="text-foreground">{selectedService.c_nbs || "123012100"}</strong>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">CNAE</span>
+                      <strong className="text-foreground">{selectedService.cnae || "8630503"}</strong>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">cIndOp (RTC)</span>
+                      <strong className="text-foreground">{selectedService.c_ind_op || "100301"}</strong>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">CST IBS/CBS</span>
+                      <strong className="text-foreground">{selectedService.cst_ibs_cbs || "000"}</strong>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">cClassTrib</span>
+                      <strong className="text-foreground">{selectedService.c_class_trib || "000001"}</strong>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground block">ISS Padrão</span>
+                      <strong className="text-foreground">{selectedService.default_iss_rate ?? 2}%</strong>
+                    </div>
+                  </div>
                 </div>
               )}
             </CardContent>
@@ -936,10 +1027,34 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-muted-foreground">Valor do ISS</Label>
+                    <Label className="text-[11px] text-muted-foreground">Valor do ISS {formData.tax_retained ? "(Retido)" : "(Próprio)"}</Label>
                     <div className="h-10 px-3 py-2 border border-border rounded-xl bg-background flex items-center font-mono font-bold text-primary text-sm">
                       R$ {toBRLDecimal(issAmount.toFixed(2))}
                     </div>
+                  </div>
+                </div>
+
+                {/* Painel Resumo Líquido (estilo comercial) */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3.5 rounded-xl bg-secondary/60 border border-border text-xs font-mono">
+                  <div>
+                    <span className="text-[10px] text-muted-foreground block uppercase">Valor Bruto</span>
+                    <strong className="text-sm text-foreground">R$ {toBRLDecimal(totalServiceValue.toFixed(2))}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-muted-foreground block uppercase">Retenções Federais</span>
+                    <strong className="text-sm text-orange-500">- R$ {toBRLDecimal(totalRetentions.toFixed(2))}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-muted-foreground block uppercase">ISS Retido</span>
+                    <strong className="text-sm text-orange-500">
+                      - R$ {toBRLDecimal((formData.tax_retained ? issAmount : 0).toFixed(2))}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-muted-foreground block uppercase">Valor Líquido (AR)</span>
+                    <strong className="text-sm text-emerald-500 font-extrabold">
+                      R$ {toBRLDecimal(Math.max(0, round2(totalServiceValue - totalRetentions - (formData.tax_retained ? issAmount : 0))).toFixed(2))}
+                    </strong>
                   </div>
                 </div>
               </div>
@@ -979,13 +1094,38 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
             <Lock className="w-4 h-4 mr-2" />
             Atualizar Nota Fiscal
           </Button>
+        ) : isNewOrDraftOrRejected ? (
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSaving}
+              onClick={() => submitInvoice(false)}
+              className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold px-4"
+            >
+              <Save className="w-3.5 h-3.5 mr-1.5" />
+              {isSaving ? "Salvando..." : "Salvar Rascunho"}
+            </Button>
+            <Button
+              type="submit"
+              disabled={isSaving}
+              className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none"
+            >
+              <Send className="w-3.5 h-3.5 mr-1.5" />
+              {isSaving
+                ? "Transmitindo à Prefeitura..."
+                : invoice?.fiscal_status === "rejected"
+                  ? "Salvar e Reenviar NFS-e"
+                  : "Salvar e Emitir NFS-e"}
+            </Button>
+          </>
         ) : (
           <Button
             type="submit"
             disabled={isSaving}
             className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none"
           >
-            {isSaving ? "Salvando..." : invoice ? "Atualizar" : "Emitir"} Nota Fiscal
+            {isSaving ? "Salvando..." : "Atualizar Nota Fiscal"}
           </Button>
         )}
       </div>

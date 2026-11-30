@@ -241,22 +241,24 @@ export default function Services() {
           setEditingService(null);
         }}
       >
-        <DialogContent className="sm:max-w-md bg-card border-border text-popover-foreground shadow-2xl rounded-2xl p-6">
-          <DialogHeader className="border-b border-slate-300 pb-3">
+        <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col bg-card border-border text-popover-foreground shadow-2xl rounded-2xl p-6 overflow-hidden">
+          <DialogHeader className="border-b border-slate-300 pb-3 shrink-0">
             <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
               <FileText className="w-5 h-5 text-primary" />
-              {editingService?.id ? "Editar Serviço" : "Novo Serviço"}
+              {editingService?.id ? "Editar Serviço & Parâmetros Fiscais" : "Novo Serviço & Parâmetros Fiscais"}
             </DialogTitle>
           </DialogHeader>
 
-          <ServiceForm
-            service={editingService}
-            onSave={handleSave}
-            onCancel={() => {
-              setShowForm(false);
-              setEditingService(null);
-            }}
-          />
+          <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
+            <ServiceForm
+              service={editingService}
+              onSave={handleSave}
+              onCancel={() => {
+                setShowForm(false);
+                setEditingService(null);
+              }}
+            />
+          </div>
         </DialogContent>
       </Dialog>
 

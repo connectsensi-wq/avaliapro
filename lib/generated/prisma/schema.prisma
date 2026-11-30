@@ -121,12 +121,30 @@ enum AccountsPayableStatus {
   cancelled
 }
 
+enum FiscalProvider {
+  TINUS_OLINDA
+  SEFIN_NACIONAL
+}
+
+enum FiscalEnvironment {
+  homologacao
+  producao
+}
+
+enum FiscalStatus {
+  draft
+  processing
+  authorized
+  rejected
+  cancelled
+}
+
 // =============================
 // MODELS
 // =============================
 
 model Company {
-  id                     String       @id @default(uuid())
+  id                     String            @id @default(uuid())
   code                   String
   document               String
   document_type          DocumentType
@@ -140,13 +158,22 @@ model Company {
   city                   String?
   cep                    String?
   state                  State?
-  state_registration     String?
   municipal_registration String?
+  municipality_code      String?
+  fiscal_provider        FiscalProvider    @default(TINUS_OLINDA)
+  fiscal_environment     FiscalEnvironment @default(homologacao)
+  simples_optant         Boolean           @default(false)
+  simples_regime         Int?
+  special_tax_regime     Int?
+  cnae                   String?
+  rps_series             String            @default("1")
+  last_rps_number        Int               @default(0)
+  enable_ibs_cbs         Boolean           @default(true)
   ddd                    String?
   phone                  String?
   email                  String?
   constitution_date      DateTime?
-  status                 Status       @default(active)
+  status                 Status            @default(active)
 
   created_by String?
   updated_by String?
@@ -158,8 +185,36 @@ model Company {
   invoices            Invoice[]
   accounts_receivable AccountsReceivable[]
   accounts_payable    AccountsPayable[]
+  certificates        CompanyCertificate[]
 
   @@map("companies")
+}
+
+model CompanyCertificate {
+  id              String   @id @default(uuid())
+  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyId       String
+  label           String?
+  subject_cn      String
+  cnpj_cert       String?
+  serial_number   String
+  issuer          String?
+  valid_from      DateTime
+  valid_to        DateTime
+  pfx_ciphertext  String   @db.Text
+  pfx_iv          String
+  pfx_auth_tag    String
+  pass_ciphertext String   @db.Text
+  pass_iv         String
+  pass_auth_tag   String
+  is_active       Boolean  @default(true)
+
+  created_by String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([companyId, is_active])
+  @@map("company_certificates")
 }
 
 model Professional {
@@ -232,11 +287,27 @@ model Client {
   state                     State?
   state_registration        String?
   municipal_registration    String?
+  municipality_code         String?
   ddd                       String?
   phone                     String?
   email                     String?
   is_simple_national_optant Boolean      @default(false)
-  status                    Status       @default(active)
+
+  // 🔹 Retenções Tributárias do Tomador (pré-listadas)
+  iss_retained      Boolean @default(false)
+  iss_retained_rate Float   @default(5)
+  retain_irrf       Boolean @default(true)
+  irrf_rate         Float   @default(1.5)
+  retain_csll       Boolean @default(true)
+  csll_rate         Float   @default(1)
+  retain_cofins     Boolean @default(true)
+  cofins_rate       Float   @default(3)
+  retain_pis        Boolean @default(true)
+  pis_rate          Float   @default(0.65)
+  retain_inss       Boolean @default(false)
+  inss_rate         Float   @default(0)
+
+  status Status @default(active)
 
   created_by String?
   updated_by String?
@@ -294,6 +365,25 @@ model Invoice {
   observations String?
   status       InvoiceStatus @default(regular)
   locked       Boolean?
+
+  // 🔹 Campos Fiscais NFS-e (null em notas históricas/legadas)
+  fiscal_status       FiscalStatus?
+  fiscal_provider     FiscalProvider?
+  fiscal_environment  FiscalEnvironment?
+  access_key          String?
+  nfse_number         String?
+  verification_code   String?
+  rps_series          String?
+  protocol            String?
+  rejection_code      String?
+  rejection_message   String?            @db.Text
+  dps_xml             String?            @db.Text
+  nfse_xml            String?            @db.Text
+  cancellation_code   String?
+  cancellation_reason String?            @db.Text
+  cancellation_xml    String?            @db.Text
+  emitted_at          DateTime?
+  cancelled_at        DateTime?
 
   created_by String?
   updated_by String?
@@ -425,9 +515,40 @@ model Specialty {
 }
 
 model Service {
-  id          String @id @default(uuid())
-  code        Int
-  description String
+  id                   String  @id @default(uuid())
+  code                 Int
+  description          String
+  c_trib_nac           String?
+  c_trib_mun           String?
+  c_nbs                String?
+  cnae                 String?
+  default_iss_rate     Float?
+  default_iss_retained Boolean @default(false)
+
+  // 🔹 Tributação Municipal (ISSQN)
+  trib_issqn        Int     @default(1)
+  tp_imunidade      Int?
+  c_pais_result     String?
+  exig_susp_type    Int?
+  exig_susp_process String?
+  bm_code           String?
+  bm_red_bc         Float?
+  bm_red_pct        Float?
+
+  // 🔹 Tributação Federal e IBS/CBS (RTC)
+  pis_cofins_cst String?
+  pis_rate       Float?
+  cofins_rate    Float?
+  c_ind_op       String?
+  cst_ibs_cbs    String?
+  c_class_trib   String?
+
+  // 🔹 Valor Aproximado dos Tributos (Lei 12.741/2012)
+  tot_trib_mode Int    @default(4)
+  tot_trib_fed  Float?
+  tot_trib_est  Float?
+  tot_trib_mun  Float?
+  tot_trib_sn   Float?
 
   created_by String?
   updated_by String?

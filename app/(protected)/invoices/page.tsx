@@ -17,14 +17,16 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/utils";
 import { Client } from "@/src/types/client";
 import { Company } from "@/src/types/company";
 import { Service } from "@/src/types/entities";
-import { InvoiceStatus } from "@/src/types/enums";
 import { Invoice } from "@/src/types/invoice";
 import { Professional } from "@/src/types/professional";
-import { AlertTriangle, ArrowDownFromLine, FileText, Plus, ReceiptText } from "lucide-react";
+import { AlertTriangle, ArrowDownFromLine, FileText, Plus, ReceiptText, XCircle } from "lucide-react";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 
@@ -35,6 +37,11 @@ export default function InvoicesPage() {
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
   const [deletingInvoice, setDeletingInvoice] = useState<Invoice | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [emittingInvoiceId, setEmittingInvoiceId] = useState<string | null>(null);
+  const [cancellingInvoice, setCancellingInvoice] = useState<Invoice | null>(null);
+  const [cancelReasonCode, setCancelReasonCode] = useState<string>("1");
+  const [cancelReasonText, setCancelReasonText] = useState<string>("");
+  const [isCancelling, setIsCancelling] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
   const [clients, setClients] = useState<Client[]>([]);
@@ -64,9 +71,12 @@ export default function InvoicesPage() {
 
         const companyFiltered = (companyData as Company[]).find((c) => c.id === companyId);
 
-        const sortedInvoices = [...(invoicesData as Invoice[])].sort(
-          (a, b) => Number(b.invoice_number) - Number(a.invoice_number)
-        );
+        const sortedInvoices = [...(invoicesData as Invoice[])].sort((a, b) => {
+          const da = new Date(a.issue_date).getTime();
+          const db = new Date(b.issue_date).getTime();
+          if (db !== da) return db - da;
+          return (Number(b.invoice_number) || 0) - (Number(a.invoice_number) || 0);
+        });
 
         setInvoices(sortedInvoices);
         setClients(clientsData as Client[]);
@@ -150,71 +160,126 @@ export default function InvoicesPage() {
         companyId: selectedCompanyId,
       };
 
-      if (editingInvoice) {
-        const res = await fetch(`/api/invoice/${editingInvoice.id}`, {
-          method: "PUT",
-          body: JSON.stringify(dataToSave),
-          headers: { "Content-Type": "application/json" },
-        });
+      const res = editingInvoice
+        ? await fetch(`/api/invoice/${editingInvoice.id}`, {
+            method: "PUT",
+            body: JSON.stringify(dataToSave),
+            headers: { "Content-Type": "application/json" },
+          })
+        : await fetch(`/api/invoice`, {
+            method: "POST",
+            body: JSON.stringify(dataToSave),
+            headers: { "Content-Type": "application/json" },
+          });
 
-        if (!res.ok) throw new Error("Erro ao editar invoice");
-
-        const updated = await res.json();
-        setInvoices((prev) => prev.map((inv) => (inv.id === updated.id ? updated : inv)));
-      } else {
-        const res = await fetch(`/api/invoice`, {
-          method: "POST",
-          body: JSON.stringify(dataToSave),
-          headers: { "Content-Type": "application/json" },
-        });
-
-        if (!res.ok) throw new Error("Erro ao salvar invoice");
-        const created = await res.json();
-        setInvoices((prev) =>
-          [created, ...prev].sort(
-            (a, b) => Number(b.invoice_number) - Number(a.invoice_number)
-          )
-        );
+      const payload = await res.json();
+      if (!res.ok) {
+        throw new Error(payload?.error || "Erro ao salvar nota fiscal");
       }
 
       await loadData();
-      toast.success(`Nota Fiscal de serviço ${editingInvoice ? "atualizada" : "emitida"} com sucesso!`);
+
+      const fiscalResult = payload?.fiscal_result;
+      if (fiscalResult) {
+        if (fiscalResult.fiscalStatus === "authorized") {
+          toast.success(
+            `NFS-e #${fiscalResult.nfseNumber} autorizada pela Prefeitura! Contas a Receber e Pagar geradas.`
+          );
+        } else if (fiscalResult.fiscalStatus === "rejected") {
+          toast.error(
+            `Nota salva como REJEITADA (sem gerar AR/AP): ${fiscalResult.rejectionMessage || "Verifique os dados e clique em Reenviar."}`,
+            { duration: 9000 }
+          );
+        } else if (fiscalResult.fiscalStatus === "draft") {
+          toast.success("Rascunho salvo com sucesso (sem gerar AR/AP).");
+        }
+      } else {
+        toast.success(
+          `Nota Fiscal de serviço ${editingInvoice ? "atualizada" : "salva"} com sucesso!`
+        );
+      }
+
       setShowForm(false);
       setEditingInvoice(null);
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      toast.error("Erro ao salvar nota fiscal.");
+      toast.error(err?.message || "Erro ao salvar nota fiscal.");
     }
   };
 
-  const handleStatusChange = useCallback(
-    async (invoiceId: string, newStatus: string) => {
+  const handleEmitInvoice = useCallback(
+    async (invoice: Invoice) => {
+      setEmittingInvoiceId(invoice.id);
       try {
-        const res = await fetch(`/api/invoice/${invoiceId}/status`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: newStatus }),
+        const res = await fetch(`/api/invoice/${invoice.id}/emit`, {
+          method: "POST",
         });
-
+        const data = await res.json();
         if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          throw new Error(body?.error || "Erro ao atualizar status");
+          throw new Error(data?.error || "Erro ao transmitir NFS-e à Prefeitura.");
         }
 
-        setInvoices((prev) =>
-          prev.map((inv) =>
-            inv.id === invoiceId ? { ...inv, status: newStatus as InvoiceStatus } : inv
-          )
-        );
+        await loadData();
 
-        toast.success("Status atualizado com sucesso!");
-      } catch (error) {
-        console.error(error);
-        toast.error(String(error));
+        if (data.fiscalStatus === "authorized") {
+          toast.success(
+            `NFS-e #${data.nfseNumber} autorizada pela Prefeitura! Contas a Receber e Pagar geradas.`
+          );
+        } else {
+          toast.error(
+            `Rejeitada pela Prefeitura: ${data.rejectionMessage || "Verifique os dados e tente novamente."}`,
+            { duration: 9000 }
+          );
+        }
+      } catch (err: any) {
+        console.error(err);
+        toast.error(err?.message || "Erro ao emitir NFS-e.");
+      } finally {
+        setEmittingInvoiceId(null);
       }
     },
-    []
+    [loadData]
   );
+
+  const handleOpenCancelModal = useCallback((invoice: Invoice) => {
+    setCancellingInvoice(invoice);
+    setCancelReasonCode("1");
+    setCancelReasonText("");
+  }, []);
+
+  const handleConfirmCancel = async () => {
+    if (!cancellingInvoice) return;
+    if (cancelReasonText.trim().length < 5) {
+      toast.error("Informe uma justificativa de cancelamento (mínimo 5 caracteres).");
+      return;
+    }
+
+    setIsCancelling(true);
+    try {
+      const res = await fetch(`/api/invoice/${cancellingInvoice.id}/cancel-nfse`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reasonCode: cancelReasonCode,
+          reasonText: cancelReasonText.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || "Erro ao cancelar NFS-e.");
+      }
+
+      toast.success(data.message || "NFS-e cancelada com sucesso!");
+      setCancellingInvoice(null);
+      setCancelReasonText("");
+      await loadData();
+    } catch (err: any) {
+      console.error("Erro ao cancelar NFS-e:", err);
+      toast.error(err?.message || "Erro ao cancelar NFS-e.");
+    } finally {
+      setIsCancelling(false);
+    }
+  };
 
   const handleView = useCallback(async (id: string) => {
     try {
@@ -406,8 +471,10 @@ export default function InvoicesPage() {
               invoice={invoice}
               professionals={memoProfessionals}
               company={memoCompany}
+              isEmitting={emittingInvoiceId === invoice.id}
               onEdit={handleEdit}
-              onStatusChange={handleStatusChange}
+              onEmit={handleEmitInvoice}
+              onCancel={handleOpenCancelModal}
               onDelete={setDeletingInvoice}
             />
           ))
@@ -487,10 +554,10 @@ export default function InvoicesPage() {
               Excluir Nota Fiscal
             </AlertDialogTitle>
             <AlertDialogDescription className="text-xs text-muted-foreground pt-1.5 leading-relaxed">
-              Tem certeza que deseja excluir a NFS-e #
+              Tem certeza que deseja excluir o rascunho da NFS-e #
               <strong className="text-foreground"> {deletingInvoice?.invoice_number}</strong>?
               <br /><br />
-              <span className="text-destructive font-medium">Atenção:</span> Esta ação é irreversível e excluirá em cascata todas as dependências geradas por esta nota (contas a receber, contas a pagar, parcelas e retenções).
+              Apenas rascunhos ou notas rejeitadas (sem envio autorizado) podem ser excluídos.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2 sm:justify-end pt-3">
@@ -499,7 +566,7 @@ export default function InvoicesPage() {
               onClick={() => setDeletingInvoice(null)}
               className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold"
             >
-              Cancelar
+              Voltar
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteInvoice}
@@ -511,6 +578,93 @@ export default function InvoicesPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Cancel NFS-e Modal */}
+      <Dialog
+        open={!!cancellingInvoice}
+        onOpenChange={(open) => {
+          if (!open && !isCancelling) {
+            setCancellingInvoice(null);
+            setCancelReasonText("");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-lg bg-card border-border text-foreground rounded-2xl p-6 shadow-2xl">
+          <DialogHeader className="border-b border-border pb-3">
+            <DialogTitle className="text-base font-bold text-destructive flex items-center gap-2">
+              <XCircle className="w-5 h-5 text-destructive" />
+              Cancelar NFS-e #{cancellingInvoice?.invoice_number}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4 pt-2">
+            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/30 text-xs text-destructive leading-relaxed">
+              <strong>Atenção:</strong>{" "}
+              {cancellingInvoice?.fiscal_status === "authorized"
+                ? "Esta ação transmitirá o cancelamento oficial da NFS-e à Prefeitura e excluirá automaticamente os títulos em aberto no Contas a Receber e Contas a Pagar."
+                : "Esta ação marcará a nota como cancelada e excluirá automaticamente os títulos em aberto no Contas a Receber e Contas a Pagar."}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">
+                Motivo do Cancelamento *
+              </Label>
+              <Select value={cancelReasonCode} onValueChange={setCancelReasonCode}>
+                <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-popover border-border text-foreground">
+                  <SelectItem value="1" className="text-xs">
+                    1 — Erro na emissão
+                  </SelectItem>
+                  <SelectItem value="2" className="text-xs">
+                    2 — Serviço não prestado
+                  </SelectItem>
+                  <SelectItem value="4" className="text-xs">
+                    4 — Duplicidade da nota
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">
+                Justificativa *
+              </Label>
+              <Textarea
+                rows={3}
+                value={cancelReasonText}
+                onChange={(e) => setCancelReasonText(e.target.value)}
+                placeholder="Descreva o motivo do cancelamento (mínimo 5 caracteres)..."
+                className="bg-background border-border text-foreground rounded-xl text-xs"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isCancelling}
+                onClick={() => {
+                  setCancellingInvoice(null);
+                  setCancelReasonText("");
+                }}
+                className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold"
+              >
+                Voltar
+              </Button>
+              <Button
+                type="button"
+                disabled={isCancelling}
+                onClick={handleConfirmCancel}
+                className="bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl text-xs font-bold border-none"
+              >
+                {isCancelling ? "Cancelando NFS-e..." : "Confirmar Cancelamento"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

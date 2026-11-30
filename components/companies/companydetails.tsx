@@ -75,11 +75,6 @@ export default function CompanyDetails({ company }: CompanyDetailsProps) {
             <p className="font-mono flex justify-between">
               <span>Código:</span> <span className="text-foreground font-semibold">#{company.code}</span>
             </p>
-            {company.state_registration && (
-              <p className="font-mono flex justify-between">
-                <span>Inscrição Estadual:</span> <span className="text-foreground font-semibold">{company.state_registration}</span>
-              </p>
-            )}
             {company.municipal_registration && (
               <p className="font-mono flex justify-between">
                 <span>Inscrição Municipal:</span> <span className="text-foreground font-semibold">{company.municipal_registration}</span>

@@ -19,6 +19,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type Company = $Result.DefaultSelection<Prisma.$CompanyPayload>
 /**
+ * Model CompanyCertificate
+ * 
+ */
+export type CompanyCertificate = $Result.DefaultSelection<Prisma.$CompanyCertificatePayload>
+/**
  * Model Professional
  * 
  */
@@ -222,6 +227,33 @@ export const AccountsPayableStatus: {
 
 export type AccountsPayableStatus = (typeof AccountsPayableStatus)[keyof typeof AccountsPayableStatus]
 
+
+export const FiscalProvider: {
+  TINUS_OLINDA: 'TINUS_OLINDA',
+  SEFIN_NACIONAL: 'SEFIN_NACIONAL'
+};
+
+export type FiscalProvider = (typeof FiscalProvider)[keyof typeof FiscalProvider]
+
+
+export const FiscalEnvironment: {
+  homologacao: 'homologacao',
+  producao: 'producao'
+};
+
+export type FiscalEnvironment = (typeof FiscalEnvironment)[keyof typeof FiscalEnvironment]
+
+
+export const FiscalStatus: {
+  draft: 'draft',
+  processing: 'processing',
+  authorized: 'authorized',
+  rejected: 'rejected',
+  cancelled: 'cancelled'
+};
+
+export type FiscalStatus = (typeof FiscalStatus)[keyof typeof FiscalStatus]
+
 }
 
 export type DocumentType = $Enums.DocumentType
@@ -271,6 +303,18 @@ export const AccountsReceivableStatus: typeof $Enums.AccountsReceivableStatus
 export type AccountsPayableStatus = $Enums.AccountsPayableStatus
 
 export const AccountsPayableStatus: typeof $Enums.AccountsPayableStatus
+
+export type FiscalProvider = $Enums.FiscalProvider
+
+export const FiscalProvider: typeof $Enums.FiscalProvider
+
+export type FiscalEnvironment = $Enums.FiscalEnvironment
+
+export const FiscalEnvironment: typeof $Enums.FiscalEnvironment
+
+export type FiscalStatus = $Enums.FiscalStatus
+
+export const FiscalStatus: typeof $Enums.FiscalStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -399,6 +443,16 @@ export class PrismaClient<
     * ```
     */
   get company(): Prisma.CompanyDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.companyCertificate`: Exposes CRUD operations for the **CompanyCertificate** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CompanyCertificates
+    * const companyCertificates = await prisma.companyCertificate.findMany()
+    * ```
+    */
+  get companyCertificate(): Prisma.CompanyCertificateDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.professional`: Exposes CRUD operations for the **Professional** model.
@@ -961,6 +1015,7 @@ export namespace Prisma {
 
   export const ModelName: {
     Company: 'Company',
+    CompanyCertificate: 'CompanyCertificate',
     Professional: 'Professional',
     Client: 'Client',
     ClientContact: 'ClientContact',
@@ -991,7 +1046,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "professional" | "client" | "clientContact" | "invoice" | "invoiceServiceItem" | "retentions" | "accountsReceivable" | "accountsPayable" | "paymentInstallment" | "paymentPayableInstallment" | "specialty" | "service"
+      modelProps: "company" | "companyCertificate" | "professional" | "client" | "clientContact" | "invoice" | "invoiceServiceItem" | "retentions" | "accountsReceivable" | "accountsPayable" | "paymentInstallment" | "paymentPayableInstallment" | "specialty" | "service"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1066,6 +1121,80 @@ export namespace Prisma {
           count: {
             args: Prisma.CompanyCountArgs<ExtArgs>
             result: $Utils.Optional<CompanyCountAggregateOutputType> | number
+          }
+        }
+      }
+      CompanyCertificate: {
+        payload: Prisma.$CompanyCertificatePayload<ExtArgs>
+        fields: Prisma.CompanyCertificateFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CompanyCertificateFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CompanyCertificateFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload>
+          }
+          findFirst: {
+            args: Prisma.CompanyCertificateFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CompanyCertificateFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload>
+          }
+          findMany: {
+            args: Prisma.CompanyCertificateFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload>[]
+          }
+          create: {
+            args: Prisma.CompanyCertificateCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload>
+          }
+          createMany: {
+            args: Prisma.CompanyCertificateCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CompanyCertificateCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload>[]
+          }
+          delete: {
+            args: Prisma.CompanyCertificateDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload>
+          }
+          update: {
+            args: Prisma.CompanyCertificateUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload>
+          }
+          deleteMany: {
+            args: Prisma.CompanyCertificateDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CompanyCertificateUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CompanyCertificateUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload>[]
+          }
+          upsert: {
+            args: Prisma.CompanyCertificateUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyCertificatePayload>
+          }
+          aggregate: {
+            args: Prisma.CompanyCertificateAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCompanyCertificate>
+          }
+          groupBy: {
+            args: Prisma.CompanyCertificateGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CompanyCertificateGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CompanyCertificateCountArgs<ExtArgs>
+            result: $Utils.Optional<CompanyCertificateCountAggregateOutputType> | number
           }
         }
       }
@@ -2054,6 +2183,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     company?: CompanyOmit
+    companyCertificate?: CompanyCertificateOmit
     professional?: ProfessionalOmit
     client?: ClientOmit
     clientContact?: ClientContactOmit
@@ -2151,6 +2281,7 @@ export namespace Prisma {
     invoices: number
     accounts_receivable: number
     accounts_payable: number
+    certificates: number
   }
 
   export type CompanyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2159,6 +2290,7 @@ export namespace Prisma {
     invoices?: boolean | CompanyCountOutputTypeCountInvoicesArgs
     accounts_receivable?: boolean | CompanyCountOutputTypeCountAccounts_receivableArgs
     accounts_payable?: boolean | CompanyCountOutputTypeCountAccounts_payableArgs
+    certificates?: boolean | CompanyCountOutputTypeCountCertificatesArgs
   }
 
   // Custom InputTypes
@@ -2205,6 +2337,13 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountAccounts_payableArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AccountsPayableWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountCertificatesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CompanyCertificateWhereInput
   }
 
 
@@ -2440,8 +2579,22 @@ export namespace Prisma {
 
   export type AggregateCompany = {
     _count: CompanyCountAggregateOutputType | null
+    _avg: CompanyAvgAggregateOutputType | null
+    _sum: CompanySumAggregateOutputType | null
     _min: CompanyMinAggregateOutputType | null
     _max: CompanyMaxAggregateOutputType | null
+  }
+
+  export type CompanyAvgAggregateOutputType = {
+    simples_regime: number | null
+    special_tax_regime: number | null
+    last_rps_number: number | null
+  }
+
+  export type CompanySumAggregateOutputType = {
+    simples_regime: number | null
+    special_tax_regime: number | null
+    last_rps_number: number | null
   }
 
   export type CompanyMinAggregateOutputType = {
@@ -2459,8 +2612,17 @@ export namespace Prisma {
     city: string | null
     cep: string | null
     state: $Enums.State | null
-    state_registration: string | null
     municipal_registration: string | null
+    municipality_code: string | null
+    fiscal_provider: $Enums.FiscalProvider | null
+    fiscal_environment: $Enums.FiscalEnvironment | null
+    simples_optant: boolean | null
+    simples_regime: number | null
+    special_tax_regime: number | null
+    cnae: string | null
+    rps_series: string | null
+    last_rps_number: number | null
+    enable_ibs_cbs: boolean | null
     ddd: string | null
     phone: string | null
     email: string | null
@@ -2487,8 +2649,17 @@ export namespace Prisma {
     city: string | null
     cep: string | null
     state: $Enums.State | null
-    state_registration: string | null
     municipal_registration: string | null
+    municipality_code: string | null
+    fiscal_provider: $Enums.FiscalProvider | null
+    fiscal_environment: $Enums.FiscalEnvironment | null
+    simples_optant: boolean | null
+    simples_regime: number | null
+    special_tax_regime: number | null
+    cnae: string | null
+    rps_series: string | null
+    last_rps_number: number | null
+    enable_ibs_cbs: boolean | null
     ddd: string | null
     phone: string | null
     email: string | null
@@ -2515,8 +2686,17 @@ export namespace Prisma {
     city: number
     cep: number
     state: number
-    state_registration: number
     municipal_registration: number
+    municipality_code: number
+    fiscal_provider: number
+    fiscal_environment: number
+    simples_optant: number
+    simples_regime: number
+    special_tax_regime: number
+    cnae: number
+    rps_series: number
+    last_rps_number: number
+    enable_ibs_cbs: number
     ddd: number
     phone: number
     email: number
@@ -2529,6 +2709,18 @@ export namespace Prisma {
     _all: number
   }
 
+
+  export type CompanyAvgAggregateInputType = {
+    simples_regime?: true
+    special_tax_regime?: true
+    last_rps_number?: true
+  }
+
+  export type CompanySumAggregateInputType = {
+    simples_regime?: true
+    special_tax_regime?: true
+    last_rps_number?: true
+  }
 
   export type CompanyMinAggregateInputType = {
     id?: true
@@ -2545,8 +2737,17 @@ export namespace Prisma {
     city?: true
     cep?: true
     state?: true
-    state_registration?: true
     municipal_registration?: true
+    municipality_code?: true
+    fiscal_provider?: true
+    fiscal_environment?: true
+    simples_optant?: true
+    simples_regime?: true
+    special_tax_regime?: true
+    cnae?: true
+    rps_series?: true
+    last_rps_number?: true
+    enable_ibs_cbs?: true
     ddd?: true
     phone?: true
     email?: true
@@ -2573,8 +2774,17 @@ export namespace Prisma {
     city?: true
     cep?: true
     state?: true
-    state_registration?: true
     municipal_registration?: true
+    municipality_code?: true
+    fiscal_provider?: true
+    fiscal_environment?: true
+    simples_optant?: true
+    simples_regime?: true
+    special_tax_regime?: true
+    cnae?: true
+    rps_series?: true
+    last_rps_number?: true
+    enable_ibs_cbs?: true
     ddd?: true
     phone?: true
     email?: true
@@ -2601,8 +2811,17 @@ export namespace Prisma {
     city?: true
     cep?: true
     state?: true
-    state_registration?: true
     municipal_registration?: true
+    municipality_code?: true
+    fiscal_provider?: true
+    fiscal_environment?: true
+    simples_optant?: true
+    simples_regime?: true
+    special_tax_regime?: true
+    cnae?: true
+    rps_series?: true
+    last_rps_number?: true
+    enable_ibs_cbs?: true
     ddd?: true
     phone?: true
     email?: true
@@ -2653,6 +2872,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: CompanyAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CompanySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: CompanyMinAggregateInputType
@@ -2683,6 +2914,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: CompanyCountAggregateInputType | true
+    _avg?: CompanyAvgAggregateInputType
+    _sum?: CompanySumAggregateInputType
     _min?: CompanyMinAggregateInputType
     _max?: CompanyMaxAggregateInputType
   }
@@ -2702,8 +2935,17 @@ export namespace Prisma {
     city: string | null
     cep: string | null
     state: $Enums.State | null
-    state_registration: string | null
     municipal_registration: string | null
+    municipality_code: string | null
+    fiscal_provider: $Enums.FiscalProvider
+    fiscal_environment: $Enums.FiscalEnvironment
+    simples_optant: boolean
+    simples_regime: number | null
+    special_tax_regime: number | null
+    cnae: string | null
+    rps_series: string
+    last_rps_number: number
+    enable_ibs_cbs: boolean
     ddd: string | null
     phone: string | null
     email: string | null
@@ -2714,6 +2956,8 @@ export namespace Prisma {
     created_at: Date | null
     updated_at: Date | null
     _count: CompanyCountAggregateOutputType | null
+    _avg: CompanyAvgAggregateOutputType | null
+    _sum: CompanySumAggregateOutputType | null
     _min: CompanyMinAggregateOutputType | null
     _max: CompanyMaxAggregateOutputType | null
   }
@@ -2747,8 +2991,17 @@ export namespace Prisma {
     city?: boolean
     cep?: boolean
     state?: boolean
-    state_registration?: boolean
     municipal_registration?: boolean
+    municipality_code?: boolean
+    fiscal_provider?: boolean
+    fiscal_environment?: boolean
+    simples_optant?: boolean
+    simples_regime?: boolean
+    special_tax_regime?: boolean
+    cnae?: boolean
+    rps_series?: boolean
+    last_rps_number?: boolean
+    enable_ibs_cbs?: boolean
     ddd?: boolean
     phone?: boolean
     email?: boolean
@@ -2763,6 +3016,7 @@ export namespace Prisma {
     invoices?: boolean | Company$invoicesArgs<ExtArgs>
     accounts_receivable?: boolean | Company$accounts_receivableArgs<ExtArgs>
     accounts_payable?: boolean | Company$accounts_payableArgs<ExtArgs>
+    certificates?: boolean | Company$certificatesArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
 
@@ -2781,8 +3035,17 @@ export namespace Prisma {
     city?: boolean
     cep?: boolean
     state?: boolean
-    state_registration?: boolean
     municipal_registration?: boolean
+    municipality_code?: boolean
+    fiscal_provider?: boolean
+    fiscal_environment?: boolean
+    simples_optant?: boolean
+    simples_regime?: boolean
+    special_tax_regime?: boolean
+    cnae?: boolean
+    rps_series?: boolean
+    last_rps_number?: boolean
+    enable_ibs_cbs?: boolean
     ddd?: boolean
     phone?: boolean
     email?: boolean
@@ -2809,8 +3072,17 @@ export namespace Prisma {
     city?: boolean
     cep?: boolean
     state?: boolean
-    state_registration?: boolean
     municipal_registration?: boolean
+    municipality_code?: boolean
+    fiscal_provider?: boolean
+    fiscal_environment?: boolean
+    simples_optant?: boolean
+    simples_regime?: boolean
+    special_tax_regime?: boolean
+    cnae?: boolean
+    rps_series?: boolean
+    last_rps_number?: boolean
+    enable_ibs_cbs?: boolean
     ddd?: boolean
     phone?: boolean
     email?: boolean
@@ -2837,8 +3109,17 @@ export namespace Prisma {
     city?: boolean
     cep?: boolean
     state?: boolean
-    state_registration?: boolean
     municipal_registration?: boolean
+    municipality_code?: boolean
+    fiscal_provider?: boolean
+    fiscal_environment?: boolean
+    simples_optant?: boolean
+    simples_regime?: boolean
+    special_tax_regime?: boolean
+    cnae?: boolean
+    rps_series?: boolean
+    last_rps_number?: boolean
+    enable_ibs_cbs?: boolean
     ddd?: boolean
     phone?: boolean
     email?: boolean
@@ -2850,13 +3131,14 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type CompanyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "document" | "document_type" | "name" | "fantasy_name" | "address_type" | "street" | "number" | "complement" | "neighborhood" | "city" | "cep" | "state" | "state_registration" | "municipal_registration" | "ddd" | "phone" | "email" | "constitution_date" | "status" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["company"]>
+  export type CompanyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "document" | "document_type" | "name" | "fantasy_name" | "address_type" | "street" | "number" | "complement" | "neighborhood" | "city" | "cep" | "state" | "municipal_registration" | "municipality_code" | "fiscal_provider" | "fiscal_environment" | "simples_optant" | "simples_regime" | "special_tax_regime" | "cnae" | "rps_series" | "last_rps_number" | "enable_ibs_cbs" | "ddd" | "phone" | "email" | "constitution_date" | "status" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["company"]>
   export type CompanyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     professionals?: boolean | Company$professionalsArgs<ExtArgs>
     clients?: boolean | Company$clientsArgs<ExtArgs>
     invoices?: boolean | Company$invoicesArgs<ExtArgs>
     accounts_receivable?: boolean | Company$accounts_receivableArgs<ExtArgs>
     accounts_payable?: boolean | Company$accounts_payableArgs<ExtArgs>
+    certificates?: boolean | Company$certificatesArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CompanyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -2870,6 +3152,7 @@ export namespace Prisma {
       invoices: Prisma.$InvoicePayload<ExtArgs>[]
       accounts_receivable: Prisma.$AccountsReceivablePayload<ExtArgs>[]
       accounts_payable: Prisma.$AccountsPayablePayload<ExtArgs>[]
+      certificates: Prisma.$CompanyCertificatePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -2886,8 +3169,17 @@ export namespace Prisma {
       city: string | null
       cep: string | null
       state: $Enums.State | null
-      state_registration: string | null
       municipal_registration: string | null
+      municipality_code: string | null
+      fiscal_provider: $Enums.FiscalProvider
+      fiscal_environment: $Enums.FiscalEnvironment
+      simples_optant: boolean
+      simples_regime: number | null
+      special_tax_regime: number | null
+      cnae: string | null
+      rps_series: string
+      last_rps_number: number
+      enable_ibs_cbs: boolean
       ddd: string | null
       phone: string | null
       email: string | null
@@ -3296,6 +3588,7 @@ export namespace Prisma {
     invoices<T extends Company$invoicesArgs<ExtArgs> = {}>(args?: Subset<T, Company$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     accounts_receivable<T extends Company$accounts_receivableArgs<ExtArgs> = {}>(args?: Subset<T, Company$accounts_receivableArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountsReceivablePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     accounts_payable<T extends Company$accounts_payableArgs<ExtArgs> = {}>(args?: Subset<T, Company$accounts_payableArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountsPayablePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    certificates<T extends Company$certificatesArgs<ExtArgs> = {}>(args?: Subset<T, Company$certificatesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3339,8 +3632,17 @@ export namespace Prisma {
     readonly city: FieldRef<"Company", 'String'>
     readonly cep: FieldRef<"Company", 'String'>
     readonly state: FieldRef<"Company", 'State'>
-    readonly state_registration: FieldRef<"Company", 'String'>
     readonly municipal_registration: FieldRef<"Company", 'String'>
+    readonly municipality_code: FieldRef<"Company", 'String'>
+    readonly fiscal_provider: FieldRef<"Company", 'FiscalProvider'>
+    readonly fiscal_environment: FieldRef<"Company", 'FiscalEnvironment'>
+    readonly simples_optant: FieldRef<"Company", 'Boolean'>
+    readonly simples_regime: FieldRef<"Company", 'Int'>
+    readonly special_tax_regime: FieldRef<"Company", 'Int'>
+    readonly cnae: FieldRef<"Company", 'String'>
+    readonly rps_series: FieldRef<"Company", 'String'>
+    readonly last_rps_number: FieldRef<"Company", 'Int'>
+    readonly enable_ibs_cbs: FieldRef<"Company", 'Boolean'>
     readonly ddd: FieldRef<"Company", 'String'>
     readonly phone: FieldRef<"Company", 'String'>
     readonly email: FieldRef<"Company", 'String'>
@@ -3858,6 +4160,30 @@ export namespace Prisma {
   }
 
   /**
+   * Company.certificates
+   */
+  export type Company$certificatesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
+    where?: CompanyCertificateWhereInput
+    orderBy?: CompanyCertificateOrderByWithRelationInput | CompanyCertificateOrderByWithRelationInput[]
+    cursor?: CompanyCertificateWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CompanyCertificateScalarFieldEnum | CompanyCertificateScalarFieldEnum[]
+  }
+
+  /**
    * Company without action
    */
   export type CompanyDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3873,6 +4199,1246 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: CompanyInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CompanyCertificate
+   */
+
+  export type AggregateCompanyCertificate = {
+    _count: CompanyCertificateCountAggregateOutputType | null
+    _min: CompanyCertificateMinAggregateOutputType | null
+    _max: CompanyCertificateMaxAggregateOutputType | null
+  }
+
+  export type CompanyCertificateMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    label: string | null
+    subject_cn: string | null
+    cnpj_cert: string | null
+    serial_number: string | null
+    issuer: string | null
+    valid_from: Date | null
+    valid_to: Date | null
+    pfx_ciphertext: string | null
+    pfx_iv: string | null
+    pfx_auth_tag: string | null
+    pass_ciphertext: string | null
+    pass_iv: string | null
+    pass_auth_tag: string | null
+    is_active: boolean | null
+    created_by: string | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type CompanyCertificateMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    label: string | null
+    subject_cn: string | null
+    cnpj_cert: string | null
+    serial_number: string | null
+    issuer: string | null
+    valid_from: Date | null
+    valid_to: Date | null
+    pfx_ciphertext: string | null
+    pfx_iv: string | null
+    pfx_auth_tag: string | null
+    pass_ciphertext: string | null
+    pass_iv: string | null
+    pass_auth_tag: string | null
+    is_active: boolean | null
+    created_by: string | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type CompanyCertificateCountAggregateOutputType = {
+    id: number
+    companyId: number
+    label: number
+    subject_cn: number
+    cnpj_cert: number
+    serial_number: number
+    issuer: number
+    valid_from: number
+    valid_to: number
+    pfx_ciphertext: number
+    pfx_iv: number
+    pfx_auth_tag: number
+    pass_ciphertext: number
+    pass_iv: number
+    pass_auth_tag: number
+    is_active: number
+    created_by: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type CompanyCertificateMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    label?: true
+    subject_cn?: true
+    cnpj_cert?: true
+    serial_number?: true
+    issuer?: true
+    valid_from?: true
+    valid_to?: true
+    pfx_ciphertext?: true
+    pfx_iv?: true
+    pfx_auth_tag?: true
+    pass_ciphertext?: true
+    pass_iv?: true
+    pass_auth_tag?: true
+    is_active?: true
+    created_by?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type CompanyCertificateMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    label?: true
+    subject_cn?: true
+    cnpj_cert?: true
+    serial_number?: true
+    issuer?: true
+    valid_from?: true
+    valid_to?: true
+    pfx_ciphertext?: true
+    pfx_iv?: true
+    pfx_auth_tag?: true
+    pass_ciphertext?: true
+    pass_iv?: true
+    pass_auth_tag?: true
+    is_active?: true
+    created_by?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type CompanyCertificateCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    label?: true
+    subject_cn?: true
+    cnpj_cert?: true
+    serial_number?: true
+    issuer?: true
+    valid_from?: true
+    valid_to?: true
+    pfx_ciphertext?: true
+    pfx_iv?: true
+    pfx_auth_tag?: true
+    pass_ciphertext?: true
+    pass_iv?: true
+    pass_auth_tag?: true
+    is_active?: true
+    created_by?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type CompanyCertificateAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CompanyCertificate to aggregate.
+     */
+    where?: CompanyCertificateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyCertificates to fetch.
+     */
+    orderBy?: CompanyCertificateOrderByWithRelationInput | CompanyCertificateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CompanyCertificateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyCertificates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyCertificates.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CompanyCertificates
+    **/
+    _count?: true | CompanyCertificateCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CompanyCertificateMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CompanyCertificateMaxAggregateInputType
+  }
+
+  export type GetCompanyCertificateAggregateType<T extends CompanyCertificateAggregateArgs> = {
+        [P in keyof T & keyof AggregateCompanyCertificate]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCompanyCertificate[P]>
+      : GetScalarType<T[P], AggregateCompanyCertificate[P]>
+  }
+
+
+
+
+  export type CompanyCertificateGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CompanyCertificateWhereInput
+    orderBy?: CompanyCertificateOrderByWithAggregationInput | CompanyCertificateOrderByWithAggregationInput[]
+    by: CompanyCertificateScalarFieldEnum[] | CompanyCertificateScalarFieldEnum
+    having?: CompanyCertificateScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CompanyCertificateCountAggregateInputType | true
+    _min?: CompanyCertificateMinAggregateInputType
+    _max?: CompanyCertificateMaxAggregateInputType
+  }
+
+  export type CompanyCertificateGroupByOutputType = {
+    id: string
+    companyId: string
+    label: string | null
+    subject_cn: string
+    cnpj_cert: string | null
+    serial_number: string
+    issuer: string | null
+    valid_from: Date
+    valid_to: Date
+    pfx_ciphertext: string
+    pfx_iv: string
+    pfx_auth_tag: string
+    pass_ciphertext: string
+    pass_iv: string
+    pass_auth_tag: string
+    is_active: boolean
+    created_by: string | null
+    created_at: Date
+    updated_at: Date
+    _count: CompanyCertificateCountAggregateOutputType | null
+    _min: CompanyCertificateMinAggregateOutputType | null
+    _max: CompanyCertificateMaxAggregateOutputType | null
+  }
+
+  type GetCompanyCertificateGroupByPayload<T extends CompanyCertificateGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CompanyCertificateGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CompanyCertificateGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CompanyCertificateGroupByOutputType[P]>
+            : GetScalarType<T[P], CompanyCertificateGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CompanyCertificateSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    label?: boolean
+    subject_cn?: boolean
+    cnpj_cert?: boolean
+    serial_number?: boolean
+    issuer?: boolean
+    valid_from?: boolean
+    valid_to?: boolean
+    pfx_ciphertext?: boolean
+    pfx_iv?: boolean
+    pfx_auth_tag?: boolean
+    pass_ciphertext?: boolean
+    pass_iv?: boolean
+    pass_auth_tag?: boolean
+    is_active?: boolean
+    created_by?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["companyCertificate"]>
+
+  export type CompanyCertificateSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    label?: boolean
+    subject_cn?: boolean
+    cnpj_cert?: boolean
+    serial_number?: boolean
+    issuer?: boolean
+    valid_from?: boolean
+    valid_to?: boolean
+    pfx_ciphertext?: boolean
+    pfx_iv?: boolean
+    pfx_auth_tag?: boolean
+    pass_ciphertext?: boolean
+    pass_iv?: boolean
+    pass_auth_tag?: boolean
+    is_active?: boolean
+    created_by?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["companyCertificate"]>
+
+  export type CompanyCertificateSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    label?: boolean
+    subject_cn?: boolean
+    cnpj_cert?: boolean
+    serial_number?: boolean
+    issuer?: boolean
+    valid_from?: boolean
+    valid_to?: boolean
+    pfx_ciphertext?: boolean
+    pfx_iv?: boolean
+    pfx_auth_tag?: boolean
+    pass_ciphertext?: boolean
+    pass_iv?: boolean
+    pass_auth_tag?: boolean
+    is_active?: boolean
+    created_by?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["companyCertificate"]>
+
+  export type CompanyCertificateSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    label?: boolean
+    subject_cn?: boolean
+    cnpj_cert?: boolean
+    serial_number?: boolean
+    issuer?: boolean
+    valid_from?: boolean
+    valid_to?: boolean
+    pfx_ciphertext?: boolean
+    pfx_iv?: boolean
+    pfx_auth_tag?: boolean
+    pass_ciphertext?: boolean
+    pass_iv?: boolean
+    pass_auth_tag?: boolean
+    is_active?: boolean
+    created_by?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type CompanyCertificateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "label" | "subject_cn" | "cnpj_cert" | "serial_number" | "issuer" | "valid_from" | "valid_to" | "pfx_ciphertext" | "pfx_iv" | "pfx_auth_tag" | "pass_ciphertext" | "pass_iv" | "pass_auth_tag" | "is_active" | "created_by" | "created_at" | "updated_at", ExtArgs["result"]["companyCertificate"]>
+  export type CompanyCertificateInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type CompanyCertificateIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+  export type CompanyCertificateIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+
+  export type $CompanyCertificatePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CompanyCertificate"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      label: string | null
+      subject_cn: string
+      cnpj_cert: string | null
+      serial_number: string
+      issuer: string | null
+      valid_from: Date
+      valid_to: Date
+      pfx_ciphertext: string
+      pfx_iv: string
+      pfx_auth_tag: string
+      pass_ciphertext: string
+      pass_iv: string
+      pass_auth_tag: string
+      is_active: boolean
+      created_by: string | null
+      created_at: Date
+      updated_at: Date
+    }, ExtArgs["result"]["companyCertificate"]>
+    composites: {}
+  }
+
+  type CompanyCertificateGetPayload<S extends boolean | null | undefined | CompanyCertificateDefaultArgs> = $Result.GetResult<Prisma.$CompanyCertificatePayload, S>
+
+  type CompanyCertificateCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CompanyCertificateFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CompanyCertificateCountAggregateInputType | true
+    }
+
+  export interface CompanyCertificateDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CompanyCertificate'], meta: { name: 'CompanyCertificate' } }
+    /**
+     * Find zero or one CompanyCertificate that matches the filter.
+     * @param {CompanyCertificateFindUniqueArgs} args - Arguments to find a CompanyCertificate
+     * @example
+     * // Get one CompanyCertificate
+     * const companyCertificate = await prisma.companyCertificate.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CompanyCertificateFindUniqueArgs>(args: SelectSubset<T, CompanyCertificateFindUniqueArgs<ExtArgs>>): Prisma__CompanyCertificateClient<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CompanyCertificate that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CompanyCertificateFindUniqueOrThrowArgs} args - Arguments to find a CompanyCertificate
+     * @example
+     * // Get one CompanyCertificate
+     * const companyCertificate = await prisma.companyCertificate.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CompanyCertificateFindUniqueOrThrowArgs>(args: SelectSubset<T, CompanyCertificateFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CompanyCertificateClient<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CompanyCertificate that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyCertificateFindFirstArgs} args - Arguments to find a CompanyCertificate
+     * @example
+     * // Get one CompanyCertificate
+     * const companyCertificate = await prisma.companyCertificate.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CompanyCertificateFindFirstArgs>(args?: SelectSubset<T, CompanyCertificateFindFirstArgs<ExtArgs>>): Prisma__CompanyCertificateClient<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CompanyCertificate that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyCertificateFindFirstOrThrowArgs} args - Arguments to find a CompanyCertificate
+     * @example
+     * // Get one CompanyCertificate
+     * const companyCertificate = await prisma.companyCertificate.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CompanyCertificateFindFirstOrThrowArgs>(args?: SelectSubset<T, CompanyCertificateFindFirstOrThrowArgs<ExtArgs>>): Prisma__CompanyCertificateClient<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CompanyCertificates that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyCertificateFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CompanyCertificates
+     * const companyCertificates = await prisma.companyCertificate.findMany()
+     * 
+     * // Get first 10 CompanyCertificates
+     * const companyCertificates = await prisma.companyCertificate.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const companyCertificateWithIdOnly = await prisma.companyCertificate.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CompanyCertificateFindManyArgs>(args?: SelectSubset<T, CompanyCertificateFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CompanyCertificate.
+     * @param {CompanyCertificateCreateArgs} args - Arguments to create a CompanyCertificate.
+     * @example
+     * // Create one CompanyCertificate
+     * const CompanyCertificate = await prisma.companyCertificate.create({
+     *   data: {
+     *     // ... data to create a CompanyCertificate
+     *   }
+     * })
+     * 
+     */
+    create<T extends CompanyCertificateCreateArgs>(args: SelectSubset<T, CompanyCertificateCreateArgs<ExtArgs>>): Prisma__CompanyCertificateClient<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CompanyCertificates.
+     * @param {CompanyCertificateCreateManyArgs} args - Arguments to create many CompanyCertificates.
+     * @example
+     * // Create many CompanyCertificates
+     * const companyCertificate = await prisma.companyCertificate.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CompanyCertificateCreateManyArgs>(args?: SelectSubset<T, CompanyCertificateCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CompanyCertificates and returns the data saved in the database.
+     * @param {CompanyCertificateCreateManyAndReturnArgs} args - Arguments to create many CompanyCertificates.
+     * @example
+     * // Create many CompanyCertificates
+     * const companyCertificate = await prisma.companyCertificate.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CompanyCertificates and only return the `id`
+     * const companyCertificateWithIdOnly = await prisma.companyCertificate.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CompanyCertificateCreateManyAndReturnArgs>(args?: SelectSubset<T, CompanyCertificateCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CompanyCertificate.
+     * @param {CompanyCertificateDeleteArgs} args - Arguments to delete one CompanyCertificate.
+     * @example
+     * // Delete one CompanyCertificate
+     * const CompanyCertificate = await prisma.companyCertificate.delete({
+     *   where: {
+     *     // ... filter to delete one CompanyCertificate
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CompanyCertificateDeleteArgs>(args: SelectSubset<T, CompanyCertificateDeleteArgs<ExtArgs>>): Prisma__CompanyCertificateClient<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CompanyCertificate.
+     * @param {CompanyCertificateUpdateArgs} args - Arguments to update one CompanyCertificate.
+     * @example
+     * // Update one CompanyCertificate
+     * const companyCertificate = await prisma.companyCertificate.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CompanyCertificateUpdateArgs>(args: SelectSubset<T, CompanyCertificateUpdateArgs<ExtArgs>>): Prisma__CompanyCertificateClient<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CompanyCertificates.
+     * @param {CompanyCertificateDeleteManyArgs} args - Arguments to filter CompanyCertificates to delete.
+     * @example
+     * // Delete a few CompanyCertificates
+     * const { count } = await prisma.companyCertificate.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CompanyCertificateDeleteManyArgs>(args?: SelectSubset<T, CompanyCertificateDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CompanyCertificates.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyCertificateUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CompanyCertificates
+     * const companyCertificate = await prisma.companyCertificate.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CompanyCertificateUpdateManyArgs>(args: SelectSubset<T, CompanyCertificateUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CompanyCertificates and returns the data updated in the database.
+     * @param {CompanyCertificateUpdateManyAndReturnArgs} args - Arguments to update many CompanyCertificates.
+     * @example
+     * // Update many CompanyCertificates
+     * const companyCertificate = await prisma.companyCertificate.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CompanyCertificates and only return the `id`
+     * const companyCertificateWithIdOnly = await prisma.companyCertificate.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CompanyCertificateUpdateManyAndReturnArgs>(args: SelectSubset<T, CompanyCertificateUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CompanyCertificate.
+     * @param {CompanyCertificateUpsertArgs} args - Arguments to update or create a CompanyCertificate.
+     * @example
+     * // Update or create a CompanyCertificate
+     * const companyCertificate = await prisma.companyCertificate.upsert({
+     *   create: {
+     *     // ... data to create a CompanyCertificate
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CompanyCertificate we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CompanyCertificateUpsertArgs>(args: SelectSubset<T, CompanyCertificateUpsertArgs<ExtArgs>>): Prisma__CompanyCertificateClient<$Result.GetResult<Prisma.$CompanyCertificatePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CompanyCertificates.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyCertificateCountArgs} args - Arguments to filter CompanyCertificates to count.
+     * @example
+     * // Count the number of CompanyCertificates
+     * const count = await prisma.companyCertificate.count({
+     *   where: {
+     *     // ... the filter for the CompanyCertificates we want to count
+     *   }
+     * })
+    **/
+    count<T extends CompanyCertificateCountArgs>(
+      args?: Subset<T, CompanyCertificateCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CompanyCertificateCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CompanyCertificate.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyCertificateAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CompanyCertificateAggregateArgs>(args: Subset<T, CompanyCertificateAggregateArgs>): Prisma.PrismaPromise<GetCompanyCertificateAggregateType<T>>
+
+    /**
+     * Group by CompanyCertificate.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyCertificateGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CompanyCertificateGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CompanyCertificateGroupByArgs['orderBy'] }
+        : { orderBy?: CompanyCertificateGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CompanyCertificateGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCompanyCertificateGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CompanyCertificate model
+   */
+  readonly fields: CompanyCertificateFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CompanyCertificate.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CompanyCertificateClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CompanyCertificate model
+   */
+  interface CompanyCertificateFieldRefs {
+    readonly id: FieldRef<"CompanyCertificate", 'String'>
+    readonly companyId: FieldRef<"CompanyCertificate", 'String'>
+    readonly label: FieldRef<"CompanyCertificate", 'String'>
+    readonly subject_cn: FieldRef<"CompanyCertificate", 'String'>
+    readonly cnpj_cert: FieldRef<"CompanyCertificate", 'String'>
+    readonly serial_number: FieldRef<"CompanyCertificate", 'String'>
+    readonly issuer: FieldRef<"CompanyCertificate", 'String'>
+    readonly valid_from: FieldRef<"CompanyCertificate", 'DateTime'>
+    readonly valid_to: FieldRef<"CompanyCertificate", 'DateTime'>
+    readonly pfx_ciphertext: FieldRef<"CompanyCertificate", 'String'>
+    readonly pfx_iv: FieldRef<"CompanyCertificate", 'String'>
+    readonly pfx_auth_tag: FieldRef<"CompanyCertificate", 'String'>
+    readonly pass_ciphertext: FieldRef<"CompanyCertificate", 'String'>
+    readonly pass_iv: FieldRef<"CompanyCertificate", 'String'>
+    readonly pass_auth_tag: FieldRef<"CompanyCertificate", 'String'>
+    readonly is_active: FieldRef<"CompanyCertificate", 'Boolean'>
+    readonly created_by: FieldRef<"CompanyCertificate", 'String'>
+    readonly created_at: FieldRef<"CompanyCertificate", 'DateTime'>
+    readonly updated_at: FieldRef<"CompanyCertificate", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CompanyCertificate findUnique
+   */
+  export type CompanyCertificateFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
+    /**
+     * Filter, which CompanyCertificate to fetch.
+     */
+    where: CompanyCertificateWhereUniqueInput
+  }
+
+  /**
+   * CompanyCertificate findUniqueOrThrow
+   */
+  export type CompanyCertificateFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
+    /**
+     * Filter, which CompanyCertificate to fetch.
+     */
+    where: CompanyCertificateWhereUniqueInput
+  }
+
+  /**
+   * CompanyCertificate findFirst
+   */
+  export type CompanyCertificateFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
+    /**
+     * Filter, which CompanyCertificate to fetch.
+     */
+    where?: CompanyCertificateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyCertificates to fetch.
+     */
+    orderBy?: CompanyCertificateOrderByWithRelationInput | CompanyCertificateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CompanyCertificates.
+     */
+    cursor?: CompanyCertificateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyCertificates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyCertificates.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CompanyCertificates.
+     */
+    distinct?: CompanyCertificateScalarFieldEnum | CompanyCertificateScalarFieldEnum[]
+  }
+
+  /**
+   * CompanyCertificate findFirstOrThrow
+   */
+  export type CompanyCertificateFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
+    /**
+     * Filter, which CompanyCertificate to fetch.
+     */
+    where?: CompanyCertificateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyCertificates to fetch.
+     */
+    orderBy?: CompanyCertificateOrderByWithRelationInput | CompanyCertificateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CompanyCertificates.
+     */
+    cursor?: CompanyCertificateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyCertificates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyCertificates.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CompanyCertificates.
+     */
+    distinct?: CompanyCertificateScalarFieldEnum | CompanyCertificateScalarFieldEnum[]
+  }
+
+  /**
+   * CompanyCertificate findMany
+   */
+  export type CompanyCertificateFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
+    /**
+     * Filter, which CompanyCertificates to fetch.
+     */
+    where?: CompanyCertificateWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyCertificates to fetch.
+     */
+    orderBy?: CompanyCertificateOrderByWithRelationInput | CompanyCertificateOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CompanyCertificates.
+     */
+    cursor?: CompanyCertificateWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyCertificates from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyCertificates.
+     */
+    skip?: number
+    distinct?: CompanyCertificateScalarFieldEnum | CompanyCertificateScalarFieldEnum[]
+  }
+
+  /**
+   * CompanyCertificate create
+   */
+  export type CompanyCertificateCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CompanyCertificate.
+     */
+    data: XOR<CompanyCertificateCreateInput, CompanyCertificateUncheckedCreateInput>
+  }
+
+  /**
+   * CompanyCertificate createMany
+   */
+  export type CompanyCertificateCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CompanyCertificates.
+     */
+    data: CompanyCertificateCreateManyInput | CompanyCertificateCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CompanyCertificate createManyAndReturn
+   */
+  export type CompanyCertificateCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * The data used to create many CompanyCertificates.
+     */
+    data: CompanyCertificateCreateManyInput | CompanyCertificateCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CompanyCertificate update
+   */
+  export type CompanyCertificateUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CompanyCertificate.
+     */
+    data: XOR<CompanyCertificateUpdateInput, CompanyCertificateUncheckedUpdateInput>
+    /**
+     * Choose, which CompanyCertificate to update.
+     */
+    where: CompanyCertificateWhereUniqueInput
+  }
+
+  /**
+   * CompanyCertificate updateMany
+   */
+  export type CompanyCertificateUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CompanyCertificates.
+     */
+    data: XOR<CompanyCertificateUpdateManyMutationInput, CompanyCertificateUncheckedUpdateManyInput>
+    /**
+     * Filter which CompanyCertificates to update
+     */
+    where?: CompanyCertificateWhereInput
+    /**
+     * Limit how many CompanyCertificates to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CompanyCertificate updateManyAndReturn
+   */
+  export type CompanyCertificateUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * The data used to update CompanyCertificates.
+     */
+    data: XOR<CompanyCertificateUpdateManyMutationInput, CompanyCertificateUncheckedUpdateManyInput>
+    /**
+     * Filter which CompanyCertificates to update
+     */
+    where?: CompanyCertificateWhereInput
+    /**
+     * Limit how many CompanyCertificates to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CompanyCertificate upsert
+   */
+  export type CompanyCertificateUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CompanyCertificate to update in case it exists.
+     */
+    where: CompanyCertificateWhereUniqueInput
+    /**
+     * In case the CompanyCertificate found by the `where` argument doesn't exist, create a new CompanyCertificate with this data.
+     */
+    create: XOR<CompanyCertificateCreateInput, CompanyCertificateUncheckedCreateInput>
+    /**
+     * In case the CompanyCertificate was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CompanyCertificateUpdateInput, CompanyCertificateUncheckedUpdateInput>
+  }
+
+  /**
+   * CompanyCertificate delete
+   */
+  export type CompanyCertificateDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
+    /**
+     * Filter which CompanyCertificate to delete.
+     */
+    where: CompanyCertificateWhereUniqueInput
+  }
+
+  /**
+   * CompanyCertificate deleteMany
+   */
+  export type CompanyCertificateDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CompanyCertificates to delete
+     */
+    where?: CompanyCertificateWhereInput
+    /**
+     * Limit how many CompanyCertificates to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CompanyCertificate without action
+   */
+  export type CompanyCertificateDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyCertificate
+     */
+    select?: CompanyCertificateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompanyCertificate
+     */
+    omit?: CompanyCertificateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyCertificateInclude<ExtArgs> | null
   }
 
 
@@ -5488,8 +7054,28 @@ export namespace Prisma {
 
   export type AggregateClient = {
     _count: ClientCountAggregateOutputType | null
+    _avg: ClientAvgAggregateOutputType | null
+    _sum: ClientSumAggregateOutputType | null
     _min: ClientMinAggregateOutputType | null
     _max: ClientMaxAggregateOutputType | null
+  }
+
+  export type ClientAvgAggregateOutputType = {
+    iss_retained_rate: number | null
+    irrf_rate: number | null
+    csll_rate: number | null
+    cofins_rate: number | null
+    pis_rate: number | null
+    inss_rate: number | null
+  }
+
+  export type ClientSumAggregateOutputType = {
+    iss_retained_rate: number | null
+    irrf_rate: number | null
+    csll_rate: number | null
+    cofins_rate: number | null
+    pis_rate: number | null
+    inss_rate: number | null
   }
 
   export type ClientMinAggregateOutputType = {
@@ -5510,10 +7096,23 @@ export namespace Prisma {
     state: $Enums.State | null
     state_registration: string | null
     municipal_registration: string | null
+    municipality_code: string | null
     ddd: string | null
     phone: string | null
     email: string | null
     is_simple_national_optant: boolean | null
+    iss_retained: boolean | null
+    iss_retained_rate: number | null
+    retain_irrf: boolean | null
+    irrf_rate: number | null
+    retain_csll: boolean | null
+    csll_rate: number | null
+    retain_cofins: boolean | null
+    cofins_rate: number | null
+    retain_pis: boolean | null
+    pis_rate: number | null
+    retain_inss: boolean | null
+    inss_rate: number | null
     status: $Enums.Status | null
     created_by: string | null
     updated_by: string | null
@@ -5539,10 +7138,23 @@ export namespace Prisma {
     state: $Enums.State | null
     state_registration: string | null
     municipal_registration: string | null
+    municipality_code: string | null
     ddd: string | null
     phone: string | null
     email: string | null
     is_simple_national_optant: boolean | null
+    iss_retained: boolean | null
+    iss_retained_rate: number | null
+    retain_irrf: boolean | null
+    irrf_rate: number | null
+    retain_csll: boolean | null
+    csll_rate: number | null
+    retain_cofins: boolean | null
+    cofins_rate: number | null
+    retain_pis: boolean | null
+    pis_rate: number | null
+    retain_inss: boolean | null
+    inss_rate: number | null
     status: $Enums.Status | null
     created_by: string | null
     updated_by: string | null
@@ -5568,10 +7180,23 @@ export namespace Prisma {
     state: number
     state_registration: number
     municipal_registration: number
+    municipality_code: number
     ddd: number
     phone: number
     email: number
     is_simple_national_optant: number
+    iss_retained: number
+    iss_retained_rate: number
+    retain_irrf: number
+    irrf_rate: number
+    retain_csll: number
+    csll_rate: number
+    retain_cofins: number
+    cofins_rate: number
+    retain_pis: number
+    pis_rate: number
+    retain_inss: number
+    inss_rate: number
     status: number
     created_by: number
     updated_by: number
@@ -5580,6 +7205,24 @@ export namespace Prisma {
     _all: number
   }
 
+
+  export type ClientAvgAggregateInputType = {
+    iss_retained_rate?: true
+    irrf_rate?: true
+    csll_rate?: true
+    cofins_rate?: true
+    pis_rate?: true
+    inss_rate?: true
+  }
+
+  export type ClientSumAggregateInputType = {
+    iss_retained_rate?: true
+    irrf_rate?: true
+    csll_rate?: true
+    cofins_rate?: true
+    pis_rate?: true
+    inss_rate?: true
+  }
 
   export type ClientMinAggregateInputType = {
     id?: true
@@ -5599,10 +7242,23 @@ export namespace Prisma {
     state?: true
     state_registration?: true
     municipal_registration?: true
+    municipality_code?: true
     ddd?: true
     phone?: true
     email?: true
     is_simple_national_optant?: true
+    iss_retained?: true
+    iss_retained_rate?: true
+    retain_irrf?: true
+    irrf_rate?: true
+    retain_csll?: true
+    csll_rate?: true
+    retain_cofins?: true
+    cofins_rate?: true
+    retain_pis?: true
+    pis_rate?: true
+    retain_inss?: true
+    inss_rate?: true
     status?: true
     created_by?: true
     updated_by?: true
@@ -5628,10 +7284,23 @@ export namespace Prisma {
     state?: true
     state_registration?: true
     municipal_registration?: true
+    municipality_code?: true
     ddd?: true
     phone?: true
     email?: true
     is_simple_national_optant?: true
+    iss_retained?: true
+    iss_retained_rate?: true
+    retain_irrf?: true
+    irrf_rate?: true
+    retain_csll?: true
+    csll_rate?: true
+    retain_cofins?: true
+    cofins_rate?: true
+    retain_pis?: true
+    pis_rate?: true
+    retain_inss?: true
+    inss_rate?: true
     status?: true
     created_by?: true
     updated_by?: true
@@ -5657,10 +7326,23 @@ export namespace Prisma {
     state?: true
     state_registration?: true
     municipal_registration?: true
+    municipality_code?: true
     ddd?: true
     phone?: true
     email?: true
     is_simple_national_optant?: true
+    iss_retained?: true
+    iss_retained_rate?: true
+    retain_irrf?: true
+    irrf_rate?: true
+    retain_csll?: true
+    csll_rate?: true
+    retain_cofins?: true
+    cofins_rate?: true
+    retain_pis?: true
+    pis_rate?: true
+    retain_inss?: true
+    inss_rate?: true
     status?: true
     created_by?: true
     updated_by?: true
@@ -5707,6 +7389,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: ClientAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ClientSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: ClientMinAggregateInputType
@@ -5737,6 +7431,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: ClientCountAggregateInputType | true
+    _avg?: ClientAvgAggregateInputType
+    _sum?: ClientSumAggregateInputType
     _min?: ClientMinAggregateInputType
     _max?: ClientMaxAggregateInputType
   }
@@ -5759,16 +7455,31 @@ export namespace Prisma {
     state: $Enums.State | null
     state_registration: string | null
     municipal_registration: string | null
+    municipality_code: string | null
     ddd: string | null
     phone: string | null
     email: string | null
     is_simple_national_optant: boolean
+    iss_retained: boolean
+    iss_retained_rate: number
+    retain_irrf: boolean
+    irrf_rate: number
+    retain_csll: boolean
+    csll_rate: number
+    retain_cofins: boolean
+    cofins_rate: number
+    retain_pis: boolean
+    pis_rate: number
+    retain_inss: boolean
+    inss_rate: number
     status: $Enums.Status
     created_by: string | null
     updated_by: string | null
     created_at: Date | null
     updated_at: Date | null
     _count: ClientCountAggregateOutputType | null
+    _avg: ClientAvgAggregateOutputType | null
+    _sum: ClientSumAggregateOutputType | null
     _min: ClientMinAggregateOutputType | null
     _max: ClientMaxAggregateOutputType | null
   }
@@ -5805,10 +7516,23 @@ export namespace Prisma {
     state?: boolean
     state_registration?: boolean
     municipal_registration?: boolean
+    municipality_code?: boolean
     ddd?: boolean
     phone?: boolean
     email?: boolean
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: boolean
+    retain_irrf?: boolean
+    irrf_rate?: boolean
+    retain_csll?: boolean
+    csll_rate?: boolean
+    retain_cofins?: boolean
+    cofins_rate?: boolean
+    retain_pis?: boolean
+    pis_rate?: boolean
+    retain_inss?: boolean
+    inss_rate?: boolean
     status?: boolean
     created_by?: boolean
     updated_by?: boolean
@@ -5839,10 +7563,23 @@ export namespace Prisma {
     state?: boolean
     state_registration?: boolean
     municipal_registration?: boolean
+    municipality_code?: boolean
     ddd?: boolean
     phone?: boolean
     email?: boolean
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: boolean
+    retain_irrf?: boolean
+    irrf_rate?: boolean
+    retain_csll?: boolean
+    csll_rate?: boolean
+    retain_cofins?: boolean
+    cofins_rate?: boolean
+    retain_pis?: boolean
+    pis_rate?: boolean
+    retain_inss?: boolean
+    inss_rate?: boolean
     status?: boolean
     created_by?: boolean
     updated_by?: boolean
@@ -5869,10 +7606,23 @@ export namespace Prisma {
     state?: boolean
     state_registration?: boolean
     municipal_registration?: boolean
+    municipality_code?: boolean
     ddd?: boolean
     phone?: boolean
     email?: boolean
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: boolean
+    retain_irrf?: boolean
+    irrf_rate?: boolean
+    retain_csll?: boolean
+    csll_rate?: boolean
+    retain_cofins?: boolean
+    cofins_rate?: boolean
+    retain_pis?: boolean
+    pis_rate?: boolean
+    retain_inss?: boolean
+    inss_rate?: boolean
     status?: boolean
     created_by?: boolean
     updated_by?: boolean
@@ -5899,10 +7649,23 @@ export namespace Prisma {
     state?: boolean
     state_registration?: boolean
     municipal_registration?: boolean
+    municipality_code?: boolean
     ddd?: boolean
     phone?: boolean
     email?: boolean
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: boolean
+    retain_irrf?: boolean
+    irrf_rate?: boolean
+    retain_csll?: boolean
+    csll_rate?: boolean
+    retain_cofins?: boolean
+    cofins_rate?: boolean
+    retain_pis?: boolean
+    pis_rate?: boolean
+    retain_inss?: boolean
+    inss_rate?: boolean
     status?: boolean
     created_by?: boolean
     updated_by?: boolean
@@ -5910,7 +7673,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type ClientOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "code" | "document" | "document_type" | "name" | "fantasy_name" | "address_type" | "street" | "number" | "complement" | "neighborhood" | "city" | "cep" | "state" | "state_registration" | "municipal_registration" | "ddd" | "phone" | "email" | "is_simple_national_optant" | "status" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["client"]>
+  export type ClientOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "code" | "document" | "document_type" | "name" | "fantasy_name" | "address_type" | "street" | "number" | "complement" | "neighborhood" | "city" | "cep" | "state" | "state_registration" | "municipal_registration" | "municipality_code" | "ddd" | "phone" | "email" | "is_simple_national_optant" | "iss_retained" | "iss_retained_rate" | "retain_irrf" | "irrf_rate" | "retain_csll" | "csll_rate" | "retain_cofins" | "cofins_rate" | "retain_pis" | "pis_rate" | "retain_inss" | "inss_rate" | "status" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["client"]>
   export type ClientInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     contacts?: boolean | Client$contactsArgs<ExtArgs>
@@ -5951,10 +7714,23 @@ export namespace Prisma {
       state: $Enums.State | null
       state_registration: string | null
       municipal_registration: string | null
+      municipality_code: string | null
       ddd: string | null
       phone: string | null
       email: string | null
       is_simple_national_optant: boolean
+      iss_retained: boolean
+      iss_retained_rate: number
+      retain_irrf: boolean
+      irrf_rate: number
+      retain_csll: boolean
+      csll_rate: number
+      retain_cofins: boolean
+      cofins_rate: number
+      retain_pis: boolean
+      pis_rate: number
+      retain_inss: boolean
+      inss_rate: number
       status: $Enums.Status
       created_by: string | null
       updated_by: string | null
@@ -6404,10 +8180,23 @@ export namespace Prisma {
     readonly state: FieldRef<"Client", 'State'>
     readonly state_registration: FieldRef<"Client", 'String'>
     readonly municipal_registration: FieldRef<"Client", 'String'>
+    readonly municipality_code: FieldRef<"Client", 'String'>
     readonly ddd: FieldRef<"Client", 'String'>
     readonly phone: FieldRef<"Client", 'String'>
     readonly email: FieldRef<"Client", 'String'>
     readonly is_simple_national_optant: FieldRef<"Client", 'Boolean'>
+    readonly iss_retained: FieldRef<"Client", 'Boolean'>
+    readonly iss_retained_rate: FieldRef<"Client", 'Float'>
+    readonly retain_irrf: FieldRef<"Client", 'Boolean'>
+    readonly irrf_rate: FieldRef<"Client", 'Float'>
+    readonly retain_csll: FieldRef<"Client", 'Boolean'>
+    readonly csll_rate: FieldRef<"Client", 'Float'>
+    readonly retain_cofins: FieldRef<"Client", 'Boolean'>
+    readonly cofins_rate: FieldRef<"Client", 'Float'>
+    readonly retain_pis: FieldRef<"Client", 'Boolean'>
+    readonly pis_rate: FieldRef<"Client", 'Float'>
+    readonly retain_inss: FieldRef<"Client", 'Boolean'>
+    readonly inss_rate: FieldRef<"Client", 'Float'>
     readonly status: FieldRef<"Client", 'Status'>
     readonly created_by: FieldRef<"Client", 'String'>
     readonly updated_by: FieldRef<"Client", 'String'>
@@ -8009,6 +9798,23 @@ export namespace Prisma {
     observations: string | null
     status: $Enums.InvoiceStatus | null
     locked: boolean | null
+    fiscal_status: $Enums.FiscalStatus | null
+    fiscal_provider: $Enums.FiscalProvider | null
+    fiscal_environment: $Enums.FiscalEnvironment | null
+    access_key: string | null
+    nfse_number: string | null
+    verification_code: string | null
+    rps_series: string | null
+    protocol: string | null
+    rejection_code: string | null
+    rejection_message: string | null
+    dps_xml: string | null
+    nfse_xml: string | null
+    cancellation_code: string | null
+    cancellation_reason: string | null
+    cancellation_xml: string | null
+    emitted_at: Date | null
+    cancelled_at: Date | null
     created_by: string | null
     updated_by: string | null
     created_at: Date | null
@@ -8039,6 +9845,23 @@ export namespace Prisma {
     observations: string | null
     status: $Enums.InvoiceStatus | null
     locked: boolean | null
+    fiscal_status: $Enums.FiscalStatus | null
+    fiscal_provider: $Enums.FiscalProvider | null
+    fiscal_environment: $Enums.FiscalEnvironment | null
+    access_key: string | null
+    nfse_number: string | null
+    verification_code: string | null
+    rps_series: string | null
+    protocol: string | null
+    rejection_code: string | null
+    rejection_message: string | null
+    dps_xml: string | null
+    nfse_xml: string | null
+    cancellation_code: string | null
+    cancellation_reason: string | null
+    cancellation_xml: string | null
+    emitted_at: Date | null
+    cancelled_at: Date | null
     created_by: string | null
     updated_by: string | null
     created_at: Date | null
@@ -8069,6 +9892,23 @@ export namespace Prisma {
     observations: number
     status: number
     locked: number
+    fiscal_status: number
+    fiscal_provider: number
+    fiscal_environment: number
+    access_key: number
+    nfse_number: number
+    verification_code: number
+    rps_series: number
+    protocol: number
+    rejection_code: number
+    rejection_message: number
+    dps_xml: number
+    nfse_xml: number
+    cancellation_code: number
+    cancellation_reason: number
+    cancellation_xml: number
+    emitted_at: number
+    cancelled_at: number
     created_by: number
     updated_by: number
     created_at: number
@@ -8117,6 +9957,23 @@ export namespace Prisma {
     observations?: true
     status?: true
     locked?: true
+    fiscal_status?: true
+    fiscal_provider?: true
+    fiscal_environment?: true
+    access_key?: true
+    nfse_number?: true
+    verification_code?: true
+    rps_series?: true
+    protocol?: true
+    rejection_code?: true
+    rejection_message?: true
+    dps_xml?: true
+    nfse_xml?: true
+    cancellation_code?: true
+    cancellation_reason?: true
+    cancellation_xml?: true
+    emitted_at?: true
+    cancelled_at?: true
     created_by?: true
     updated_by?: true
     created_at?: true
@@ -8147,6 +10004,23 @@ export namespace Prisma {
     observations?: true
     status?: true
     locked?: true
+    fiscal_status?: true
+    fiscal_provider?: true
+    fiscal_environment?: true
+    access_key?: true
+    nfse_number?: true
+    verification_code?: true
+    rps_series?: true
+    protocol?: true
+    rejection_code?: true
+    rejection_message?: true
+    dps_xml?: true
+    nfse_xml?: true
+    cancellation_code?: true
+    cancellation_reason?: true
+    cancellation_xml?: true
+    emitted_at?: true
+    cancelled_at?: true
     created_by?: true
     updated_by?: true
     created_at?: true
@@ -8177,6 +10051,23 @@ export namespace Prisma {
     observations?: true
     status?: true
     locked?: true
+    fiscal_status?: true
+    fiscal_provider?: true
+    fiscal_environment?: true
+    access_key?: true
+    nfse_number?: true
+    verification_code?: true
+    rps_series?: true
+    protocol?: true
+    rejection_code?: true
+    rejection_message?: true
+    dps_xml?: true
+    nfse_xml?: true
+    cancellation_code?: true
+    cancellation_reason?: true
+    cancellation_xml?: true
+    emitted_at?: true
+    cancelled_at?: true
     created_by?: true
     updated_by?: true
     created_at?: true
@@ -8294,6 +10185,23 @@ export namespace Prisma {
     observations: string | null
     status: $Enums.InvoiceStatus
     locked: boolean | null
+    fiscal_status: $Enums.FiscalStatus | null
+    fiscal_provider: $Enums.FiscalProvider | null
+    fiscal_environment: $Enums.FiscalEnvironment | null
+    access_key: string | null
+    nfse_number: string | null
+    verification_code: string | null
+    rps_series: string | null
+    protocol: string | null
+    rejection_code: string | null
+    rejection_message: string | null
+    dps_xml: string | null
+    nfse_xml: string | null
+    cancellation_code: string | null
+    cancellation_reason: string | null
+    cancellation_xml: string | null
+    emitted_at: Date | null
+    cancelled_at: Date | null
     created_by: string | null
     updated_by: string | null
     created_at: Date | null
@@ -8343,6 +10251,23 @@ export namespace Prisma {
     observations?: boolean
     status?: boolean
     locked?: boolean
+    fiscal_status?: boolean
+    fiscal_provider?: boolean
+    fiscal_environment?: boolean
+    access_key?: boolean
+    nfse_number?: boolean
+    verification_code?: boolean
+    rps_series?: boolean
+    protocol?: boolean
+    rejection_code?: boolean
+    rejection_message?: boolean
+    dps_xml?: boolean
+    nfse_xml?: boolean
+    cancellation_code?: boolean
+    cancellation_reason?: boolean
+    cancellation_xml?: boolean
+    emitted_at?: boolean
+    cancelled_at?: boolean
     created_by?: boolean
     updated_by?: boolean
     created_at?: boolean
@@ -8380,6 +10305,23 @@ export namespace Prisma {
     observations?: boolean
     status?: boolean
     locked?: boolean
+    fiscal_status?: boolean
+    fiscal_provider?: boolean
+    fiscal_environment?: boolean
+    access_key?: boolean
+    nfse_number?: boolean
+    verification_code?: boolean
+    rps_series?: boolean
+    protocol?: boolean
+    rejection_code?: boolean
+    rejection_message?: boolean
+    dps_xml?: boolean
+    nfse_xml?: boolean
+    cancellation_code?: boolean
+    cancellation_reason?: boolean
+    cancellation_xml?: boolean
+    emitted_at?: boolean
+    cancelled_at?: boolean
     created_by?: boolean
     updated_by?: boolean
     created_at?: boolean
@@ -8412,6 +10354,23 @@ export namespace Prisma {
     observations?: boolean
     status?: boolean
     locked?: boolean
+    fiscal_status?: boolean
+    fiscal_provider?: boolean
+    fiscal_environment?: boolean
+    access_key?: boolean
+    nfse_number?: boolean
+    verification_code?: boolean
+    rps_series?: boolean
+    protocol?: boolean
+    rejection_code?: boolean
+    rejection_message?: boolean
+    dps_xml?: boolean
+    nfse_xml?: boolean
+    cancellation_code?: boolean
+    cancellation_reason?: boolean
+    cancellation_xml?: boolean
+    emitted_at?: boolean
+    cancelled_at?: boolean
     created_by?: boolean
     updated_by?: boolean
     created_at?: boolean
@@ -8444,13 +10403,30 @@ export namespace Prisma {
     observations?: boolean
     status?: boolean
     locked?: boolean
+    fiscal_status?: boolean
+    fiscal_provider?: boolean
+    fiscal_environment?: boolean
+    access_key?: boolean
+    nfse_number?: boolean
+    verification_code?: boolean
+    rps_series?: boolean
+    protocol?: boolean
+    rejection_code?: boolean
+    rejection_message?: boolean
+    dps_xml?: boolean
+    nfse_xml?: boolean
+    cancellation_code?: boolean
+    cancellation_reason?: boolean
+    cancellation_xml?: boolean
+    emitted_at?: boolean
+    cancelled_at?: boolean
     created_by?: boolean
     updated_by?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type InvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "client_id" | "invoice_number" | "issue_date" | "tax_retained" | "operation_nature" | "service_code" | "service_description" | "service_location" | "is_substitute" | "substitute_number" | "from_rps" | "rps_number" | "rps_date" | "base_amount" | "tax_rate" | "iss_amount" | "total_amount" | "total_retentions" | "observations" | "status" | "locked" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["invoice"]>
+  export type InvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "client_id" | "invoice_number" | "issue_date" | "tax_retained" | "operation_nature" | "service_code" | "service_description" | "service_location" | "is_substitute" | "substitute_number" | "from_rps" | "rps_number" | "rps_date" | "base_amount" | "tax_rate" | "iss_amount" | "total_amount" | "total_retentions" | "observations" | "status" | "locked" | "fiscal_status" | "fiscal_provider" | "fiscal_environment" | "access_key" | "nfse_number" | "verification_code" | "rps_series" | "protocol" | "rejection_code" | "rejection_message" | "dps_xml" | "nfse_xml" | "cancellation_code" | "cancellation_reason" | "cancellation_xml" | "emitted_at" | "cancelled_at" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["invoice"]>
   export type InvoiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     client?: boolean | ClientDefaultArgs<ExtArgs>
@@ -8503,6 +10479,23 @@ export namespace Prisma {
       observations: string | null
       status: $Enums.InvoiceStatus
       locked: boolean | null
+      fiscal_status: $Enums.FiscalStatus | null
+      fiscal_provider: $Enums.FiscalProvider | null
+      fiscal_environment: $Enums.FiscalEnvironment | null
+      access_key: string | null
+      nfse_number: string | null
+      verification_code: string | null
+      rps_series: string | null
+      protocol: string | null
+      rejection_code: string | null
+      rejection_message: string | null
+      dps_xml: string | null
+      nfse_xml: string | null
+      cancellation_code: string | null
+      cancellation_reason: string | null
+      cancellation_xml: string | null
+      emitted_at: Date | null
+      cancelled_at: Date | null
       created_by: string | null
       updated_by: string | null
       created_at: Date | null
@@ -8959,6 +10952,23 @@ export namespace Prisma {
     readonly observations: FieldRef<"Invoice", 'String'>
     readonly status: FieldRef<"Invoice", 'InvoiceStatus'>
     readonly locked: FieldRef<"Invoice", 'Boolean'>
+    readonly fiscal_status: FieldRef<"Invoice", 'FiscalStatus'>
+    readonly fiscal_provider: FieldRef<"Invoice", 'FiscalProvider'>
+    readonly fiscal_environment: FieldRef<"Invoice", 'FiscalEnvironment'>
+    readonly access_key: FieldRef<"Invoice", 'String'>
+    readonly nfse_number: FieldRef<"Invoice", 'String'>
+    readonly verification_code: FieldRef<"Invoice", 'String'>
+    readonly rps_series: FieldRef<"Invoice", 'String'>
+    readonly protocol: FieldRef<"Invoice", 'String'>
+    readonly rejection_code: FieldRef<"Invoice", 'String'>
+    readonly rejection_message: FieldRef<"Invoice", 'String'>
+    readonly dps_xml: FieldRef<"Invoice", 'String'>
+    readonly nfse_xml: FieldRef<"Invoice", 'String'>
+    readonly cancellation_code: FieldRef<"Invoice", 'String'>
+    readonly cancellation_reason: FieldRef<"Invoice", 'String'>
+    readonly cancellation_xml: FieldRef<"Invoice", 'String'>
+    readonly emitted_at: FieldRef<"Invoice", 'DateTime'>
+    readonly cancelled_at: FieldRef<"Invoice", 'DateTime'>
     readonly created_by: FieldRef<"Invoice", 'String'>
     readonly updated_by: FieldRef<"Invoice", 'String'>
     readonly created_at: FieldRef<"Invoice", 'DateTime'>
@@ -17841,16 +19851,67 @@ export namespace Prisma {
 
   export type ServiceAvgAggregateOutputType = {
     code: number | null
+    default_iss_rate: number | null
+    trib_issqn: number | null
+    tp_imunidade: number | null
+    exig_susp_type: number | null
+    bm_red_bc: number | null
+    bm_red_pct: number | null
+    pis_rate: number | null
+    cofins_rate: number | null
+    tot_trib_mode: number | null
+    tot_trib_fed: number | null
+    tot_trib_est: number | null
+    tot_trib_mun: number | null
+    tot_trib_sn: number | null
   }
 
   export type ServiceSumAggregateOutputType = {
     code: number | null
+    default_iss_rate: number | null
+    trib_issqn: number | null
+    tp_imunidade: number | null
+    exig_susp_type: number | null
+    bm_red_bc: number | null
+    bm_red_pct: number | null
+    pis_rate: number | null
+    cofins_rate: number | null
+    tot_trib_mode: number | null
+    tot_trib_fed: number | null
+    tot_trib_est: number | null
+    tot_trib_mun: number | null
+    tot_trib_sn: number | null
   }
 
   export type ServiceMinAggregateOutputType = {
     id: string | null
     code: number | null
     description: string | null
+    c_trib_nac: string | null
+    c_trib_mun: string | null
+    c_nbs: string | null
+    cnae: string | null
+    default_iss_rate: number | null
+    default_iss_retained: boolean | null
+    trib_issqn: number | null
+    tp_imunidade: number | null
+    c_pais_result: string | null
+    exig_susp_type: number | null
+    exig_susp_process: string | null
+    bm_code: string | null
+    bm_red_bc: number | null
+    bm_red_pct: number | null
+    pis_cofins_cst: string | null
+    pis_rate: number | null
+    cofins_rate: number | null
+    c_ind_op: string | null
+    cst_ibs_cbs: string | null
+    c_class_trib: string | null
+    tot_trib_mode: number | null
+    tot_trib_fed: number | null
+    tot_trib_est: number | null
+    tot_trib_mun: number | null
+    tot_trib_sn: number | null
     created_by: string | null
     updated_by: string | null
     created_at: Date | null
@@ -17861,6 +19922,31 @@ export namespace Prisma {
     id: string | null
     code: number | null
     description: string | null
+    c_trib_nac: string | null
+    c_trib_mun: string | null
+    c_nbs: string | null
+    cnae: string | null
+    default_iss_rate: number | null
+    default_iss_retained: boolean | null
+    trib_issqn: number | null
+    tp_imunidade: number | null
+    c_pais_result: string | null
+    exig_susp_type: number | null
+    exig_susp_process: string | null
+    bm_code: string | null
+    bm_red_bc: number | null
+    bm_red_pct: number | null
+    pis_cofins_cst: string | null
+    pis_rate: number | null
+    cofins_rate: number | null
+    c_ind_op: string | null
+    cst_ibs_cbs: string | null
+    c_class_trib: string | null
+    tot_trib_mode: number | null
+    tot_trib_fed: number | null
+    tot_trib_est: number | null
+    tot_trib_mun: number | null
+    tot_trib_sn: number | null
     created_by: string | null
     updated_by: string | null
     created_at: Date | null
@@ -17871,6 +19957,31 @@ export namespace Prisma {
     id: number
     code: number
     description: number
+    c_trib_nac: number
+    c_trib_mun: number
+    c_nbs: number
+    cnae: number
+    default_iss_rate: number
+    default_iss_retained: number
+    trib_issqn: number
+    tp_imunidade: number
+    c_pais_result: number
+    exig_susp_type: number
+    exig_susp_process: number
+    bm_code: number
+    bm_red_bc: number
+    bm_red_pct: number
+    pis_cofins_cst: number
+    pis_rate: number
+    cofins_rate: number
+    c_ind_op: number
+    cst_ibs_cbs: number
+    c_class_trib: number
+    tot_trib_mode: number
+    tot_trib_fed: number
+    tot_trib_est: number
+    tot_trib_mun: number
+    tot_trib_sn: number
     created_by: number
     updated_by: number
     created_at: number
@@ -17881,16 +19992,67 @@ export namespace Prisma {
 
   export type ServiceAvgAggregateInputType = {
     code?: true
+    default_iss_rate?: true
+    trib_issqn?: true
+    tp_imunidade?: true
+    exig_susp_type?: true
+    bm_red_bc?: true
+    bm_red_pct?: true
+    pis_rate?: true
+    cofins_rate?: true
+    tot_trib_mode?: true
+    tot_trib_fed?: true
+    tot_trib_est?: true
+    tot_trib_mun?: true
+    tot_trib_sn?: true
   }
 
   export type ServiceSumAggregateInputType = {
     code?: true
+    default_iss_rate?: true
+    trib_issqn?: true
+    tp_imunidade?: true
+    exig_susp_type?: true
+    bm_red_bc?: true
+    bm_red_pct?: true
+    pis_rate?: true
+    cofins_rate?: true
+    tot_trib_mode?: true
+    tot_trib_fed?: true
+    tot_trib_est?: true
+    tot_trib_mun?: true
+    tot_trib_sn?: true
   }
 
   export type ServiceMinAggregateInputType = {
     id?: true
     code?: true
     description?: true
+    c_trib_nac?: true
+    c_trib_mun?: true
+    c_nbs?: true
+    cnae?: true
+    default_iss_rate?: true
+    default_iss_retained?: true
+    trib_issqn?: true
+    tp_imunidade?: true
+    c_pais_result?: true
+    exig_susp_type?: true
+    exig_susp_process?: true
+    bm_code?: true
+    bm_red_bc?: true
+    bm_red_pct?: true
+    pis_cofins_cst?: true
+    pis_rate?: true
+    cofins_rate?: true
+    c_ind_op?: true
+    cst_ibs_cbs?: true
+    c_class_trib?: true
+    tot_trib_mode?: true
+    tot_trib_fed?: true
+    tot_trib_est?: true
+    tot_trib_mun?: true
+    tot_trib_sn?: true
     created_by?: true
     updated_by?: true
     created_at?: true
@@ -17901,6 +20063,31 @@ export namespace Prisma {
     id?: true
     code?: true
     description?: true
+    c_trib_nac?: true
+    c_trib_mun?: true
+    c_nbs?: true
+    cnae?: true
+    default_iss_rate?: true
+    default_iss_retained?: true
+    trib_issqn?: true
+    tp_imunidade?: true
+    c_pais_result?: true
+    exig_susp_type?: true
+    exig_susp_process?: true
+    bm_code?: true
+    bm_red_bc?: true
+    bm_red_pct?: true
+    pis_cofins_cst?: true
+    pis_rate?: true
+    cofins_rate?: true
+    c_ind_op?: true
+    cst_ibs_cbs?: true
+    c_class_trib?: true
+    tot_trib_mode?: true
+    tot_trib_fed?: true
+    tot_trib_est?: true
+    tot_trib_mun?: true
+    tot_trib_sn?: true
     created_by?: true
     updated_by?: true
     created_at?: true
@@ -17911,6 +20098,31 @@ export namespace Prisma {
     id?: true
     code?: true
     description?: true
+    c_trib_nac?: true
+    c_trib_mun?: true
+    c_nbs?: true
+    cnae?: true
+    default_iss_rate?: true
+    default_iss_retained?: true
+    trib_issqn?: true
+    tp_imunidade?: true
+    c_pais_result?: true
+    exig_susp_type?: true
+    exig_susp_process?: true
+    bm_code?: true
+    bm_red_bc?: true
+    bm_red_pct?: true
+    pis_cofins_cst?: true
+    pis_rate?: true
+    cofins_rate?: true
+    c_ind_op?: true
+    cst_ibs_cbs?: true
+    c_class_trib?: true
+    tot_trib_mode?: true
+    tot_trib_fed?: true
+    tot_trib_est?: true
+    tot_trib_mun?: true
+    tot_trib_sn?: true
     created_by?: true
     updated_by?: true
     created_at?: true
@@ -18008,6 +20220,31 @@ export namespace Prisma {
     id: string
     code: number
     description: string
+    c_trib_nac: string | null
+    c_trib_mun: string | null
+    c_nbs: string | null
+    cnae: string | null
+    default_iss_rate: number | null
+    default_iss_retained: boolean
+    trib_issqn: number
+    tp_imunidade: number | null
+    c_pais_result: string | null
+    exig_susp_type: number | null
+    exig_susp_process: string | null
+    bm_code: string | null
+    bm_red_bc: number | null
+    bm_red_pct: number | null
+    pis_cofins_cst: string | null
+    pis_rate: number | null
+    cofins_rate: number | null
+    c_ind_op: string | null
+    cst_ibs_cbs: string | null
+    c_class_trib: string | null
+    tot_trib_mode: number
+    tot_trib_fed: number | null
+    tot_trib_est: number | null
+    tot_trib_mun: number | null
+    tot_trib_sn: number | null
     created_by: string | null
     updated_by: string | null
     created_at: Date | null
@@ -18037,6 +20274,31 @@ export namespace Prisma {
     id?: boolean
     code?: boolean
     description?: boolean
+    c_trib_nac?: boolean
+    c_trib_mun?: boolean
+    c_nbs?: boolean
+    cnae?: boolean
+    default_iss_rate?: boolean
+    default_iss_retained?: boolean
+    trib_issqn?: boolean
+    tp_imunidade?: boolean
+    c_pais_result?: boolean
+    exig_susp_type?: boolean
+    exig_susp_process?: boolean
+    bm_code?: boolean
+    bm_red_bc?: boolean
+    bm_red_pct?: boolean
+    pis_cofins_cst?: boolean
+    pis_rate?: boolean
+    cofins_rate?: boolean
+    c_ind_op?: boolean
+    cst_ibs_cbs?: boolean
+    c_class_trib?: boolean
+    tot_trib_mode?: boolean
+    tot_trib_fed?: boolean
+    tot_trib_est?: boolean
+    tot_trib_mun?: boolean
+    tot_trib_sn?: boolean
     created_by?: boolean
     updated_by?: boolean
     created_at?: boolean
@@ -18047,6 +20309,31 @@ export namespace Prisma {
     id?: boolean
     code?: boolean
     description?: boolean
+    c_trib_nac?: boolean
+    c_trib_mun?: boolean
+    c_nbs?: boolean
+    cnae?: boolean
+    default_iss_rate?: boolean
+    default_iss_retained?: boolean
+    trib_issqn?: boolean
+    tp_imunidade?: boolean
+    c_pais_result?: boolean
+    exig_susp_type?: boolean
+    exig_susp_process?: boolean
+    bm_code?: boolean
+    bm_red_bc?: boolean
+    bm_red_pct?: boolean
+    pis_cofins_cst?: boolean
+    pis_rate?: boolean
+    cofins_rate?: boolean
+    c_ind_op?: boolean
+    cst_ibs_cbs?: boolean
+    c_class_trib?: boolean
+    tot_trib_mode?: boolean
+    tot_trib_fed?: boolean
+    tot_trib_est?: boolean
+    tot_trib_mun?: boolean
+    tot_trib_sn?: boolean
     created_by?: boolean
     updated_by?: boolean
     created_at?: boolean
@@ -18057,6 +20344,31 @@ export namespace Prisma {
     id?: boolean
     code?: boolean
     description?: boolean
+    c_trib_nac?: boolean
+    c_trib_mun?: boolean
+    c_nbs?: boolean
+    cnae?: boolean
+    default_iss_rate?: boolean
+    default_iss_retained?: boolean
+    trib_issqn?: boolean
+    tp_imunidade?: boolean
+    c_pais_result?: boolean
+    exig_susp_type?: boolean
+    exig_susp_process?: boolean
+    bm_code?: boolean
+    bm_red_bc?: boolean
+    bm_red_pct?: boolean
+    pis_cofins_cst?: boolean
+    pis_rate?: boolean
+    cofins_rate?: boolean
+    c_ind_op?: boolean
+    cst_ibs_cbs?: boolean
+    c_class_trib?: boolean
+    tot_trib_mode?: boolean
+    tot_trib_fed?: boolean
+    tot_trib_est?: boolean
+    tot_trib_mun?: boolean
+    tot_trib_sn?: boolean
     created_by?: boolean
     updated_by?: boolean
     created_at?: boolean
@@ -18067,13 +20379,38 @@ export namespace Prisma {
     id?: boolean
     code?: boolean
     description?: boolean
+    c_trib_nac?: boolean
+    c_trib_mun?: boolean
+    c_nbs?: boolean
+    cnae?: boolean
+    default_iss_rate?: boolean
+    default_iss_retained?: boolean
+    trib_issqn?: boolean
+    tp_imunidade?: boolean
+    c_pais_result?: boolean
+    exig_susp_type?: boolean
+    exig_susp_process?: boolean
+    bm_code?: boolean
+    bm_red_bc?: boolean
+    bm_red_pct?: boolean
+    pis_cofins_cst?: boolean
+    pis_rate?: boolean
+    cofins_rate?: boolean
+    c_ind_op?: boolean
+    cst_ibs_cbs?: boolean
+    c_class_trib?: boolean
+    tot_trib_mode?: boolean
+    tot_trib_fed?: boolean
+    tot_trib_est?: boolean
+    tot_trib_mun?: boolean
+    tot_trib_sn?: boolean
     created_by?: boolean
     updated_by?: boolean
     created_at?: boolean
     updated_at?: boolean
   }
 
-  export type ServiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "description" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["service"]>
+  export type ServiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "description" | "c_trib_nac" | "c_trib_mun" | "c_nbs" | "cnae" | "default_iss_rate" | "default_iss_retained" | "trib_issqn" | "tp_imunidade" | "c_pais_result" | "exig_susp_type" | "exig_susp_process" | "bm_code" | "bm_red_bc" | "bm_red_pct" | "pis_cofins_cst" | "pis_rate" | "cofins_rate" | "c_ind_op" | "cst_ibs_cbs" | "c_class_trib" | "tot_trib_mode" | "tot_trib_fed" | "tot_trib_est" | "tot_trib_mun" | "tot_trib_sn" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["service"]>
 
   export type $ServicePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Service"
@@ -18082,6 +20419,31 @@ export namespace Prisma {
       id: string
       code: number
       description: string
+      c_trib_nac: string | null
+      c_trib_mun: string | null
+      c_nbs: string | null
+      cnae: string | null
+      default_iss_rate: number | null
+      default_iss_retained: boolean
+      trib_issqn: number
+      tp_imunidade: number | null
+      c_pais_result: string | null
+      exig_susp_type: number | null
+      exig_susp_process: string | null
+      bm_code: string | null
+      bm_red_bc: number | null
+      bm_red_pct: number | null
+      pis_cofins_cst: string | null
+      pis_rate: number | null
+      cofins_rate: number | null
+      c_ind_op: string | null
+      cst_ibs_cbs: string | null
+      c_class_trib: string | null
+      tot_trib_mode: number
+      tot_trib_fed: number | null
+      tot_trib_est: number | null
+      tot_trib_mun: number | null
+      tot_trib_sn: number | null
       created_by: string | null
       updated_by: string | null
       created_at: Date | null
@@ -18512,6 +20874,31 @@ export namespace Prisma {
     readonly id: FieldRef<"Service", 'String'>
     readonly code: FieldRef<"Service", 'Int'>
     readonly description: FieldRef<"Service", 'String'>
+    readonly c_trib_nac: FieldRef<"Service", 'String'>
+    readonly c_trib_mun: FieldRef<"Service", 'String'>
+    readonly c_nbs: FieldRef<"Service", 'String'>
+    readonly cnae: FieldRef<"Service", 'String'>
+    readonly default_iss_rate: FieldRef<"Service", 'Float'>
+    readonly default_iss_retained: FieldRef<"Service", 'Boolean'>
+    readonly trib_issqn: FieldRef<"Service", 'Int'>
+    readonly tp_imunidade: FieldRef<"Service", 'Int'>
+    readonly c_pais_result: FieldRef<"Service", 'String'>
+    readonly exig_susp_type: FieldRef<"Service", 'Int'>
+    readonly exig_susp_process: FieldRef<"Service", 'String'>
+    readonly bm_code: FieldRef<"Service", 'String'>
+    readonly bm_red_bc: FieldRef<"Service", 'Float'>
+    readonly bm_red_pct: FieldRef<"Service", 'Float'>
+    readonly pis_cofins_cst: FieldRef<"Service", 'String'>
+    readonly pis_rate: FieldRef<"Service", 'Float'>
+    readonly cofins_rate: FieldRef<"Service", 'Float'>
+    readonly c_ind_op: FieldRef<"Service", 'String'>
+    readonly cst_ibs_cbs: FieldRef<"Service", 'String'>
+    readonly c_class_trib: FieldRef<"Service", 'String'>
+    readonly tot_trib_mode: FieldRef<"Service", 'Int'>
+    readonly tot_trib_fed: FieldRef<"Service", 'Float'>
+    readonly tot_trib_est: FieldRef<"Service", 'Float'>
+    readonly tot_trib_mun: FieldRef<"Service", 'Float'>
+    readonly tot_trib_sn: FieldRef<"Service", 'Float'>
     readonly created_by: FieldRef<"Service", 'String'>
     readonly updated_by: FieldRef<"Service", 'String'>
     readonly created_at: FieldRef<"Service", 'DateTime'>
@@ -18911,8 +21298,17 @@ export namespace Prisma {
     city: 'city',
     cep: 'cep',
     state: 'state',
-    state_registration: 'state_registration',
     municipal_registration: 'municipal_registration',
+    municipality_code: 'municipality_code',
+    fiscal_provider: 'fiscal_provider',
+    fiscal_environment: 'fiscal_environment',
+    simples_optant: 'simples_optant',
+    simples_regime: 'simples_regime',
+    special_tax_regime: 'special_tax_regime',
+    cnae: 'cnae',
+    rps_series: 'rps_series',
+    last_rps_number: 'last_rps_number',
+    enable_ibs_cbs: 'enable_ibs_cbs',
     ddd: 'ddd',
     phone: 'phone',
     email: 'email',
@@ -18925,6 +21321,31 @@ export namespace Prisma {
   };
 
   export type CompanyScalarFieldEnum = (typeof CompanyScalarFieldEnum)[keyof typeof CompanyScalarFieldEnum]
+
+
+  export const CompanyCertificateScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    label: 'label',
+    subject_cn: 'subject_cn',
+    cnpj_cert: 'cnpj_cert',
+    serial_number: 'serial_number',
+    issuer: 'issuer',
+    valid_from: 'valid_from',
+    valid_to: 'valid_to',
+    pfx_ciphertext: 'pfx_ciphertext',
+    pfx_iv: 'pfx_iv',
+    pfx_auth_tag: 'pfx_auth_tag',
+    pass_ciphertext: 'pass_ciphertext',
+    pass_iv: 'pass_iv',
+    pass_auth_tag: 'pass_auth_tag',
+    is_active: 'is_active',
+    created_by: 'created_by',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type CompanyCertificateScalarFieldEnum = (typeof CompanyCertificateScalarFieldEnum)[keyof typeof CompanyCertificateScalarFieldEnum]
 
 
   export const ProfessionalScalarFieldEnum: {
@@ -18989,10 +21410,23 @@ export namespace Prisma {
     state: 'state',
     state_registration: 'state_registration',
     municipal_registration: 'municipal_registration',
+    municipality_code: 'municipality_code',
     ddd: 'ddd',
     phone: 'phone',
     email: 'email',
     is_simple_national_optant: 'is_simple_national_optant',
+    iss_retained: 'iss_retained',
+    iss_retained_rate: 'iss_retained_rate',
+    retain_irrf: 'retain_irrf',
+    irrf_rate: 'irrf_rate',
+    retain_csll: 'retain_csll',
+    csll_rate: 'csll_rate',
+    retain_cofins: 'retain_cofins',
+    cofins_rate: 'cofins_rate',
+    retain_pis: 'retain_pis',
+    pis_rate: 'pis_rate',
+    retain_inss: 'retain_inss',
+    inss_rate: 'inss_rate',
     status: 'status',
     created_by: 'created_by',
     updated_by: 'updated_by',
@@ -19038,6 +21472,23 @@ export namespace Prisma {
     observations: 'observations',
     status: 'status',
     locked: 'locked',
+    fiscal_status: 'fiscal_status',
+    fiscal_provider: 'fiscal_provider',
+    fiscal_environment: 'fiscal_environment',
+    access_key: 'access_key',
+    nfse_number: 'nfse_number',
+    verification_code: 'verification_code',
+    rps_series: 'rps_series',
+    protocol: 'protocol',
+    rejection_code: 'rejection_code',
+    rejection_message: 'rejection_message',
+    dps_xml: 'dps_xml',
+    nfse_xml: 'nfse_xml',
+    cancellation_code: 'cancellation_code',
+    cancellation_reason: 'cancellation_reason',
+    cancellation_xml: 'cancellation_xml',
+    emitted_at: 'emitted_at',
+    cancelled_at: 'cancelled_at',
     created_by: 'created_by',
     updated_by: 'updated_by',
     created_at: 'created_at',
@@ -19166,6 +21617,31 @@ export namespace Prisma {
     id: 'id',
     code: 'code',
     description: 'description',
+    c_trib_nac: 'c_trib_nac',
+    c_trib_mun: 'c_trib_mun',
+    c_nbs: 'c_nbs',
+    cnae: 'cnae',
+    default_iss_rate: 'default_iss_rate',
+    default_iss_retained: 'default_iss_retained',
+    trib_issqn: 'trib_issqn',
+    tp_imunidade: 'tp_imunidade',
+    c_pais_result: 'c_pais_result',
+    exig_susp_type: 'exig_susp_type',
+    exig_susp_process: 'exig_susp_process',
+    bm_code: 'bm_code',
+    bm_red_bc: 'bm_red_bc',
+    bm_red_pct: 'bm_red_pct',
+    pis_cofins_cst: 'pis_cofins_cst',
+    pis_rate: 'pis_rate',
+    cofins_rate: 'cofins_rate',
+    c_ind_op: 'c_ind_op',
+    cst_ibs_cbs: 'cst_ibs_cbs',
+    c_class_trib: 'c_class_trib',
+    tot_trib_mode: 'tot_trib_mode',
+    tot_trib_fed: 'tot_trib_fed',
+    tot_trib_est: 'tot_trib_est',
+    tot_trib_mun: 'tot_trib_mun',
+    tot_trib_sn: 'tot_trib_sn',
     created_by: 'created_by',
     updated_by: 'updated_by',
     created_at: 'created_at',
@@ -19261,6 +21737,55 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'FiscalProvider'
+   */
+  export type EnumFiscalProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FiscalProvider'>
+    
+
+
+  /**
+   * Reference to a field of type 'FiscalProvider[]'
+   */
+  export type ListEnumFiscalProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FiscalProvider[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'FiscalEnvironment'
+   */
+  export type EnumFiscalEnvironmentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FiscalEnvironment'>
+    
+
+
+  /**
+   * Reference to a field of type 'FiscalEnvironment[]'
+   */
+  export type ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FiscalEnvironment[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+  /**
+   * Reference to a field of type 'Int'
+   */
+  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+  /**
+   * Reference to a field of type 'Int[]'
+   */
+  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
    * Reference to a field of type 'DateTime'
    */
   export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -19331,13 +21856,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Boolean'
-   */
-  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-  /**
    * Reference to a field of type 'OperationNature'
    */
   export type EnumOperationNatureFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OperationNature'>
@@ -19380,16 +21898,16 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Int'
+   * Reference to a field of type 'FiscalStatus'
    */
-  export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+  export type EnumFiscalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FiscalStatus'>
     
 
 
   /**
-   * Reference to a field of type 'Int[]'
+   * Reference to a field of type 'FiscalStatus[]'
    */
-  export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+  export type ListEnumFiscalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FiscalStatus[]'>
     
 
 
@@ -19442,8 +21960,17 @@ export namespace Prisma {
     city?: StringNullableFilter<"Company"> | string | null
     cep?: StringNullableFilter<"Company"> | string | null
     state?: EnumStateNullableFilter<"Company"> | $Enums.State | null
-    state_registration?: StringNullableFilter<"Company"> | string | null
     municipal_registration?: StringNullableFilter<"Company"> | string | null
+    municipality_code?: StringNullableFilter<"Company"> | string | null
+    fiscal_provider?: EnumFiscalProviderFilter<"Company"> | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFilter<"Company"> | $Enums.FiscalEnvironment
+    simples_optant?: BoolFilter<"Company"> | boolean
+    simples_regime?: IntNullableFilter<"Company"> | number | null
+    special_tax_regime?: IntNullableFilter<"Company"> | number | null
+    cnae?: StringNullableFilter<"Company"> | string | null
+    rps_series?: StringFilter<"Company"> | string
+    last_rps_number?: IntFilter<"Company"> | number
+    enable_ibs_cbs?: BoolFilter<"Company"> | boolean
     ddd?: StringNullableFilter<"Company"> | string | null
     phone?: StringNullableFilter<"Company"> | string | null
     email?: StringNullableFilter<"Company"> | string | null
@@ -19458,6 +21985,7 @@ export namespace Prisma {
     invoices?: InvoiceListRelationFilter
     accounts_receivable?: AccountsReceivableListRelationFilter
     accounts_payable?: AccountsPayableListRelationFilter
+    certificates?: CompanyCertificateListRelationFilter
   }
 
   export type CompanyOrderByWithRelationInput = {
@@ -19475,8 +22003,17 @@ export namespace Prisma {
     city?: SortOrderInput | SortOrder
     cep?: SortOrderInput | SortOrder
     state?: SortOrderInput | SortOrder
-    state_registration?: SortOrderInput | SortOrder
     municipal_registration?: SortOrderInput | SortOrder
+    municipality_code?: SortOrderInput | SortOrder
+    fiscal_provider?: SortOrder
+    fiscal_environment?: SortOrder
+    simples_optant?: SortOrder
+    simples_regime?: SortOrderInput | SortOrder
+    special_tax_regime?: SortOrderInput | SortOrder
+    cnae?: SortOrderInput | SortOrder
+    rps_series?: SortOrder
+    last_rps_number?: SortOrder
+    enable_ibs_cbs?: SortOrder
     ddd?: SortOrderInput | SortOrder
     phone?: SortOrderInput | SortOrder
     email?: SortOrderInput | SortOrder
@@ -19491,6 +22028,7 @@ export namespace Prisma {
     invoices?: InvoiceOrderByRelationAggregateInput
     accounts_receivable?: AccountsReceivableOrderByRelationAggregateInput
     accounts_payable?: AccountsPayableOrderByRelationAggregateInput
+    certificates?: CompanyCertificateOrderByRelationAggregateInput
   }
 
   export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -19511,8 +22049,17 @@ export namespace Prisma {
     city?: StringNullableFilter<"Company"> | string | null
     cep?: StringNullableFilter<"Company"> | string | null
     state?: EnumStateNullableFilter<"Company"> | $Enums.State | null
-    state_registration?: StringNullableFilter<"Company"> | string | null
     municipal_registration?: StringNullableFilter<"Company"> | string | null
+    municipality_code?: StringNullableFilter<"Company"> | string | null
+    fiscal_provider?: EnumFiscalProviderFilter<"Company"> | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFilter<"Company"> | $Enums.FiscalEnvironment
+    simples_optant?: BoolFilter<"Company"> | boolean
+    simples_regime?: IntNullableFilter<"Company"> | number | null
+    special_tax_regime?: IntNullableFilter<"Company"> | number | null
+    cnae?: StringNullableFilter<"Company"> | string | null
+    rps_series?: StringFilter<"Company"> | string
+    last_rps_number?: IntFilter<"Company"> | number
+    enable_ibs_cbs?: BoolFilter<"Company"> | boolean
     ddd?: StringNullableFilter<"Company"> | string | null
     phone?: StringNullableFilter<"Company"> | string | null
     email?: StringNullableFilter<"Company"> | string | null
@@ -19527,6 +22074,7 @@ export namespace Prisma {
     invoices?: InvoiceListRelationFilter
     accounts_receivable?: AccountsReceivableListRelationFilter
     accounts_payable?: AccountsPayableListRelationFilter
+    certificates?: CompanyCertificateListRelationFilter
   }, "id">
 
   export type CompanyOrderByWithAggregationInput = {
@@ -19544,8 +22092,17 @@ export namespace Prisma {
     city?: SortOrderInput | SortOrder
     cep?: SortOrderInput | SortOrder
     state?: SortOrderInput | SortOrder
-    state_registration?: SortOrderInput | SortOrder
     municipal_registration?: SortOrderInput | SortOrder
+    municipality_code?: SortOrderInput | SortOrder
+    fiscal_provider?: SortOrder
+    fiscal_environment?: SortOrder
+    simples_optant?: SortOrder
+    simples_regime?: SortOrderInput | SortOrder
+    special_tax_regime?: SortOrderInput | SortOrder
+    cnae?: SortOrderInput | SortOrder
+    rps_series?: SortOrder
+    last_rps_number?: SortOrder
+    enable_ibs_cbs?: SortOrder
     ddd?: SortOrderInput | SortOrder
     phone?: SortOrderInput | SortOrder
     email?: SortOrderInput | SortOrder
@@ -19556,8 +22113,10 @@ export namespace Prisma {
     created_at?: SortOrderInput | SortOrder
     updated_at?: SortOrderInput | SortOrder
     _count?: CompanyCountOrderByAggregateInput
+    _avg?: CompanyAvgOrderByAggregateInput
     _max?: CompanyMaxOrderByAggregateInput
     _min?: CompanyMinOrderByAggregateInput
+    _sum?: CompanySumOrderByAggregateInput
   }
 
   export type CompanyScalarWhereWithAggregatesInput = {
@@ -19578,8 +22137,17 @@ export namespace Prisma {
     city?: StringNullableWithAggregatesFilter<"Company"> | string | null
     cep?: StringNullableWithAggregatesFilter<"Company"> | string | null
     state?: EnumStateNullableWithAggregatesFilter<"Company"> | $Enums.State | null
-    state_registration?: StringNullableWithAggregatesFilter<"Company"> | string | null
     municipal_registration?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    municipality_code?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    fiscal_provider?: EnumFiscalProviderWithAggregatesFilter<"Company"> | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentWithAggregatesFilter<"Company"> | $Enums.FiscalEnvironment
+    simples_optant?: BoolWithAggregatesFilter<"Company"> | boolean
+    simples_regime?: IntNullableWithAggregatesFilter<"Company"> | number | null
+    special_tax_regime?: IntNullableWithAggregatesFilter<"Company"> | number | null
+    cnae?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    rps_series?: StringWithAggregatesFilter<"Company"> | string
+    last_rps_number?: IntWithAggregatesFilter<"Company"> | number
+    enable_ibs_cbs?: BoolWithAggregatesFilter<"Company"> | boolean
     ddd?: StringNullableWithAggregatesFilter<"Company"> | string | null
     phone?: StringNullableWithAggregatesFilter<"Company"> | string | null
     email?: StringNullableWithAggregatesFilter<"Company"> | string | null
@@ -19589,6 +22157,131 @@ export namespace Prisma {
     updated_by?: StringNullableWithAggregatesFilter<"Company"> | string | null
     created_at?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
     updated_at?: DateTimeNullableWithAggregatesFilter<"Company"> | Date | string | null
+  }
+
+  export type CompanyCertificateWhereInput = {
+    AND?: CompanyCertificateWhereInput | CompanyCertificateWhereInput[]
+    OR?: CompanyCertificateWhereInput[]
+    NOT?: CompanyCertificateWhereInput | CompanyCertificateWhereInput[]
+    id?: StringFilter<"CompanyCertificate"> | string
+    companyId?: StringFilter<"CompanyCertificate"> | string
+    label?: StringNullableFilter<"CompanyCertificate"> | string | null
+    subject_cn?: StringFilter<"CompanyCertificate"> | string
+    cnpj_cert?: StringNullableFilter<"CompanyCertificate"> | string | null
+    serial_number?: StringFilter<"CompanyCertificate"> | string
+    issuer?: StringNullableFilter<"CompanyCertificate"> | string | null
+    valid_from?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    valid_to?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    pfx_ciphertext?: StringFilter<"CompanyCertificate"> | string
+    pfx_iv?: StringFilter<"CompanyCertificate"> | string
+    pfx_auth_tag?: StringFilter<"CompanyCertificate"> | string
+    pass_ciphertext?: StringFilter<"CompanyCertificate"> | string
+    pass_iv?: StringFilter<"CompanyCertificate"> | string
+    pass_auth_tag?: StringFilter<"CompanyCertificate"> | string
+    is_active?: BoolFilter<"CompanyCertificate"> | boolean
+    created_by?: StringNullableFilter<"CompanyCertificate"> | string | null
+    created_at?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    updated_at?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }
+
+  export type CompanyCertificateOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    label?: SortOrderInput | SortOrder
+    subject_cn?: SortOrder
+    cnpj_cert?: SortOrderInput | SortOrder
+    serial_number?: SortOrder
+    issuer?: SortOrderInput | SortOrder
+    valid_from?: SortOrder
+    valid_to?: SortOrder
+    pfx_ciphertext?: SortOrder
+    pfx_iv?: SortOrder
+    pfx_auth_tag?: SortOrder
+    pass_ciphertext?: SortOrder
+    pass_iv?: SortOrder
+    pass_auth_tag?: SortOrder
+    is_active?: SortOrder
+    created_by?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+  }
+
+  export type CompanyCertificateWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: CompanyCertificateWhereInput | CompanyCertificateWhereInput[]
+    OR?: CompanyCertificateWhereInput[]
+    NOT?: CompanyCertificateWhereInput | CompanyCertificateWhereInput[]
+    companyId?: StringFilter<"CompanyCertificate"> | string
+    label?: StringNullableFilter<"CompanyCertificate"> | string | null
+    subject_cn?: StringFilter<"CompanyCertificate"> | string
+    cnpj_cert?: StringNullableFilter<"CompanyCertificate"> | string | null
+    serial_number?: StringFilter<"CompanyCertificate"> | string
+    issuer?: StringNullableFilter<"CompanyCertificate"> | string | null
+    valid_from?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    valid_to?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    pfx_ciphertext?: StringFilter<"CompanyCertificate"> | string
+    pfx_iv?: StringFilter<"CompanyCertificate"> | string
+    pfx_auth_tag?: StringFilter<"CompanyCertificate"> | string
+    pass_ciphertext?: StringFilter<"CompanyCertificate"> | string
+    pass_iv?: StringFilter<"CompanyCertificate"> | string
+    pass_auth_tag?: StringFilter<"CompanyCertificate"> | string
+    is_active?: BoolFilter<"CompanyCertificate"> | boolean
+    created_by?: StringNullableFilter<"CompanyCertificate"> | string | null
+    created_at?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    updated_at?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    company?: XOR<CompanyScalarRelationFilter, CompanyWhereInput>
+  }, "id">
+
+  export type CompanyCertificateOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    label?: SortOrderInput | SortOrder
+    subject_cn?: SortOrder
+    cnpj_cert?: SortOrderInput | SortOrder
+    serial_number?: SortOrder
+    issuer?: SortOrderInput | SortOrder
+    valid_from?: SortOrder
+    valid_to?: SortOrder
+    pfx_ciphertext?: SortOrder
+    pfx_iv?: SortOrder
+    pfx_auth_tag?: SortOrder
+    pass_ciphertext?: SortOrder
+    pass_iv?: SortOrder
+    pass_auth_tag?: SortOrder
+    is_active?: SortOrder
+    created_by?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+    _count?: CompanyCertificateCountOrderByAggregateInput
+    _max?: CompanyCertificateMaxOrderByAggregateInput
+    _min?: CompanyCertificateMinOrderByAggregateInput
+  }
+
+  export type CompanyCertificateScalarWhereWithAggregatesInput = {
+    AND?: CompanyCertificateScalarWhereWithAggregatesInput | CompanyCertificateScalarWhereWithAggregatesInput[]
+    OR?: CompanyCertificateScalarWhereWithAggregatesInput[]
+    NOT?: CompanyCertificateScalarWhereWithAggregatesInput | CompanyCertificateScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CompanyCertificate"> | string
+    companyId?: StringWithAggregatesFilter<"CompanyCertificate"> | string
+    label?: StringNullableWithAggregatesFilter<"CompanyCertificate"> | string | null
+    subject_cn?: StringWithAggregatesFilter<"CompanyCertificate"> | string
+    cnpj_cert?: StringNullableWithAggregatesFilter<"CompanyCertificate"> | string | null
+    serial_number?: StringWithAggregatesFilter<"CompanyCertificate"> | string
+    issuer?: StringNullableWithAggregatesFilter<"CompanyCertificate"> | string | null
+    valid_from?: DateTimeWithAggregatesFilter<"CompanyCertificate"> | Date | string
+    valid_to?: DateTimeWithAggregatesFilter<"CompanyCertificate"> | Date | string
+    pfx_ciphertext?: StringWithAggregatesFilter<"CompanyCertificate"> | string
+    pfx_iv?: StringWithAggregatesFilter<"CompanyCertificate"> | string
+    pfx_auth_tag?: StringWithAggregatesFilter<"CompanyCertificate"> | string
+    pass_ciphertext?: StringWithAggregatesFilter<"CompanyCertificate"> | string
+    pass_iv?: StringWithAggregatesFilter<"CompanyCertificate"> | string
+    pass_auth_tag?: StringWithAggregatesFilter<"CompanyCertificate"> | string
+    is_active?: BoolWithAggregatesFilter<"CompanyCertificate"> | boolean
+    created_by?: StringNullableWithAggregatesFilter<"CompanyCertificate"> | string | null
+    created_at?: DateTimeWithAggregatesFilter<"CompanyCertificate"> | Date | string
+    updated_at?: DateTimeWithAggregatesFilter<"CompanyCertificate"> | Date | string
   }
 
   export type ProfessionalWhereInput = {
@@ -19843,10 +22536,23 @@ export namespace Prisma {
     state?: EnumStateNullableFilter<"Client"> | $Enums.State | null
     state_registration?: StringNullableFilter<"Client"> | string | null
     municipal_registration?: StringNullableFilter<"Client"> | string | null
+    municipality_code?: StringNullableFilter<"Client"> | string | null
     ddd?: StringNullableFilter<"Client"> | string | null
     phone?: StringNullableFilter<"Client"> | string | null
     email?: StringNullableFilter<"Client"> | string | null
     is_simple_national_optant?: BoolFilter<"Client"> | boolean
+    iss_retained?: BoolFilter<"Client"> | boolean
+    iss_retained_rate?: FloatFilter<"Client"> | number
+    retain_irrf?: BoolFilter<"Client"> | boolean
+    irrf_rate?: FloatFilter<"Client"> | number
+    retain_csll?: BoolFilter<"Client"> | boolean
+    csll_rate?: FloatFilter<"Client"> | number
+    retain_cofins?: BoolFilter<"Client"> | boolean
+    cofins_rate?: FloatFilter<"Client"> | number
+    retain_pis?: BoolFilter<"Client"> | boolean
+    pis_rate?: FloatFilter<"Client"> | number
+    retain_inss?: BoolFilter<"Client"> | boolean
+    inss_rate?: FloatFilter<"Client"> | number
     status?: EnumStatusFilter<"Client"> | $Enums.Status
     created_by?: StringNullableFilter<"Client"> | string | null
     updated_by?: StringNullableFilter<"Client"> | string | null
@@ -19876,10 +22582,23 @@ export namespace Prisma {
     state?: SortOrderInput | SortOrder
     state_registration?: SortOrderInput | SortOrder
     municipal_registration?: SortOrderInput | SortOrder
+    municipality_code?: SortOrderInput | SortOrder
     ddd?: SortOrderInput | SortOrder
     phone?: SortOrderInput | SortOrder
     email?: SortOrderInput | SortOrder
     is_simple_national_optant?: SortOrder
+    iss_retained?: SortOrder
+    iss_retained_rate?: SortOrder
+    retain_irrf?: SortOrder
+    irrf_rate?: SortOrder
+    retain_csll?: SortOrder
+    csll_rate?: SortOrder
+    retain_cofins?: SortOrder
+    cofins_rate?: SortOrder
+    retain_pis?: SortOrder
+    pis_rate?: SortOrder
+    retain_inss?: SortOrder
+    inss_rate?: SortOrder
     status?: SortOrder
     created_by?: SortOrderInput | SortOrder
     updated_by?: SortOrderInput | SortOrder
@@ -19912,10 +22631,23 @@ export namespace Prisma {
     state?: EnumStateNullableFilter<"Client"> | $Enums.State | null
     state_registration?: StringNullableFilter<"Client"> | string | null
     municipal_registration?: StringNullableFilter<"Client"> | string | null
+    municipality_code?: StringNullableFilter<"Client"> | string | null
     ddd?: StringNullableFilter<"Client"> | string | null
     phone?: StringNullableFilter<"Client"> | string | null
     email?: StringNullableFilter<"Client"> | string | null
     is_simple_national_optant?: BoolFilter<"Client"> | boolean
+    iss_retained?: BoolFilter<"Client"> | boolean
+    iss_retained_rate?: FloatFilter<"Client"> | number
+    retain_irrf?: BoolFilter<"Client"> | boolean
+    irrf_rate?: FloatFilter<"Client"> | number
+    retain_csll?: BoolFilter<"Client"> | boolean
+    csll_rate?: FloatFilter<"Client"> | number
+    retain_cofins?: BoolFilter<"Client"> | boolean
+    cofins_rate?: FloatFilter<"Client"> | number
+    retain_pis?: BoolFilter<"Client"> | boolean
+    pis_rate?: FloatFilter<"Client"> | number
+    retain_inss?: BoolFilter<"Client"> | boolean
+    inss_rate?: FloatFilter<"Client"> | number
     status?: EnumStatusFilter<"Client"> | $Enums.Status
     created_by?: StringNullableFilter<"Client"> | string | null
     updated_by?: StringNullableFilter<"Client"> | string | null
@@ -19945,18 +22677,33 @@ export namespace Prisma {
     state?: SortOrderInput | SortOrder
     state_registration?: SortOrderInput | SortOrder
     municipal_registration?: SortOrderInput | SortOrder
+    municipality_code?: SortOrderInput | SortOrder
     ddd?: SortOrderInput | SortOrder
     phone?: SortOrderInput | SortOrder
     email?: SortOrderInput | SortOrder
     is_simple_national_optant?: SortOrder
+    iss_retained?: SortOrder
+    iss_retained_rate?: SortOrder
+    retain_irrf?: SortOrder
+    irrf_rate?: SortOrder
+    retain_csll?: SortOrder
+    csll_rate?: SortOrder
+    retain_cofins?: SortOrder
+    cofins_rate?: SortOrder
+    retain_pis?: SortOrder
+    pis_rate?: SortOrder
+    retain_inss?: SortOrder
+    inss_rate?: SortOrder
     status?: SortOrder
     created_by?: SortOrderInput | SortOrder
     updated_by?: SortOrderInput | SortOrder
     created_at?: SortOrderInput | SortOrder
     updated_at?: SortOrderInput | SortOrder
     _count?: ClientCountOrderByAggregateInput
+    _avg?: ClientAvgOrderByAggregateInput
     _max?: ClientMaxOrderByAggregateInput
     _min?: ClientMinOrderByAggregateInput
+    _sum?: ClientSumOrderByAggregateInput
   }
 
   export type ClientScalarWhereWithAggregatesInput = {
@@ -19980,10 +22727,23 @@ export namespace Prisma {
     state?: EnumStateNullableWithAggregatesFilter<"Client"> | $Enums.State | null
     state_registration?: StringNullableWithAggregatesFilter<"Client"> | string | null
     municipal_registration?: StringNullableWithAggregatesFilter<"Client"> | string | null
+    municipality_code?: StringNullableWithAggregatesFilter<"Client"> | string | null
     ddd?: StringNullableWithAggregatesFilter<"Client"> | string | null
     phone?: StringNullableWithAggregatesFilter<"Client"> | string | null
     email?: StringNullableWithAggregatesFilter<"Client"> | string | null
     is_simple_national_optant?: BoolWithAggregatesFilter<"Client"> | boolean
+    iss_retained?: BoolWithAggregatesFilter<"Client"> | boolean
+    iss_retained_rate?: FloatWithAggregatesFilter<"Client"> | number
+    retain_irrf?: BoolWithAggregatesFilter<"Client"> | boolean
+    irrf_rate?: FloatWithAggregatesFilter<"Client"> | number
+    retain_csll?: BoolWithAggregatesFilter<"Client"> | boolean
+    csll_rate?: FloatWithAggregatesFilter<"Client"> | number
+    retain_cofins?: BoolWithAggregatesFilter<"Client"> | boolean
+    cofins_rate?: FloatWithAggregatesFilter<"Client"> | number
+    retain_pis?: BoolWithAggregatesFilter<"Client"> | boolean
+    pis_rate?: FloatWithAggregatesFilter<"Client"> | number
+    retain_inss?: BoolWithAggregatesFilter<"Client"> | boolean
+    inss_rate?: FloatWithAggregatesFilter<"Client"> | number
     status?: EnumStatusWithAggregatesFilter<"Client"> | $Enums.Status
     created_by?: StringNullableWithAggregatesFilter<"Client"> | string | null
     updated_by?: StringNullableWithAggregatesFilter<"Client"> | string | null
@@ -20073,6 +22833,23 @@ export namespace Prisma {
     observations?: StringNullableFilter<"Invoice"> | string | null
     status?: EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus
     locked?: BoolNullableFilter<"Invoice"> | boolean | null
+    fiscal_status?: EnumFiscalStatusNullableFilter<"Invoice"> | $Enums.FiscalStatus | null
+    fiscal_provider?: EnumFiscalProviderNullableFilter<"Invoice"> | $Enums.FiscalProvider | null
+    fiscal_environment?: EnumFiscalEnvironmentNullableFilter<"Invoice"> | $Enums.FiscalEnvironment | null
+    access_key?: StringNullableFilter<"Invoice"> | string | null
+    nfse_number?: StringNullableFilter<"Invoice"> | string | null
+    verification_code?: StringNullableFilter<"Invoice"> | string | null
+    rps_series?: StringNullableFilter<"Invoice"> | string | null
+    protocol?: StringNullableFilter<"Invoice"> | string | null
+    rejection_code?: StringNullableFilter<"Invoice"> | string | null
+    rejection_message?: StringNullableFilter<"Invoice"> | string | null
+    dps_xml?: StringNullableFilter<"Invoice"> | string | null
+    nfse_xml?: StringNullableFilter<"Invoice"> | string | null
+    cancellation_code?: StringNullableFilter<"Invoice"> | string | null
+    cancellation_reason?: StringNullableFilter<"Invoice"> | string | null
+    cancellation_xml?: StringNullableFilter<"Invoice"> | string | null
+    emitted_at?: DateTimeNullableFilter<"Invoice"> | Date | string | null
+    cancelled_at?: DateTimeNullableFilter<"Invoice"> | Date | string | null
     created_by?: StringNullableFilter<"Invoice"> | string | null
     updated_by?: StringNullableFilter<"Invoice"> | string | null
     created_at?: DateTimeNullableFilter<"Invoice"> | Date | string | null
@@ -20109,6 +22886,23 @@ export namespace Prisma {
     observations?: SortOrderInput | SortOrder
     status?: SortOrder
     locked?: SortOrderInput | SortOrder
+    fiscal_status?: SortOrderInput | SortOrder
+    fiscal_provider?: SortOrderInput | SortOrder
+    fiscal_environment?: SortOrderInput | SortOrder
+    access_key?: SortOrderInput | SortOrder
+    nfse_number?: SortOrderInput | SortOrder
+    verification_code?: SortOrderInput | SortOrder
+    rps_series?: SortOrderInput | SortOrder
+    protocol?: SortOrderInput | SortOrder
+    rejection_code?: SortOrderInput | SortOrder
+    rejection_message?: SortOrderInput | SortOrder
+    dps_xml?: SortOrderInput | SortOrder
+    nfse_xml?: SortOrderInput | SortOrder
+    cancellation_code?: SortOrderInput | SortOrder
+    cancellation_reason?: SortOrderInput | SortOrder
+    cancellation_xml?: SortOrderInput | SortOrder
+    emitted_at?: SortOrderInput | SortOrder
+    cancelled_at?: SortOrderInput | SortOrder
     created_by?: SortOrderInput | SortOrder
     updated_by?: SortOrderInput | SortOrder
     created_at?: SortOrderInput | SortOrder
@@ -20148,6 +22942,23 @@ export namespace Prisma {
     observations?: StringNullableFilter<"Invoice"> | string | null
     status?: EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus
     locked?: BoolNullableFilter<"Invoice"> | boolean | null
+    fiscal_status?: EnumFiscalStatusNullableFilter<"Invoice"> | $Enums.FiscalStatus | null
+    fiscal_provider?: EnumFiscalProviderNullableFilter<"Invoice"> | $Enums.FiscalProvider | null
+    fiscal_environment?: EnumFiscalEnvironmentNullableFilter<"Invoice"> | $Enums.FiscalEnvironment | null
+    access_key?: StringNullableFilter<"Invoice"> | string | null
+    nfse_number?: StringNullableFilter<"Invoice"> | string | null
+    verification_code?: StringNullableFilter<"Invoice"> | string | null
+    rps_series?: StringNullableFilter<"Invoice"> | string | null
+    protocol?: StringNullableFilter<"Invoice"> | string | null
+    rejection_code?: StringNullableFilter<"Invoice"> | string | null
+    rejection_message?: StringNullableFilter<"Invoice"> | string | null
+    dps_xml?: StringNullableFilter<"Invoice"> | string | null
+    nfse_xml?: StringNullableFilter<"Invoice"> | string | null
+    cancellation_code?: StringNullableFilter<"Invoice"> | string | null
+    cancellation_reason?: StringNullableFilter<"Invoice"> | string | null
+    cancellation_xml?: StringNullableFilter<"Invoice"> | string | null
+    emitted_at?: DateTimeNullableFilter<"Invoice"> | Date | string | null
+    cancelled_at?: DateTimeNullableFilter<"Invoice"> | Date | string | null
     created_by?: StringNullableFilter<"Invoice"> | string | null
     updated_by?: StringNullableFilter<"Invoice"> | string | null
     created_at?: DateTimeNullableFilter<"Invoice"> | Date | string | null
@@ -20184,6 +22995,23 @@ export namespace Prisma {
     observations?: SortOrderInput | SortOrder
     status?: SortOrder
     locked?: SortOrderInput | SortOrder
+    fiscal_status?: SortOrderInput | SortOrder
+    fiscal_provider?: SortOrderInput | SortOrder
+    fiscal_environment?: SortOrderInput | SortOrder
+    access_key?: SortOrderInput | SortOrder
+    nfse_number?: SortOrderInput | SortOrder
+    verification_code?: SortOrderInput | SortOrder
+    rps_series?: SortOrderInput | SortOrder
+    protocol?: SortOrderInput | SortOrder
+    rejection_code?: SortOrderInput | SortOrder
+    rejection_message?: SortOrderInput | SortOrder
+    dps_xml?: SortOrderInput | SortOrder
+    nfse_xml?: SortOrderInput | SortOrder
+    cancellation_code?: SortOrderInput | SortOrder
+    cancellation_reason?: SortOrderInput | SortOrder
+    cancellation_xml?: SortOrderInput | SortOrder
+    emitted_at?: SortOrderInput | SortOrder
+    cancelled_at?: SortOrderInput | SortOrder
     created_by?: SortOrderInput | SortOrder
     updated_by?: SortOrderInput | SortOrder
     created_at?: SortOrderInput | SortOrder
@@ -20222,6 +23050,23 @@ export namespace Prisma {
     observations?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
     status?: EnumInvoiceStatusWithAggregatesFilter<"Invoice"> | $Enums.InvoiceStatus
     locked?: BoolNullableWithAggregatesFilter<"Invoice"> | boolean | null
+    fiscal_status?: EnumFiscalStatusNullableWithAggregatesFilter<"Invoice"> | $Enums.FiscalStatus | null
+    fiscal_provider?: EnumFiscalProviderNullableWithAggregatesFilter<"Invoice"> | $Enums.FiscalProvider | null
+    fiscal_environment?: EnumFiscalEnvironmentNullableWithAggregatesFilter<"Invoice"> | $Enums.FiscalEnvironment | null
+    access_key?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    nfse_number?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    verification_code?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    rps_series?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    protocol?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    rejection_code?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    rejection_message?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    dps_xml?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    nfse_xml?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    cancellation_code?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    cancellation_reason?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    cancellation_xml?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    emitted_at?: DateTimeNullableWithAggregatesFilter<"Invoice"> | Date | string | null
+    cancelled_at?: DateTimeNullableWithAggregatesFilter<"Invoice"> | Date | string | null
     created_by?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
     updated_by?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
     created_at?: DateTimeNullableWithAggregatesFilter<"Invoice"> | Date | string | null
@@ -20843,6 +23688,31 @@ export namespace Prisma {
     id?: StringFilter<"Service"> | string
     code?: IntFilter<"Service"> | number
     description?: StringFilter<"Service"> | string
+    c_trib_nac?: StringNullableFilter<"Service"> | string | null
+    c_trib_mun?: StringNullableFilter<"Service"> | string | null
+    c_nbs?: StringNullableFilter<"Service"> | string | null
+    cnae?: StringNullableFilter<"Service"> | string | null
+    default_iss_rate?: FloatNullableFilter<"Service"> | number | null
+    default_iss_retained?: BoolFilter<"Service"> | boolean
+    trib_issqn?: IntFilter<"Service"> | number
+    tp_imunidade?: IntNullableFilter<"Service"> | number | null
+    c_pais_result?: StringNullableFilter<"Service"> | string | null
+    exig_susp_type?: IntNullableFilter<"Service"> | number | null
+    exig_susp_process?: StringNullableFilter<"Service"> | string | null
+    bm_code?: StringNullableFilter<"Service"> | string | null
+    bm_red_bc?: FloatNullableFilter<"Service"> | number | null
+    bm_red_pct?: FloatNullableFilter<"Service"> | number | null
+    pis_cofins_cst?: StringNullableFilter<"Service"> | string | null
+    pis_rate?: FloatNullableFilter<"Service"> | number | null
+    cofins_rate?: FloatNullableFilter<"Service"> | number | null
+    c_ind_op?: StringNullableFilter<"Service"> | string | null
+    cst_ibs_cbs?: StringNullableFilter<"Service"> | string | null
+    c_class_trib?: StringNullableFilter<"Service"> | string | null
+    tot_trib_mode?: IntFilter<"Service"> | number
+    tot_trib_fed?: FloatNullableFilter<"Service"> | number | null
+    tot_trib_est?: FloatNullableFilter<"Service"> | number | null
+    tot_trib_mun?: FloatNullableFilter<"Service"> | number | null
+    tot_trib_sn?: FloatNullableFilter<"Service"> | number | null
     created_by?: StringNullableFilter<"Service"> | string | null
     updated_by?: StringNullableFilter<"Service"> | string | null
     created_at?: DateTimeNullableFilter<"Service"> | Date | string | null
@@ -20853,6 +23723,31 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     description?: SortOrder
+    c_trib_nac?: SortOrderInput | SortOrder
+    c_trib_mun?: SortOrderInput | SortOrder
+    c_nbs?: SortOrderInput | SortOrder
+    cnae?: SortOrderInput | SortOrder
+    default_iss_rate?: SortOrderInput | SortOrder
+    default_iss_retained?: SortOrder
+    trib_issqn?: SortOrder
+    tp_imunidade?: SortOrderInput | SortOrder
+    c_pais_result?: SortOrderInput | SortOrder
+    exig_susp_type?: SortOrderInput | SortOrder
+    exig_susp_process?: SortOrderInput | SortOrder
+    bm_code?: SortOrderInput | SortOrder
+    bm_red_bc?: SortOrderInput | SortOrder
+    bm_red_pct?: SortOrderInput | SortOrder
+    pis_cofins_cst?: SortOrderInput | SortOrder
+    pis_rate?: SortOrderInput | SortOrder
+    cofins_rate?: SortOrderInput | SortOrder
+    c_ind_op?: SortOrderInput | SortOrder
+    cst_ibs_cbs?: SortOrderInput | SortOrder
+    c_class_trib?: SortOrderInput | SortOrder
+    tot_trib_mode?: SortOrder
+    tot_trib_fed?: SortOrderInput | SortOrder
+    tot_trib_est?: SortOrderInput | SortOrder
+    tot_trib_mun?: SortOrderInput | SortOrder
+    tot_trib_sn?: SortOrderInput | SortOrder
     created_by?: SortOrderInput | SortOrder
     updated_by?: SortOrderInput | SortOrder
     created_at?: SortOrderInput | SortOrder
@@ -20866,6 +23761,31 @@ export namespace Prisma {
     NOT?: ServiceWhereInput | ServiceWhereInput[]
     code?: IntFilter<"Service"> | number
     description?: StringFilter<"Service"> | string
+    c_trib_nac?: StringNullableFilter<"Service"> | string | null
+    c_trib_mun?: StringNullableFilter<"Service"> | string | null
+    c_nbs?: StringNullableFilter<"Service"> | string | null
+    cnae?: StringNullableFilter<"Service"> | string | null
+    default_iss_rate?: FloatNullableFilter<"Service"> | number | null
+    default_iss_retained?: BoolFilter<"Service"> | boolean
+    trib_issqn?: IntFilter<"Service"> | number
+    tp_imunidade?: IntNullableFilter<"Service"> | number | null
+    c_pais_result?: StringNullableFilter<"Service"> | string | null
+    exig_susp_type?: IntNullableFilter<"Service"> | number | null
+    exig_susp_process?: StringNullableFilter<"Service"> | string | null
+    bm_code?: StringNullableFilter<"Service"> | string | null
+    bm_red_bc?: FloatNullableFilter<"Service"> | number | null
+    bm_red_pct?: FloatNullableFilter<"Service"> | number | null
+    pis_cofins_cst?: StringNullableFilter<"Service"> | string | null
+    pis_rate?: FloatNullableFilter<"Service"> | number | null
+    cofins_rate?: FloatNullableFilter<"Service"> | number | null
+    c_ind_op?: StringNullableFilter<"Service"> | string | null
+    cst_ibs_cbs?: StringNullableFilter<"Service"> | string | null
+    c_class_trib?: StringNullableFilter<"Service"> | string | null
+    tot_trib_mode?: IntFilter<"Service"> | number
+    tot_trib_fed?: FloatNullableFilter<"Service"> | number | null
+    tot_trib_est?: FloatNullableFilter<"Service"> | number | null
+    tot_trib_mun?: FloatNullableFilter<"Service"> | number | null
+    tot_trib_sn?: FloatNullableFilter<"Service"> | number | null
     created_by?: StringNullableFilter<"Service"> | string | null
     updated_by?: StringNullableFilter<"Service"> | string | null
     created_at?: DateTimeNullableFilter<"Service"> | Date | string | null
@@ -20876,6 +23796,31 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     description?: SortOrder
+    c_trib_nac?: SortOrderInput | SortOrder
+    c_trib_mun?: SortOrderInput | SortOrder
+    c_nbs?: SortOrderInput | SortOrder
+    cnae?: SortOrderInput | SortOrder
+    default_iss_rate?: SortOrderInput | SortOrder
+    default_iss_retained?: SortOrder
+    trib_issqn?: SortOrder
+    tp_imunidade?: SortOrderInput | SortOrder
+    c_pais_result?: SortOrderInput | SortOrder
+    exig_susp_type?: SortOrderInput | SortOrder
+    exig_susp_process?: SortOrderInput | SortOrder
+    bm_code?: SortOrderInput | SortOrder
+    bm_red_bc?: SortOrderInput | SortOrder
+    bm_red_pct?: SortOrderInput | SortOrder
+    pis_cofins_cst?: SortOrderInput | SortOrder
+    pis_rate?: SortOrderInput | SortOrder
+    cofins_rate?: SortOrderInput | SortOrder
+    c_ind_op?: SortOrderInput | SortOrder
+    cst_ibs_cbs?: SortOrderInput | SortOrder
+    c_class_trib?: SortOrderInput | SortOrder
+    tot_trib_mode?: SortOrder
+    tot_trib_fed?: SortOrderInput | SortOrder
+    tot_trib_est?: SortOrderInput | SortOrder
+    tot_trib_mun?: SortOrderInput | SortOrder
+    tot_trib_sn?: SortOrderInput | SortOrder
     created_by?: SortOrderInput | SortOrder
     updated_by?: SortOrderInput | SortOrder
     created_at?: SortOrderInput | SortOrder
@@ -20894,6 +23839,31 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Service"> | string
     code?: IntWithAggregatesFilter<"Service"> | number
     description?: StringWithAggregatesFilter<"Service"> | string
+    c_trib_nac?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    c_trib_mun?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    c_nbs?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    cnae?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    default_iss_rate?: FloatNullableWithAggregatesFilter<"Service"> | number | null
+    default_iss_retained?: BoolWithAggregatesFilter<"Service"> | boolean
+    trib_issqn?: IntWithAggregatesFilter<"Service"> | number
+    tp_imunidade?: IntNullableWithAggregatesFilter<"Service"> | number | null
+    c_pais_result?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    exig_susp_type?: IntNullableWithAggregatesFilter<"Service"> | number | null
+    exig_susp_process?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    bm_code?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    bm_red_bc?: FloatNullableWithAggregatesFilter<"Service"> | number | null
+    bm_red_pct?: FloatNullableWithAggregatesFilter<"Service"> | number | null
+    pis_cofins_cst?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    pis_rate?: FloatNullableWithAggregatesFilter<"Service"> | number | null
+    cofins_rate?: FloatNullableWithAggregatesFilter<"Service"> | number | null
+    c_ind_op?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    cst_ibs_cbs?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    c_class_trib?: StringNullableWithAggregatesFilter<"Service"> | string | null
+    tot_trib_mode?: IntWithAggregatesFilter<"Service"> | number
+    tot_trib_fed?: FloatNullableWithAggregatesFilter<"Service"> | number | null
+    tot_trib_est?: FloatNullableWithAggregatesFilter<"Service"> | number | null
+    tot_trib_mun?: FloatNullableWithAggregatesFilter<"Service"> | number | null
+    tot_trib_sn?: FloatNullableWithAggregatesFilter<"Service"> | number | null
     created_by?: StringNullableWithAggregatesFilter<"Service"> | string | null
     updated_by?: StringNullableWithAggregatesFilter<"Service"> | string | null
     created_at?: DateTimeNullableWithAggregatesFilter<"Service"> | Date | string | null
@@ -20915,8 +23885,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -20931,6 +23910,7 @@ export namespace Prisma {
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     accounts_receivable?: AccountsReceivableCreateNestedManyWithoutCompanyInput
     accounts_payable?: AccountsPayableCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateInput = {
@@ -20948,8 +23928,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -20964,6 +23953,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     accounts_receivable?: AccountsReceivableUncheckedCreateNestedManyWithoutCompanyInput
     accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUpdateInput = {
@@ -20981,8 +23971,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -20997,6 +23996,7 @@ export namespace Prisma {
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     accounts_receivable?: AccountsReceivableUpdateManyWithoutCompanyNestedInput
     accounts_payable?: AccountsPayableUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateInput = {
@@ -21014,8 +24014,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21030,6 +24039,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     accounts_receivable?: AccountsReceivableUncheckedUpdateManyWithoutCompanyNestedInput
     accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateManyInput = {
@@ -21047,8 +24057,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -21075,8 +24094,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21103,8 +24131,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21114,6 +24151,159 @@ export namespace Prisma {
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type CompanyCertificateCreateInput = {
+    id?: string
+    label?: string | null
+    subject_cn: string
+    cnpj_cert?: string | null
+    serial_number: string
+    issuer?: string | null
+    valid_from: Date | string
+    valid_to: Date | string
+    pfx_ciphertext: string
+    pfx_iv: string
+    pfx_auth_tag: string
+    pass_ciphertext: string
+    pass_iv: string
+    pass_auth_tag: string
+    is_active?: boolean
+    created_by?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+    company: CompanyCreateNestedOneWithoutCertificatesInput
+  }
+
+  export type CompanyCertificateUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    label?: string | null
+    subject_cn: string
+    cnpj_cert?: string | null
+    serial_number: string
+    issuer?: string | null
+    valid_from: Date | string
+    valid_to: Date | string
+    pfx_ciphertext: string
+    pfx_iv: string
+    pfx_auth_tag: string
+    pass_ciphertext: string
+    pass_iv: string
+    pass_auth_tag: string
+    is_active?: boolean
+    created_by?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type CompanyCertificateUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: NullableStringFieldUpdateOperationsInput | string | null
+    subject_cn?: StringFieldUpdateOperationsInput | string
+    cnpj_cert?: NullableStringFieldUpdateOperationsInput | string | null
+    serial_number?: StringFieldUpdateOperationsInput | string
+    issuer?: NullableStringFieldUpdateOperationsInput | string | null
+    valid_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    valid_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    pfx_ciphertext?: StringFieldUpdateOperationsInput | string
+    pfx_iv?: StringFieldUpdateOperationsInput | string
+    pfx_auth_tag?: StringFieldUpdateOperationsInput | string
+    pass_ciphertext?: StringFieldUpdateOperationsInput | string
+    pass_iv?: StringFieldUpdateOperationsInput | string
+    pass_auth_tag?: StringFieldUpdateOperationsInput | string
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutCertificatesNestedInput
+  }
+
+  export type CompanyCertificateUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    label?: NullableStringFieldUpdateOperationsInput | string | null
+    subject_cn?: StringFieldUpdateOperationsInput | string
+    cnpj_cert?: NullableStringFieldUpdateOperationsInput | string | null
+    serial_number?: StringFieldUpdateOperationsInput | string
+    issuer?: NullableStringFieldUpdateOperationsInput | string | null
+    valid_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    valid_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    pfx_ciphertext?: StringFieldUpdateOperationsInput | string
+    pfx_iv?: StringFieldUpdateOperationsInput | string
+    pfx_auth_tag?: StringFieldUpdateOperationsInput | string
+    pass_ciphertext?: StringFieldUpdateOperationsInput | string
+    pass_iv?: StringFieldUpdateOperationsInput | string
+    pass_auth_tag?: StringFieldUpdateOperationsInput | string
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyCertificateCreateManyInput = {
+    id?: string
+    companyId: string
+    label?: string | null
+    subject_cn: string
+    cnpj_cert?: string | null
+    serial_number: string
+    issuer?: string | null
+    valid_from: Date | string
+    valid_to: Date | string
+    pfx_ciphertext: string
+    pfx_iv: string
+    pfx_auth_tag: string
+    pass_ciphertext: string
+    pass_iv: string
+    pass_auth_tag: string
+    is_active?: boolean
+    created_by?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type CompanyCertificateUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: NullableStringFieldUpdateOperationsInput | string | null
+    subject_cn?: StringFieldUpdateOperationsInput | string
+    cnpj_cert?: NullableStringFieldUpdateOperationsInput | string | null
+    serial_number?: StringFieldUpdateOperationsInput | string
+    issuer?: NullableStringFieldUpdateOperationsInput | string | null
+    valid_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    valid_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    pfx_ciphertext?: StringFieldUpdateOperationsInput | string
+    pfx_iv?: StringFieldUpdateOperationsInput | string
+    pfx_auth_tag?: StringFieldUpdateOperationsInput | string
+    pass_ciphertext?: StringFieldUpdateOperationsInput | string
+    pass_iv?: StringFieldUpdateOperationsInput | string
+    pass_auth_tag?: StringFieldUpdateOperationsInput | string
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyCertificateUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    label?: NullableStringFieldUpdateOperationsInput | string | null
+    subject_cn?: StringFieldUpdateOperationsInput | string
+    cnpj_cert?: NullableStringFieldUpdateOperationsInput | string | null
+    serial_number?: StringFieldUpdateOperationsInput | string
+    issuer?: NullableStringFieldUpdateOperationsInput | string | null
+    valid_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    valid_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    pfx_ciphertext?: StringFieldUpdateOperationsInput | string
+    pfx_iv?: StringFieldUpdateOperationsInput | string
+    pfx_auth_tag?: StringFieldUpdateOperationsInput | string
+    pass_ciphertext?: StringFieldUpdateOperationsInput | string
+    pass_iv?: StringFieldUpdateOperationsInput | string
+    pass_auth_tag?: StringFieldUpdateOperationsInput | string
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ProfessionalCreateInput = {
@@ -21426,10 +24616,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -21459,10 +24662,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -21490,10 +24706,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21523,10 +24752,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21555,10 +24797,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -21583,10 +24838,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21612,10 +24880,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -21700,6 +24981,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -21736,6 +25034,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -21768,6 +25083,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21804,6 +25136,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21838,6 +25187,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -21866,6 +25232,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -21896,6 +25279,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22565,6 +25965,31 @@ export namespace Prisma {
     id?: string
     code: number
     description: string
+    c_trib_nac?: string | null
+    c_trib_mun?: string | null
+    c_nbs?: string | null
+    cnae?: string | null
+    default_iss_rate?: number | null
+    default_iss_retained?: boolean
+    trib_issqn?: number
+    tp_imunidade?: number | null
+    c_pais_result?: string | null
+    exig_susp_type?: number | null
+    exig_susp_process?: string | null
+    bm_code?: string | null
+    bm_red_bc?: number | null
+    bm_red_pct?: number | null
+    pis_cofins_cst?: string | null
+    pis_rate?: number | null
+    cofins_rate?: number | null
+    c_ind_op?: string | null
+    cst_ibs_cbs?: string | null
+    c_class_trib?: string | null
+    tot_trib_mode?: number
+    tot_trib_fed?: number | null
+    tot_trib_est?: number | null
+    tot_trib_mun?: number | null
+    tot_trib_sn?: number | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -22575,6 +26000,31 @@ export namespace Prisma {
     id?: string
     code: number
     description: string
+    c_trib_nac?: string | null
+    c_trib_mun?: string | null
+    c_nbs?: string | null
+    cnae?: string | null
+    default_iss_rate?: number | null
+    default_iss_retained?: boolean
+    trib_issqn?: number
+    tp_imunidade?: number | null
+    c_pais_result?: string | null
+    exig_susp_type?: number | null
+    exig_susp_process?: string | null
+    bm_code?: string | null
+    bm_red_bc?: number | null
+    bm_red_pct?: number | null
+    pis_cofins_cst?: string | null
+    pis_rate?: number | null
+    cofins_rate?: number | null
+    c_ind_op?: string | null
+    cst_ibs_cbs?: string | null
+    c_class_trib?: string | null
+    tot_trib_mode?: number
+    tot_trib_fed?: number | null
+    tot_trib_est?: number | null
+    tot_trib_mun?: number | null
+    tot_trib_sn?: number | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -22585,6 +26035,31 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: IntFieldUpdateOperationsInput | number
     description?: StringFieldUpdateOperationsInput | string
+    c_trib_nac?: NullableStringFieldUpdateOperationsInput | string | null
+    c_trib_mun?: NullableStringFieldUpdateOperationsInput | string | null
+    c_nbs?: NullableStringFieldUpdateOperationsInput | string | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    default_iss_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    default_iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    trib_issqn?: IntFieldUpdateOperationsInput | number
+    tp_imunidade?: NullableIntFieldUpdateOperationsInput | number | null
+    c_pais_result?: NullableStringFieldUpdateOperationsInput | string | null
+    exig_susp_type?: NullableIntFieldUpdateOperationsInput | number | null
+    exig_susp_process?: NullableStringFieldUpdateOperationsInput | string | null
+    bm_code?: NullableStringFieldUpdateOperationsInput | string | null
+    bm_red_bc?: NullableFloatFieldUpdateOperationsInput | number | null
+    bm_red_pct?: NullableFloatFieldUpdateOperationsInput | number | null
+    pis_cofins_cst?: NullableStringFieldUpdateOperationsInput | string | null
+    pis_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    cofins_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    c_ind_op?: NullableStringFieldUpdateOperationsInput | string | null
+    cst_ibs_cbs?: NullableStringFieldUpdateOperationsInput | string | null
+    c_class_trib?: NullableStringFieldUpdateOperationsInput | string | null
+    tot_trib_mode?: IntFieldUpdateOperationsInput | number
+    tot_trib_fed?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_est?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_mun?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_sn?: NullableFloatFieldUpdateOperationsInput | number | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22595,6 +26070,31 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: IntFieldUpdateOperationsInput | number
     description?: StringFieldUpdateOperationsInput | string
+    c_trib_nac?: NullableStringFieldUpdateOperationsInput | string | null
+    c_trib_mun?: NullableStringFieldUpdateOperationsInput | string | null
+    c_nbs?: NullableStringFieldUpdateOperationsInput | string | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    default_iss_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    default_iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    trib_issqn?: IntFieldUpdateOperationsInput | number
+    tp_imunidade?: NullableIntFieldUpdateOperationsInput | number | null
+    c_pais_result?: NullableStringFieldUpdateOperationsInput | string | null
+    exig_susp_type?: NullableIntFieldUpdateOperationsInput | number | null
+    exig_susp_process?: NullableStringFieldUpdateOperationsInput | string | null
+    bm_code?: NullableStringFieldUpdateOperationsInput | string | null
+    bm_red_bc?: NullableFloatFieldUpdateOperationsInput | number | null
+    bm_red_pct?: NullableFloatFieldUpdateOperationsInput | number | null
+    pis_cofins_cst?: NullableStringFieldUpdateOperationsInput | string | null
+    pis_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    cofins_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    c_ind_op?: NullableStringFieldUpdateOperationsInput | string | null
+    cst_ibs_cbs?: NullableStringFieldUpdateOperationsInput | string | null
+    c_class_trib?: NullableStringFieldUpdateOperationsInput | string | null
+    tot_trib_mode?: IntFieldUpdateOperationsInput | number
+    tot_trib_fed?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_est?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_mun?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_sn?: NullableFloatFieldUpdateOperationsInput | number | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22605,6 +26105,31 @@ export namespace Prisma {
     id?: string
     code: number
     description: string
+    c_trib_nac?: string | null
+    c_trib_mun?: string | null
+    c_nbs?: string | null
+    cnae?: string | null
+    default_iss_rate?: number | null
+    default_iss_retained?: boolean
+    trib_issqn?: number
+    tp_imunidade?: number | null
+    c_pais_result?: string | null
+    exig_susp_type?: number | null
+    exig_susp_process?: string | null
+    bm_code?: string | null
+    bm_red_bc?: number | null
+    bm_red_pct?: number | null
+    pis_cofins_cst?: string | null
+    pis_rate?: number | null
+    cofins_rate?: number | null
+    c_ind_op?: string | null
+    cst_ibs_cbs?: string | null
+    c_class_trib?: string | null
+    tot_trib_mode?: number
+    tot_trib_fed?: number | null
+    tot_trib_est?: number | null
+    tot_trib_mun?: number | null
+    tot_trib_sn?: number | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -22615,6 +26140,31 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: IntFieldUpdateOperationsInput | number
     description?: StringFieldUpdateOperationsInput | string
+    c_trib_nac?: NullableStringFieldUpdateOperationsInput | string | null
+    c_trib_mun?: NullableStringFieldUpdateOperationsInput | string | null
+    c_nbs?: NullableStringFieldUpdateOperationsInput | string | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    default_iss_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    default_iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    trib_issqn?: IntFieldUpdateOperationsInput | number
+    tp_imunidade?: NullableIntFieldUpdateOperationsInput | number | null
+    c_pais_result?: NullableStringFieldUpdateOperationsInput | string | null
+    exig_susp_type?: NullableIntFieldUpdateOperationsInput | number | null
+    exig_susp_process?: NullableStringFieldUpdateOperationsInput | string | null
+    bm_code?: NullableStringFieldUpdateOperationsInput | string | null
+    bm_red_bc?: NullableFloatFieldUpdateOperationsInput | number | null
+    bm_red_pct?: NullableFloatFieldUpdateOperationsInput | number | null
+    pis_cofins_cst?: NullableStringFieldUpdateOperationsInput | string | null
+    pis_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    cofins_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    c_ind_op?: NullableStringFieldUpdateOperationsInput | string | null
+    cst_ibs_cbs?: NullableStringFieldUpdateOperationsInput | string | null
+    c_class_trib?: NullableStringFieldUpdateOperationsInput | string | null
+    tot_trib_mode?: IntFieldUpdateOperationsInput | number
+    tot_trib_fed?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_est?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_mun?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_sn?: NullableFloatFieldUpdateOperationsInput | number | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22625,6 +26175,31 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     code?: IntFieldUpdateOperationsInput | number
     description?: StringFieldUpdateOperationsInput | string
+    c_trib_nac?: NullableStringFieldUpdateOperationsInput | string | null
+    c_trib_mun?: NullableStringFieldUpdateOperationsInput | string | null
+    c_nbs?: NullableStringFieldUpdateOperationsInput | string | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    default_iss_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    default_iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    trib_issqn?: IntFieldUpdateOperationsInput | number
+    tp_imunidade?: NullableIntFieldUpdateOperationsInput | number | null
+    c_pais_result?: NullableStringFieldUpdateOperationsInput | string | null
+    exig_susp_type?: NullableIntFieldUpdateOperationsInput | number | null
+    exig_susp_process?: NullableStringFieldUpdateOperationsInput | string | null
+    bm_code?: NullableStringFieldUpdateOperationsInput | string | null
+    bm_red_bc?: NullableFloatFieldUpdateOperationsInput | number | null
+    bm_red_pct?: NullableFloatFieldUpdateOperationsInput | number | null
+    pis_cofins_cst?: NullableStringFieldUpdateOperationsInput | string | null
+    pis_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    cofins_rate?: NullableFloatFieldUpdateOperationsInput | number | null
+    c_ind_op?: NullableStringFieldUpdateOperationsInput | string | null
+    cst_ibs_cbs?: NullableStringFieldUpdateOperationsInput | string | null
+    c_class_trib?: NullableStringFieldUpdateOperationsInput | string | null
+    tot_trib_mode?: IntFieldUpdateOperationsInput | number
+    tot_trib_fed?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_est?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_mun?: NullableFloatFieldUpdateOperationsInput | number | null
+    tot_trib_sn?: NullableFloatFieldUpdateOperationsInput | number | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -22682,6 +26257,47 @@ export namespace Prisma {
     not?: NestedEnumStateNullableFilter<$PrismaModel> | $Enums.State | null
   }
 
+  export type EnumFiscalProviderFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalProvider | EnumFiscalProviderFieldRefInput<$PrismaModel>
+    in?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel>
+    not?: NestedEnumFiscalProviderFilter<$PrismaModel> | $Enums.FiscalProvider
+  }
+
+  export type EnumFiscalEnvironmentFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalEnvironment | EnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    in?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    not?: NestedEnumFiscalEnvironmentFilter<$PrismaModel> | $Enums.FiscalEnvironment
+  }
+
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type DateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -22730,6 +26346,12 @@ export namespace Prisma {
     none?: AccountsPayableWhereInput
   }
 
+  export type CompanyCertificateListRelationFilter = {
+    every?: CompanyCertificateWhereInput
+    some?: CompanyCertificateWhereInput
+    none?: CompanyCertificateWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -22755,6 +26377,10 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type CompanyCertificateOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type CompanyCountOrderByAggregateInput = {
     id?: SortOrder
     code?: SortOrder
@@ -22770,8 +26396,17 @@ export namespace Prisma {
     city?: SortOrder
     cep?: SortOrder
     state?: SortOrder
-    state_registration?: SortOrder
     municipal_registration?: SortOrder
+    municipality_code?: SortOrder
+    fiscal_provider?: SortOrder
+    fiscal_environment?: SortOrder
+    simples_optant?: SortOrder
+    simples_regime?: SortOrder
+    special_tax_regime?: SortOrder
+    cnae?: SortOrder
+    rps_series?: SortOrder
+    last_rps_number?: SortOrder
+    enable_ibs_cbs?: SortOrder
     ddd?: SortOrder
     phone?: SortOrder
     email?: SortOrder
@@ -22781,6 +26416,12 @@ export namespace Prisma {
     updated_by?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
+  }
+
+  export type CompanyAvgOrderByAggregateInput = {
+    simples_regime?: SortOrder
+    special_tax_regime?: SortOrder
+    last_rps_number?: SortOrder
   }
 
   export type CompanyMaxOrderByAggregateInput = {
@@ -22798,8 +26439,17 @@ export namespace Prisma {
     city?: SortOrder
     cep?: SortOrder
     state?: SortOrder
-    state_registration?: SortOrder
     municipal_registration?: SortOrder
+    municipality_code?: SortOrder
+    fiscal_provider?: SortOrder
+    fiscal_environment?: SortOrder
+    simples_optant?: SortOrder
+    simples_regime?: SortOrder
+    special_tax_regime?: SortOrder
+    cnae?: SortOrder
+    rps_series?: SortOrder
+    last_rps_number?: SortOrder
+    enable_ibs_cbs?: SortOrder
     ddd?: SortOrder
     phone?: SortOrder
     email?: SortOrder
@@ -22826,8 +26476,17 @@ export namespace Prisma {
     city?: SortOrder
     cep?: SortOrder
     state?: SortOrder
-    state_registration?: SortOrder
     municipal_registration?: SortOrder
+    municipality_code?: SortOrder
+    fiscal_provider?: SortOrder
+    fiscal_environment?: SortOrder
+    simples_optant?: SortOrder
+    simples_regime?: SortOrder
+    special_tax_regime?: SortOrder
+    cnae?: SortOrder
+    rps_series?: SortOrder
+    last_rps_number?: SortOrder
+    enable_ibs_cbs?: SortOrder
     ddd?: SortOrder
     phone?: SortOrder
     email?: SortOrder
@@ -22837,6 +26496,12 @@ export namespace Prisma {
     updated_by?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
+  }
+
+  export type CompanySumOrderByAggregateInput = {
+    simples_regime?: SortOrder
+    special_tax_regime?: SortOrder
+    last_rps_number?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -22905,6 +26570,66 @@ export namespace Prisma {
     _max?: NestedEnumStateNullableFilter<$PrismaModel>
   }
 
+  export type EnumFiscalProviderWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalProvider | EnumFiscalProviderFieldRefInput<$PrismaModel>
+    in?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel>
+    not?: NestedEnumFiscalProviderWithAggregatesFilter<$PrismaModel> | $Enums.FiscalProvider
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFiscalProviderFilter<$PrismaModel>
+    _max?: NestedEnumFiscalProviderFilter<$PrismaModel>
+  }
+
+  export type EnumFiscalEnvironmentWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalEnvironment | EnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    in?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    not?: NestedEnumFiscalEnvironmentWithAggregatesFilter<$PrismaModel> | $Enums.FiscalEnvironment
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFiscalEnvironmentFilter<$PrismaModel>
+    _max?: NestedEnumFiscalEnvironmentFilter<$PrismaModel>
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -22927,6 +26652,102 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumStatusFilter<$PrismaModel>
     _max?: NestedEnumStatusFilter<$PrismaModel>
+  }
+
+  export type DateTimeFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
+  export type CompanyScalarRelationFilter = {
+    is?: CompanyWhereInput
+    isNot?: CompanyWhereInput
+  }
+
+  export type CompanyCertificateCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    label?: SortOrder
+    subject_cn?: SortOrder
+    cnpj_cert?: SortOrder
+    serial_number?: SortOrder
+    issuer?: SortOrder
+    valid_from?: SortOrder
+    valid_to?: SortOrder
+    pfx_ciphertext?: SortOrder
+    pfx_iv?: SortOrder
+    pfx_auth_tag?: SortOrder
+    pass_ciphertext?: SortOrder
+    pass_iv?: SortOrder
+    pass_auth_tag?: SortOrder
+    is_active?: SortOrder
+    created_by?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type CompanyCertificateMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    label?: SortOrder
+    subject_cn?: SortOrder
+    cnpj_cert?: SortOrder
+    serial_number?: SortOrder
+    issuer?: SortOrder
+    valid_from?: SortOrder
+    valid_to?: SortOrder
+    pfx_ciphertext?: SortOrder
+    pfx_iv?: SortOrder
+    pfx_auth_tag?: SortOrder
+    pass_ciphertext?: SortOrder
+    pass_iv?: SortOrder
+    pass_auth_tag?: SortOrder
+    is_active?: SortOrder
+    created_by?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type CompanyCertificateMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    label?: SortOrder
+    subject_cn?: SortOrder
+    cnpj_cert?: SortOrder
+    serial_number?: SortOrder
+    issuer?: SortOrder
+    valid_from?: SortOrder
+    valid_to?: SortOrder
+    pfx_ciphertext?: SortOrder
+    pfx_iv?: SortOrder
+    pfx_auth_tag?: SortOrder
+    pass_ciphertext?: SortOrder
+    pass_iv?: SortOrder
+    pass_auth_tag?: SortOrder
+    is_active?: SortOrder
+    created_by?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
   export type EnumAccountTypeNullableFilter<$PrismaModel = never> = {
@@ -22952,11 +26773,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
-  }
-
-  export type CompanyScalarRelationFilter = {
-    is?: CompanyWhereInput
-    isNot?: CompanyWhereInput
   }
 
   export type SpecialtyNullableScalarRelationFilter = {
@@ -23141,11 +26957,6 @@ export namespace Prisma {
     _max?: NestedFloatFilter<$PrismaModel>
   }
 
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
   export type ClientContactListRelationFilter = {
     every?: ClientContactWhereInput
     some?: ClientContactWhereInput
@@ -23174,15 +26985,37 @@ export namespace Prisma {
     state?: SortOrder
     state_registration?: SortOrder
     municipal_registration?: SortOrder
+    municipality_code?: SortOrder
     ddd?: SortOrder
     phone?: SortOrder
     email?: SortOrder
     is_simple_national_optant?: SortOrder
+    iss_retained?: SortOrder
+    iss_retained_rate?: SortOrder
+    retain_irrf?: SortOrder
+    irrf_rate?: SortOrder
+    retain_csll?: SortOrder
+    csll_rate?: SortOrder
+    retain_cofins?: SortOrder
+    cofins_rate?: SortOrder
+    retain_pis?: SortOrder
+    pis_rate?: SortOrder
+    retain_inss?: SortOrder
+    inss_rate?: SortOrder
     status?: SortOrder
     created_by?: SortOrder
     updated_by?: SortOrder
     created_at?: SortOrder
     updated_at?: SortOrder
+  }
+
+  export type ClientAvgOrderByAggregateInput = {
+    iss_retained_rate?: SortOrder
+    irrf_rate?: SortOrder
+    csll_rate?: SortOrder
+    cofins_rate?: SortOrder
+    pis_rate?: SortOrder
+    inss_rate?: SortOrder
   }
 
   export type ClientMaxOrderByAggregateInput = {
@@ -23203,10 +27036,23 @@ export namespace Prisma {
     state?: SortOrder
     state_registration?: SortOrder
     municipal_registration?: SortOrder
+    municipality_code?: SortOrder
     ddd?: SortOrder
     phone?: SortOrder
     email?: SortOrder
     is_simple_national_optant?: SortOrder
+    iss_retained?: SortOrder
+    iss_retained_rate?: SortOrder
+    retain_irrf?: SortOrder
+    irrf_rate?: SortOrder
+    retain_csll?: SortOrder
+    csll_rate?: SortOrder
+    retain_cofins?: SortOrder
+    cofins_rate?: SortOrder
+    retain_pis?: SortOrder
+    pis_rate?: SortOrder
+    retain_inss?: SortOrder
+    inss_rate?: SortOrder
     status?: SortOrder
     created_by?: SortOrder
     updated_by?: SortOrder
@@ -23232,10 +27078,23 @@ export namespace Prisma {
     state?: SortOrder
     state_registration?: SortOrder
     municipal_registration?: SortOrder
+    municipality_code?: SortOrder
     ddd?: SortOrder
     phone?: SortOrder
     email?: SortOrder
     is_simple_national_optant?: SortOrder
+    iss_retained?: SortOrder
+    iss_retained_rate?: SortOrder
+    retain_irrf?: SortOrder
+    irrf_rate?: SortOrder
+    retain_csll?: SortOrder
+    csll_rate?: SortOrder
+    retain_cofins?: SortOrder
+    cofins_rate?: SortOrder
+    retain_pis?: SortOrder
+    pis_rate?: SortOrder
+    retain_inss?: SortOrder
+    inss_rate?: SortOrder
     status?: SortOrder
     created_by?: SortOrder
     updated_by?: SortOrder
@@ -23243,12 +27102,13 @@ export namespace Prisma {
     updated_at?: SortOrder
   }
 
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
+  export type ClientSumOrderByAggregateInput = {
+    iss_retained_rate?: SortOrder
+    irrf_rate?: SortOrder
+    csll_rate?: SortOrder
+    cofins_rate?: SortOrder
+    pis_rate?: SortOrder
+    inss_rate?: SortOrder
   }
 
   export type ClientScalarRelationFilter = {
@@ -23280,17 +27140,6 @@ export namespace Prisma {
     email?: SortOrder
   }
 
-  export type DateTimeFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
-  }
-
   export type EnumOperationNatureFilter<$PrismaModel = never> = {
     equals?: $Enums.OperationNature | EnumOperationNatureFieldRefInput<$PrismaModel>
     in?: $Enums.OperationNature[] | ListEnumOperationNatureFieldRefInput<$PrismaModel>
@@ -23315,6 +27164,27 @@ export namespace Prisma {
   export type BoolNullableFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
     not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
+  }
+
+  export type EnumFiscalStatusNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalStatus | EnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalStatus[] | ListEnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalStatus[] | ListEnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalStatusNullableFilter<$PrismaModel> | $Enums.FiscalStatus | null
+  }
+
+  export type EnumFiscalProviderNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalProvider | EnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalProviderNullableFilter<$PrismaModel> | $Enums.FiscalProvider | null
+  }
+
+  export type EnumFiscalEnvironmentNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalEnvironment | EnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalEnvironmentNullableFilter<$PrismaModel> | $Enums.FiscalEnvironment | null
   }
 
   export type RetentionsNullableScalarRelationFilter = {
@@ -23351,6 +27221,23 @@ export namespace Prisma {
     observations?: SortOrder
     status?: SortOrder
     locked?: SortOrder
+    fiscal_status?: SortOrder
+    fiscal_provider?: SortOrder
+    fiscal_environment?: SortOrder
+    access_key?: SortOrder
+    nfse_number?: SortOrder
+    verification_code?: SortOrder
+    rps_series?: SortOrder
+    protocol?: SortOrder
+    rejection_code?: SortOrder
+    rejection_message?: SortOrder
+    dps_xml?: SortOrder
+    nfse_xml?: SortOrder
+    cancellation_code?: SortOrder
+    cancellation_reason?: SortOrder
+    cancellation_xml?: SortOrder
+    emitted_at?: SortOrder
+    cancelled_at?: SortOrder
     created_by?: SortOrder
     updated_by?: SortOrder
     created_at?: SortOrder
@@ -23389,6 +27276,23 @@ export namespace Prisma {
     observations?: SortOrder
     status?: SortOrder
     locked?: SortOrder
+    fiscal_status?: SortOrder
+    fiscal_provider?: SortOrder
+    fiscal_environment?: SortOrder
+    access_key?: SortOrder
+    nfse_number?: SortOrder
+    verification_code?: SortOrder
+    rps_series?: SortOrder
+    protocol?: SortOrder
+    rejection_code?: SortOrder
+    rejection_message?: SortOrder
+    dps_xml?: SortOrder
+    nfse_xml?: SortOrder
+    cancellation_code?: SortOrder
+    cancellation_reason?: SortOrder
+    cancellation_xml?: SortOrder
+    emitted_at?: SortOrder
+    cancelled_at?: SortOrder
     created_by?: SortOrder
     updated_by?: SortOrder
     created_at?: SortOrder
@@ -23419,6 +27323,23 @@ export namespace Prisma {
     observations?: SortOrder
     status?: SortOrder
     locked?: SortOrder
+    fiscal_status?: SortOrder
+    fiscal_provider?: SortOrder
+    fiscal_environment?: SortOrder
+    access_key?: SortOrder
+    nfse_number?: SortOrder
+    verification_code?: SortOrder
+    rps_series?: SortOrder
+    protocol?: SortOrder
+    rejection_code?: SortOrder
+    rejection_message?: SortOrder
+    dps_xml?: SortOrder
+    nfse_xml?: SortOrder
+    cancellation_code?: SortOrder
+    cancellation_reason?: SortOrder
+    cancellation_xml?: SortOrder
+    emitted_at?: SortOrder
+    cancelled_at?: SortOrder
     created_by?: SortOrder
     updated_by?: SortOrder
     created_at?: SortOrder
@@ -23431,20 +27352,6 @@ export namespace Prisma {
     iss_amount?: SortOrder
     total_amount?: SortOrder
     total_retentions?: SortOrder
-  }
-
-  export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedDateTimeFilter<$PrismaModel>
-    _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
   export type EnumOperationNatureWithAggregatesFilter<$PrismaModel = never> = {
@@ -23485,15 +27392,34 @@ export namespace Prisma {
     _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
-  export type IntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  export type EnumFiscalStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalStatus | EnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalStatus[] | ListEnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalStatus[] | ListEnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.FiscalStatus | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumFiscalStatusNullableFilter<$PrismaModel>
+    _max?: NestedEnumFiscalStatusNullableFilter<$PrismaModel>
+  }
+
+  export type EnumFiscalProviderNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalProvider | EnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalProviderNullableWithAggregatesFilter<$PrismaModel> | $Enums.FiscalProvider | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumFiscalProviderNullableFilter<$PrismaModel>
+    _max?: NestedEnumFiscalProviderNullableFilter<$PrismaModel>
+  }
+
+  export type EnumFiscalEnvironmentNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalEnvironment | EnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalEnvironmentNullableWithAggregatesFilter<$PrismaModel> | $Enums.FiscalEnvironment | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumFiscalEnvironmentNullableFilter<$PrismaModel>
+    _max?: NestedEnumFiscalEnvironmentNullableFilter<$PrismaModel>
   }
 
   export type InvoiceScalarRelationFilter = {
@@ -23544,22 +27470,6 @@ export namespace Prisma {
   export type InvoiceServiceItemSumOrderByAggregateInput = {
     service_value?: SortOrder
     sequence?: SortOrder
-  }
-
-  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type RetentionsCountOrderByAggregateInput = {
@@ -23994,21 +27904,35 @@ export namespace Prisma {
     updated_at?: SortOrder
   }
 
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
-  }
-
   export type ServiceCountOrderByAggregateInput = {
     id?: SortOrder
     code?: SortOrder
     description?: SortOrder
+    c_trib_nac?: SortOrder
+    c_trib_mun?: SortOrder
+    c_nbs?: SortOrder
+    cnae?: SortOrder
+    default_iss_rate?: SortOrder
+    default_iss_retained?: SortOrder
+    trib_issqn?: SortOrder
+    tp_imunidade?: SortOrder
+    c_pais_result?: SortOrder
+    exig_susp_type?: SortOrder
+    exig_susp_process?: SortOrder
+    bm_code?: SortOrder
+    bm_red_bc?: SortOrder
+    bm_red_pct?: SortOrder
+    pis_cofins_cst?: SortOrder
+    pis_rate?: SortOrder
+    cofins_rate?: SortOrder
+    c_ind_op?: SortOrder
+    cst_ibs_cbs?: SortOrder
+    c_class_trib?: SortOrder
+    tot_trib_mode?: SortOrder
+    tot_trib_fed?: SortOrder
+    tot_trib_est?: SortOrder
+    tot_trib_mun?: SortOrder
+    tot_trib_sn?: SortOrder
     created_by?: SortOrder
     updated_by?: SortOrder
     created_at?: SortOrder
@@ -24017,12 +27941,50 @@ export namespace Prisma {
 
   export type ServiceAvgOrderByAggregateInput = {
     code?: SortOrder
+    default_iss_rate?: SortOrder
+    trib_issqn?: SortOrder
+    tp_imunidade?: SortOrder
+    exig_susp_type?: SortOrder
+    bm_red_bc?: SortOrder
+    bm_red_pct?: SortOrder
+    pis_rate?: SortOrder
+    cofins_rate?: SortOrder
+    tot_trib_mode?: SortOrder
+    tot_trib_fed?: SortOrder
+    tot_trib_est?: SortOrder
+    tot_trib_mun?: SortOrder
+    tot_trib_sn?: SortOrder
   }
 
   export type ServiceMaxOrderByAggregateInput = {
     id?: SortOrder
     code?: SortOrder
     description?: SortOrder
+    c_trib_nac?: SortOrder
+    c_trib_mun?: SortOrder
+    c_nbs?: SortOrder
+    cnae?: SortOrder
+    default_iss_rate?: SortOrder
+    default_iss_retained?: SortOrder
+    trib_issqn?: SortOrder
+    tp_imunidade?: SortOrder
+    c_pais_result?: SortOrder
+    exig_susp_type?: SortOrder
+    exig_susp_process?: SortOrder
+    bm_code?: SortOrder
+    bm_red_bc?: SortOrder
+    bm_red_pct?: SortOrder
+    pis_cofins_cst?: SortOrder
+    pis_rate?: SortOrder
+    cofins_rate?: SortOrder
+    c_ind_op?: SortOrder
+    cst_ibs_cbs?: SortOrder
+    c_class_trib?: SortOrder
+    tot_trib_mode?: SortOrder
+    tot_trib_fed?: SortOrder
+    tot_trib_est?: SortOrder
+    tot_trib_mun?: SortOrder
+    tot_trib_sn?: SortOrder
     created_by?: SortOrder
     updated_by?: SortOrder
     created_at?: SortOrder
@@ -24033,6 +27995,31 @@ export namespace Prisma {
     id?: SortOrder
     code?: SortOrder
     description?: SortOrder
+    c_trib_nac?: SortOrder
+    c_trib_mun?: SortOrder
+    c_nbs?: SortOrder
+    cnae?: SortOrder
+    default_iss_rate?: SortOrder
+    default_iss_retained?: SortOrder
+    trib_issqn?: SortOrder
+    tp_imunidade?: SortOrder
+    c_pais_result?: SortOrder
+    exig_susp_type?: SortOrder
+    exig_susp_process?: SortOrder
+    bm_code?: SortOrder
+    bm_red_bc?: SortOrder
+    bm_red_pct?: SortOrder
+    pis_cofins_cst?: SortOrder
+    pis_rate?: SortOrder
+    cofins_rate?: SortOrder
+    c_ind_op?: SortOrder
+    cst_ibs_cbs?: SortOrder
+    c_class_trib?: SortOrder
+    tot_trib_mode?: SortOrder
+    tot_trib_fed?: SortOrder
+    tot_trib_est?: SortOrder
+    tot_trib_mun?: SortOrder
+    tot_trib_sn?: SortOrder
     created_by?: SortOrder
     updated_by?: SortOrder
     created_at?: SortOrder
@@ -24041,22 +28028,19 @@ export namespace Prisma {
 
   export type ServiceSumOrderByAggregateInput = {
     code?: SortOrder
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
+    default_iss_rate?: SortOrder
+    trib_issqn?: SortOrder
+    tp_imunidade?: SortOrder
+    exig_susp_type?: SortOrder
+    bm_red_bc?: SortOrder
+    bm_red_pct?: SortOrder
+    pis_rate?: SortOrder
+    cofins_rate?: SortOrder
+    tot_trib_mode?: SortOrder
+    tot_trib_fed?: SortOrder
+    tot_trib_est?: SortOrder
+    tot_trib_mun?: SortOrder
+    tot_trib_sn?: SortOrder
   }
 
   export type ProfessionalCreateNestedManyWithoutCompanyInput = {
@@ -24094,6 +28078,13 @@ export namespace Prisma {
     connect?: AccountsPayableWhereUniqueInput | AccountsPayableWhereUniqueInput[]
   }
 
+  export type CompanyCertificateCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<CompanyCertificateCreateWithoutCompanyInput, CompanyCertificateUncheckedCreateWithoutCompanyInput> | CompanyCertificateCreateWithoutCompanyInput[] | CompanyCertificateUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CompanyCertificateCreateOrConnectWithoutCompanyInput | CompanyCertificateCreateOrConnectWithoutCompanyInput[]
+    createMany?: CompanyCertificateCreateManyCompanyInputEnvelope
+    connect?: CompanyCertificateWhereUniqueInput | CompanyCertificateWhereUniqueInput[]
+  }
+
   export type ProfessionalUncheckedCreateNestedManyWithoutCompanyInput = {
     create?: XOR<ProfessionalCreateWithoutCompanyInput, ProfessionalUncheckedCreateWithoutCompanyInput> | ProfessionalCreateWithoutCompanyInput[] | ProfessionalUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: ProfessionalCreateOrConnectWithoutCompanyInput | ProfessionalCreateOrConnectWithoutCompanyInput[]
@@ -24129,6 +28120,13 @@ export namespace Prisma {
     connect?: AccountsPayableWhereUniqueInput | AccountsPayableWhereUniqueInput[]
   }
 
+  export type CompanyCertificateUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<CompanyCertificateCreateWithoutCompanyInput, CompanyCertificateUncheckedCreateWithoutCompanyInput> | CompanyCertificateCreateWithoutCompanyInput[] | CompanyCertificateUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CompanyCertificateCreateOrConnectWithoutCompanyInput | CompanyCertificateCreateOrConnectWithoutCompanyInput[]
+    createMany?: CompanyCertificateCreateManyCompanyInputEnvelope
+    connect?: CompanyCertificateWhereUniqueInput | CompanyCertificateWhereUniqueInput[]
+  }
+
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -24147,6 +28145,34 @@ export namespace Prisma {
 
   export type NullableEnumStateFieldUpdateOperationsInput = {
     set?: $Enums.State | null
+  }
+
+  export type EnumFiscalProviderFieldUpdateOperationsInput = {
+    set?: $Enums.FiscalProvider
+  }
+
+  export type EnumFiscalEnvironmentFieldUpdateOperationsInput = {
+    set?: $Enums.FiscalEnvironment
+  }
+
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
+  }
+
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
   }
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -24227,6 +28253,20 @@ export namespace Prisma {
     deleteMany?: AccountsPayableScalarWhereInput | AccountsPayableScalarWhereInput[]
   }
 
+  export type CompanyCertificateUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<CompanyCertificateCreateWithoutCompanyInput, CompanyCertificateUncheckedCreateWithoutCompanyInput> | CompanyCertificateCreateWithoutCompanyInput[] | CompanyCertificateUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CompanyCertificateCreateOrConnectWithoutCompanyInput | CompanyCertificateCreateOrConnectWithoutCompanyInput[]
+    upsert?: CompanyCertificateUpsertWithWhereUniqueWithoutCompanyInput | CompanyCertificateUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: CompanyCertificateCreateManyCompanyInputEnvelope
+    set?: CompanyCertificateWhereUniqueInput | CompanyCertificateWhereUniqueInput[]
+    disconnect?: CompanyCertificateWhereUniqueInput | CompanyCertificateWhereUniqueInput[]
+    delete?: CompanyCertificateWhereUniqueInput | CompanyCertificateWhereUniqueInput[]
+    connect?: CompanyCertificateWhereUniqueInput | CompanyCertificateWhereUniqueInput[]
+    update?: CompanyCertificateUpdateWithWhereUniqueWithoutCompanyInput | CompanyCertificateUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: CompanyCertificateUpdateManyWithWhereWithoutCompanyInput | CompanyCertificateUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: CompanyCertificateScalarWhereInput | CompanyCertificateScalarWhereInput[]
+  }
+
   export type ProfessionalUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<ProfessionalCreateWithoutCompanyInput, ProfessionalUncheckedCreateWithoutCompanyInput> | ProfessionalCreateWithoutCompanyInput[] | ProfessionalUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: ProfessionalCreateOrConnectWithoutCompanyInput | ProfessionalCreateOrConnectWithoutCompanyInput[]
@@ -24295,6 +28335,38 @@ export namespace Prisma {
     update?: AccountsPayableUpdateWithWhereUniqueWithoutCompanyInput | AccountsPayableUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: AccountsPayableUpdateManyWithWhereWithoutCompanyInput | AccountsPayableUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: AccountsPayableScalarWhereInput | AccountsPayableScalarWhereInput[]
+  }
+
+  export type CompanyCertificateUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<CompanyCertificateCreateWithoutCompanyInput, CompanyCertificateUncheckedCreateWithoutCompanyInput> | CompanyCertificateCreateWithoutCompanyInput[] | CompanyCertificateUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CompanyCertificateCreateOrConnectWithoutCompanyInput | CompanyCertificateCreateOrConnectWithoutCompanyInput[]
+    upsert?: CompanyCertificateUpsertWithWhereUniqueWithoutCompanyInput | CompanyCertificateUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: CompanyCertificateCreateManyCompanyInputEnvelope
+    set?: CompanyCertificateWhereUniqueInput | CompanyCertificateWhereUniqueInput[]
+    disconnect?: CompanyCertificateWhereUniqueInput | CompanyCertificateWhereUniqueInput[]
+    delete?: CompanyCertificateWhereUniqueInput | CompanyCertificateWhereUniqueInput[]
+    connect?: CompanyCertificateWhereUniqueInput | CompanyCertificateWhereUniqueInput[]
+    update?: CompanyCertificateUpdateWithWhereUniqueWithoutCompanyInput | CompanyCertificateUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: CompanyCertificateUpdateManyWithWhereWithoutCompanyInput | CompanyCertificateUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: CompanyCertificateScalarWhereInput | CompanyCertificateScalarWhereInput[]
+  }
+
+  export type CompanyCreateNestedOneWithoutCertificatesInput = {
+    create?: XOR<CompanyCreateWithoutCertificatesInput, CompanyUncheckedCreateWithoutCertificatesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutCertificatesInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type DateTimeFieldUpdateOperationsInput = {
+    set?: Date | string
+  }
+
+  export type CompanyUpdateOneRequiredWithoutCertificatesNestedInput = {
+    create?: XOR<CompanyCreateWithoutCertificatesInput, CompanyUncheckedCreateWithoutCertificatesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutCertificatesInput
+    upsert?: CompanyUpsertWithoutCertificatesInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutCertificatesInput, CompanyUpdateWithoutCertificatesInput>, CompanyUncheckedUpdateWithoutCertificatesInput>
   }
 
   export type CompanyCreateNestedOneWithoutProfessionalsInput = {
@@ -24475,10 +28547,6 @@ export namespace Prisma {
     connect?: AccountsReceivableWhereUniqueInput | AccountsReceivableWhereUniqueInput[]
   }
 
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
-  }
-
   export type CompanyUpdateOneRequiredWithoutClientsNestedInput = {
     create?: XOR<CompanyCreateWithoutClientsInput, CompanyUncheckedCreateWithoutClientsInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutClientsInput
@@ -24649,10 +28717,6 @@ export namespace Prisma {
     connect?: AccountsPayableWhereUniqueInput | AccountsPayableWhereUniqueInput[]
   }
 
-  export type DateTimeFieldUpdateOperationsInput = {
-    set?: Date | string
-  }
-
   export type EnumOperationNatureFieldUpdateOperationsInput = {
     set?: $Enums.OperationNature
   }
@@ -24667,6 +28731,18 @@ export namespace Prisma {
 
   export type NullableBoolFieldUpdateOperationsInput = {
     set?: boolean | null
+  }
+
+  export type NullableEnumFiscalStatusFieldUpdateOperationsInput = {
+    set?: $Enums.FiscalStatus | null
+  }
+
+  export type NullableEnumFiscalProviderFieldUpdateOperationsInput = {
+    set?: $Enums.FiscalProvider | null
+  }
+
+  export type NullableEnumFiscalEnvironmentFieldUpdateOperationsInput = {
+    set?: $Enums.FiscalEnvironment | null
   }
 
   export type CompanyUpdateOneRequiredWithoutInvoicesNestedInput = {
@@ -24791,14 +28867,6 @@ export namespace Prisma {
     create?: XOR<ProfessionalCreateWithoutInvoiceServiceItemsInput, ProfessionalUncheckedCreateWithoutInvoiceServiceItemsInput>
     connectOrCreate?: ProfessionalCreateOrConnectWithoutInvoiceServiceItemsInput
     connect?: ProfessionalWhereUniqueInput
-  }
-
-  export type NullableIntFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type InvoiceUpdateOneRequiredWithoutService_itemsNestedInput = {
@@ -25093,14 +29161,6 @@ export namespace Prisma {
     deleteMany?: ProfessionalScalarWhereInput | ProfessionalScalarWhereInput[]
   }
 
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
-  }
-
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -25150,6 +29210,47 @@ export namespace Prisma {
     not?: NestedEnumStateNullableFilter<$PrismaModel> | $Enums.State | null
   }
 
+  export type NestedEnumFiscalProviderFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalProvider | EnumFiscalProviderFieldRefInput<$PrismaModel>
+    in?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel>
+    not?: NestedEnumFiscalProviderFilter<$PrismaModel> | $Enums.FiscalProvider
+  }
+
+  export type NestedEnumFiscalEnvironmentFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalEnvironment | EnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    in?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    not?: NestedEnumFiscalEnvironmentFilter<$PrismaModel> | $Enums.FiscalEnvironment
+  }
+
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedIntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -25185,17 +29286,6 @@ export namespace Prisma {
     _max?: NestedStringFilter<$PrismaModel>
   }
 
-  export type NestedIntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
-  }
-
   export type NestedEnumDocumentTypeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.DocumentType | EnumDocumentTypeFieldRefInput<$PrismaModel>
     in?: $Enums.DocumentType[] | ListEnumDocumentTypeFieldRefInput<$PrismaModel>
@@ -25223,17 +29313,6 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
-  export type NestedIntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
   export type NestedEnumAddressTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.AddressType | EnumAddressTypeFieldRefInput<$PrismaModel> | null
     in?: $Enums.AddressType[] | ListEnumAddressTypeFieldRefInput<$PrismaModel> | null
@@ -25252,6 +29331,88 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedEnumStateNullableFilter<$PrismaModel>
     _max?: NestedEnumStateNullableFilter<$PrismaModel>
+  }
+
+  export type NestedEnumFiscalProviderWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalProvider | EnumFiscalProviderFieldRefInput<$PrismaModel>
+    in?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel>
+    not?: NestedEnumFiscalProviderWithAggregatesFilter<$PrismaModel> | $Enums.FiscalProvider
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFiscalProviderFilter<$PrismaModel>
+    _max?: NestedEnumFiscalProviderFilter<$PrismaModel>
+  }
+
+  export type NestedEnumFiscalEnvironmentWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalEnvironment | EnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    in?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel>
+    not?: NestedEnumFiscalEnvironmentWithAggregatesFilter<$PrismaModel> | $Enums.FiscalEnvironment
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFiscalEnvironmentFilter<$PrismaModel>
+    _max?: NestedEnumFiscalEnvironmentFilter<$PrismaModel>
+  }
+
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
   }
 
   export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -25278,6 +29439,31 @@ export namespace Prisma {
     _max?: NestedEnumStatusFilter<$PrismaModel>
   }
 
+  export type NestedDateTimeFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
+  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+
   export type NestedEnumAccountTypeNullableFilter<$PrismaModel = never> = {
     equals?: $Enums.AccountType | EnumAccountTypeFieldRefInput<$PrismaModel> | null
     in?: $Enums.AccountType[] | ListEnumAccountTypeFieldRefInput<$PrismaModel> | null
@@ -25290,17 +29476,6 @@ export namespace Prisma {
     in?: $Enums.PixKeyType[] | ListEnumPixKeyTypeFieldRefInput<$PrismaModel> | null
     notIn?: $Enums.PixKeyType[] | ListEnumPixKeyTypeFieldRefInput<$PrismaModel> | null
     not?: NestedEnumPixKeyTypeNullableFilter<$PrismaModel> | $Enums.PixKeyType | null
-  }
-
-  export type NestedFloatFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatFilter<$PrismaModel> | number
   }
 
   export type NestedEnumAccountTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -25339,30 +29514,6 @@ export namespace Prisma {
     _max?: NestedFloatFilter<$PrismaModel>
   }
 
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
-  }
-
-  export type NestedDateTimeFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
-  }
-
   export type NestedEnumOperationNatureFilter<$PrismaModel = never> = {
     equals?: $Enums.OperationNature | EnumOperationNatureFieldRefInput<$PrismaModel>
     in?: $Enums.OperationNature[] | ListEnumOperationNatureFieldRefInput<$PrismaModel>
@@ -25389,18 +29540,25 @@ export namespace Prisma {
     not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
   }
 
-  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedDateTimeFilter<$PrismaModel>
-    _max?: NestedDateTimeFilter<$PrismaModel>
+  export type NestedEnumFiscalStatusNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalStatus | EnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalStatus[] | ListEnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalStatus[] | ListEnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalStatusNullableFilter<$PrismaModel> | $Enums.FiscalStatus | null
+  }
+
+  export type NestedEnumFiscalProviderNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalProvider | EnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalProviderNullableFilter<$PrismaModel> | $Enums.FiscalProvider | null
+  }
+
+  export type NestedEnumFiscalEnvironmentNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalEnvironment | EnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalEnvironmentNullableFilter<$PrismaModel> | $Enums.FiscalEnvironment | null
   }
 
   export type NestedEnumOperationNatureWithAggregatesFilter<$PrismaModel = never> = {
@@ -25441,31 +29599,34 @@ export namespace Prisma {
     _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
-  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+  export type NestedEnumFiscalStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalStatus | EnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalStatus[] | ListEnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalStatus[] | ListEnumFiscalStatusFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.FiscalStatus | null
     _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumFiscalStatusNullableFilter<$PrismaModel>
+    _max?: NestedEnumFiscalStatusNullableFilter<$PrismaModel>
   }
 
-  export type NestedFloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  export type NestedEnumFiscalProviderNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalProvider | EnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalProvider[] | ListEnumFiscalProviderFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalProviderNullableWithAggregatesFilter<$PrismaModel> | $Enums.FiscalProvider | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumFiscalProviderNullableFilter<$PrismaModel>
+    _max?: NestedEnumFiscalProviderNullableFilter<$PrismaModel>
+  }
+
+  export type NestedEnumFiscalEnvironmentNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FiscalEnvironment | EnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    in?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.FiscalEnvironment[] | ListEnumFiscalEnvironmentFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumFiscalEnvironmentNullableWithAggregatesFilter<$PrismaModel> | $Enums.FiscalEnvironment | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumFiscalEnvironmentNullableFilter<$PrismaModel>
+    _max?: NestedEnumFiscalEnvironmentNullableFilter<$PrismaModel>
   }
 
   export type NestedEnumAccountsReceivableStatusFilter<$PrismaModel = never> = {
@@ -25516,22 +29677,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumAccountsPayableStatusFilter<$PrismaModel>
     _max?: NestedEnumAccountsPayableStatusFilter<$PrismaModel>
-  }
-
-  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
   }
 
   export type ProfessionalCreateWithoutCompanyInput = {
@@ -25645,10 +29790,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -25676,10 +29834,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -25722,6 +29893,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -25756,6 +29944,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -25858,6 +30063,58 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type CompanyCertificateCreateWithoutCompanyInput = {
+    id?: string
+    label?: string | null
+    subject_cn: string
+    cnpj_cert?: string | null
+    serial_number: string
+    issuer?: string | null
+    valid_from: Date | string
+    valid_to: Date | string
+    pfx_ciphertext: string
+    pfx_iv: string
+    pfx_auth_tag: string
+    pass_ciphertext: string
+    pass_iv: string
+    pass_auth_tag: string
+    is_active?: boolean
+    created_by?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type CompanyCertificateUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    label?: string | null
+    subject_cn: string
+    cnpj_cert?: string | null
+    serial_number: string
+    issuer?: string | null
+    valid_from: Date | string
+    valid_to: Date | string
+    pfx_ciphertext: string
+    pfx_iv: string
+    pfx_auth_tag: string
+    pass_ciphertext: string
+    pass_iv: string
+    pass_auth_tag: string
+    is_active?: boolean
+    created_by?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
+  }
+
+  export type CompanyCertificateCreateOrConnectWithoutCompanyInput = {
+    where: CompanyCertificateWhereUniqueInput
+    create: XOR<CompanyCertificateCreateWithoutCompanyInput, CompanyCertificateUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type CompanyCertificateCreateManyCompanyInputEnvelope = {
+    data: CompanyCertificateCreateManyCompanyInput | CompanyCertificateCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ProfessionalUpsertWithWhereUniqueWithoutCompanyInput = {
     where: ProfessionalWhereUniqueInput
     update: XOR<ProfessionalUpdateWithoutCompanyInput, ProfessionalUncheckedUpdateWithoutCompanyInput>
@@ -25955,10 +30212,23 @@ export namespace Prisma {
     state?: EnumStateNullableFilter<"Client"> | $Enums.State | null
     state_registration?: StringNullableFilter<"Client"> | string | null
     municipal_registration?: StringNullableFilter<"Client"> | string | null
+    municipality_code?: StringNullableFilter<"Client"> | string | null
     ddd?: StringNullableFilter<"Client"> | string | null
     phone?: StringNullableFilter<"Client"> | string | null
     email?: StringNullableFilter<"Client"> | string | null
     is_simple_national_optant?: BoolFilter<"Client"> | boolean
+    iss_retained?: BoolFilter<"Client"> | boolean
+    iss_retained_rate?: FloatFilter<"Client"> | number
+    retain_irrf?: BoolFilter<"Client"> | boolean
+    irrf_rate?: FloatFilter<"Client"> | number
+    retain_csll?: BoolFilter<"Client"> | boolean
+    csll_rate?: FloatFilter<"Client"> | number
+    retain_cofins?: BoolFilter<"Client"> | boolean
+    cofins_rate?: FloatFilter<"Client"> | number
+    retain_pis?: BoolFilter<"Client"> | boolean
+    pis_rate?: FloatFilter<"Client"> | number
+    retain_inss?: BoolFilter<"Client"> | boolean
+    inss_rate?: FloatFilter<"Client"> | number
     status?: EnumStatusFilter<"Client"> | $Enums.Status
     created_by?: StringNullableFilter<"Client"> | string | null
     updated_by?: StringNullableFilter<"Client"> | string | null
@@ -26009,6 +30279,23 @@ export namespace Prisma {
     observations?: StringNullableFilter<"Invoice"> | string | null
     status?: EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus
     locked?: BoolNullableFilter<"Invoice"> | boolean | null
+    fiscal_status?: EnumFiscalStatusNullableFilter<"Invoice"> | $Enums.FiscalStatus | null
+    fiscal_provider?: EnumFiscalProviderNullableFilter<"Invoice"> | $Enums.FiscalProvider | null
+    fiscal_environment?: EnumFiscalEnvironmentNullableFilter<"Invoice"> | $Enums.FiscalEnvironment | null
+    access_key?: StringNullableFilter<"Invoice"> | string | null
+    nfse_number?: StringNullableFilter<"Invoice"> | string | null
+    verification_code?: StringNullableFilter<"Invoice"> | string | null
+    rps_series?: StringNullableFilter<"Invoice"> | string | null
+    protocol?: StringNullableFilter<"Invoice"> | string | null
+    rejection_code?: StringNullableFilter<"Invoice"> | string | null
+    rejection_message?: StringNullableFilter<"Invoice"> | string | null
+    dps_xml?: StringNullableFilter<"Invoice"> | string | null
+    nfse_xml?: StringNullableFilter<"Invoice"> | string | null
+    cancellation_code?: StringNullableFilter<"Invoice"> | string | null
+    cancellation_reason?: StringNullableFilter<"Invoice"> | string | null
+    cancellation_xml?: StringNullableFilter<"Invoice"> | string | null
+    emitted_at?: DateTimeNullableFilter<"Invoice"> | Date | string | null
+    cancelled_at?: DateTimeNullableFilter<"Invoice"> | Date | string | null
     created_by?: StringNullableFilter<"Invoice"> | string | null
     updated_by?: StringNullableFilter<"Invoice"> | string | null
     created_at?: DateTimeNullableFilter<"Invoice"> | Date | string | null
@@ -26084,6 +30371,231 @@ export namespace Prisma {
     status?: EnumAccountsPayableStatusFilter<"AccountsPayable"> | $Enums.AccountsPayableStatus
   }
 
+  export type CompanyCertificateUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: CompanyCertificateWhereUniqueInput
+    update: XOR<CompanyCertificateUpdateWithoutCompanyInput, CompanyCertificateUncheckedUpdateWithoutCompanyInput>
+    create: XOR<CompanyCertificateCreateWithoutCompanyInput, CompanyCertificateUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type CompanyCertificateUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: CompanyCertificateWhereUniqueInput
+    data: XOR<CompanyCertificateUpdateWithoutCompanyInput, CompanyCertificateUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type CompanyCertificateUpdateManyWithWhereWithoutCompanyInput = {
+    where: CompanyCertificateScalarWhereInput
+    data: XOR<CompanyCertificateUpdateManyMutationInput, CompanyCertificateUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type CompanyCertificateScalarWhereInput = {
+    AND?: CompanyCertificateScalarWhereInput | CompanyCertificateScalarWhereInput[]
+    OR?: CompanyCertificateScalarWhereInput[]
+    NOT?: CompanyCertificateScalarWhereInput | CompanyCertificateScalarWhereInput[]
+    id?: StringFilter<"CompanyCertificate"> | string
+    companyId?: StringFilter<"CompanyCertificate"> | string
+    label?: StringNullableFilter<"CompanyCertificate"> | string | null
+    subject_cn?: StringFilter<"CompanyCertificate"> | string
+    cnpj_cert?: StringNullableFilter<"CompanyCertificate"> | string | null
+    serial_number?: StringFilter<"CompanyCertificate"> | string
+    issuer?: StringNullableFilter<"CompanyCertificate"> | string | null
+    valid_from?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    valid_to?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    pfx_ciphertext?: StringFilter<"CompanyCertificate"> | string
+    pfx_iv?: StringFilter<"CompanyCertificate"> | string
+    pfx_auth_tag?: StringFilter<"CompanyCertificate"> | string
+    pass_ciphertext?: StringFilter<"CompanyCertificate"> | string
+    pass_iv?: StringFilter<"CompanyCertificate"> | string
+    pass_auth_tag?: StringFilter<"CompanyCertificate"> | string
+    is_active?: BoolFilter<"CompanyCertificate"> | boolean
+    created_by?: StringNullableFilter<"CompanyCertificate"> | string | null
+    created_at?: DateTimeFilter<"CompanyCertificate"> | Date | string
+    updated_at?: DateTimeFilter<"CompanyCertificate"> | Date | string
+  }
+
+  export type CompanyCreateWithoutCertificatesInput = {
+    id?: string
+    code: string
+    document: string
+    document_type: $Enums.DocumentType
+    name: string
+    fantasy_name?: string | null
+    address_type?: $Enums.AddressType | null
+    street?: string | null
+    number?: string | null
+    complement?: string | null
+    neighborhood?: string | null
+    city?: string | null
+    cep?: string | null
+    state?: $Enums.State | null
+    municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
+    ddd?: string | null
+    phone?: string | null
+    email?: string | null
+    constitution_date?: Date | string | null
+    status?: $Enums.Status
+    created_by?: string | null
+    updated_by?: string | null
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+    professionals?: ProfessionalCreateNestedManyWithoutCompanyInput
+    clients?: ClientCreateNestedManyWithoutCompanyInput
+    invoices?: InvoiceCreateNestedManyWithoutCompanyInput
+    accounts_receivable?: AccountsReceivableCreateNestedManyWithoutCompanyInput
+    accounts_payable?: AccountsPayableCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutCertificatesInput = {
+    id?: string
+    code: string
+    document: string
+    document_type: $Enums.DocumentType
+    name: string
+    fantasy_name?: string | null
+    address_type?: $Enums.AddressType | null
+    street?: string | null
+    number?: string | null
+    complement?: string | null
+    neighborhood?: string | null
+    city?: string | null
+    cep?: string | null
+    state?: $Enums.State | null
+    municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
+    ddd?: string | null
+    phone?: string | null
+    email?: string | null
+    constitution_date?: Date | string | null
+    status?: $Enums.Status
+    created_by?: string | null
+    updated_by?: string | null
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+    professionals?: ProfessionalUncheckedCreateNestedManyWithoutCompanyInput
+    clients?: ClientUncheckedCreateNestedManyWithoutCompanyInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+    accounts_receivable?: AccountsReceivableUncheckedCreateNestedManyWithoutCompanyInput
+    accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutCertificatesInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutCertificatesInput, CompanyUncheckedCreateWithoutCertificatesInput>
+  }
+
+  export type CompanyUpsertWithoutCertificatesInput = {
+    update: XOR<CompanyUpdateWithoutCertificatesInput, CompanyUncheckedUpdateWithoutCertificatesInput>
+    create: XOR<CompanyCreateWithoutCertificatesInput, CompanyUncheckedCreateWithoutCertificatesInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutCertificatesInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutCertificatesInput, CompanyUncheckedUpdateWithoutCertificatesInput>
+  }
+
+  export type CompanyUpdateWithoutCertificatesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    document?: StringFieldUpdateOperationsInput | string
+    document_type?: EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
+    name?: StringFieldUpdateOperationsInput | string
+    fantasy_name?: NullableStringFieldUpdateOperationsInput | string | null
+    address_type?: NullableEnumAddressTypeFieldUpdateOperationsInput | $Enums.AddressType | null
+    street?: NullableStringFieldUpdateOperationsInput | string | null
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    complement?: NullableStringFieldUpdateOperationsInput | string | null
+    neighborhood?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    cep?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
+    municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
+    ddd?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    constitution_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    professionals?: ProfessionalUpdateManyWithoutCompanyNestedInput
+    clients?: ClientUpdateManyWithoutCompanyNestedInput
+    invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
+    accounts_receivable?: AccountsReceivableUpdateManyWithoutCompanyNestedInput
+    accounts_payable?: AccountsPayableUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutCertificatesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    document?: StringFieldUpdateOperationsInput | string
+    document_type?: EnumDocumentTypeFieldUpdateOperationsInput | $Enums.DocumentType
+    name?: StringFieldUpdateOperationsInput | string
+    fantasy_name?: NullableStringFieldUpdateOperationsInput | string | null
+    address_type?: NullableEnumAddressTypeFieldUpdateOperationsInput | $Enums.AddressType | null
+    street?: NullableStringFieldUpdateOperationsInput | string | null
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    complement?: NullableStringFieldUpdateOperationsInput | string | null
+    neighborhood?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    cep?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
+    municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
+    ddd?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    constitution_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    professionals?: ProfessionalUncheckedUpdateManyWithoutCompanyNestedInput
+    clients?: ClientUncheckedUpdateManyWithoutCompanyNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+    accounts_receivable?: AccountsReceivableUncheckedUpdateManyWithoutCompanyNestedInput
+    accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
   export type CompanyCreateWithoutProfessionalsInput = {
     id?: string
     code: string
@@ -26099,8 +30611,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -26114,6 +30635,7 @@ export namespace Prisma {
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     accounts_receivable?: AccountsReceivableCreateNestedManyWithoutCompanyInput
     accounts_payable?: AccountsPayableCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutProfessionalsInput = {
@@ -26131,8 +30653,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -26146,6 +30677,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     accounts_receivable?: AccountsReceivableUncheckedCreateNestedManyWithoutCompanyInput
     accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutProfessionalsInput = {
@@ -26274,8 +30806,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -26289,6 +30830,7 @@ export namespace Prisma {
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     accounts_receivable?: AccountsReceivableUpdateManyWithoutCompanyNestedInput
     accounts_payable?: AccountsPayableUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutProfessionalsInput = {
@@ -26306,8 +30848,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -26321,6 +30872,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     accounts_receivable?: AccountsReceivableUncheckedUpdateManyWithoutCompanyNestedInput
     accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type SpecialtyUpsertWithoutProfessionalsInput = {
@@ -26414,8 +30966,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -26429,6 +30990,7 @@ export namespace Prisma {
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     accounts_receivable?: AccountsReceivableCreateNestedManyWithoutCompanyInput
     accounts_payable?: AccountsPayableCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutClientsInput = {
@@ -26446,8 +31008,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -26461,6 +31032,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     accounts_receivable?: AccountsReceivableUncheckedCreateNestedManyWithoutCompanyInput
     accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutClientsInput = {
@@ -26514,6 +31086,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -26548,6 +31137,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -26634,8 +31240,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -26649,6 +31264,7 @@ export namespace Prisma {
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     accounts_receivable?: AccountsReceivableUpdateManyWithoutCompanyNestedInput
     accounts_payable?: AccountsPayableUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutClientsInput = {
@@ -26666,8 +31282,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -26681,6 +31306,7 @@ export namespace Prisma {
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     accounts_receivable?: AccountsReceivableUncheckedUpdateManyWithoutCompanyNestedInput
     accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type ClientContactUpsertWithWhereUniqueWithoutClientInput = {
@@ -26759,10 +31385,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -26791,10 +31430,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -26837,10 +31489,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -26869,10 +31534,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -26897,8 +31575,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -26912,6 +31599,7 @@ export namespace Prisma {
     clients?: ClientCreateNestedManyWithoutCompanyInput
     accounts_receivable?: AccountsReceivableCreateNestedManyWithoutCompanyInput
     accounts_payable?: AccountsPayableCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutInvoicesInput = {
@@ -26929,8 +31617,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -26944,6 +31641,7 @@ export namespace Prisma {
     clients?: ClientUncheckedCreateNestedManyWithoutCompanyInput
     accounts_receivable?: AccountsReceivableUncheckedCreateNestedManyWithoutCompanyInput
     accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutInvoicesInput = {
@@ -26968,10 +31666,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -27000,10 +31711,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -27186,8 +31910,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -27201,6 +31934,7 @@ export namespace Prisma {
     clients?: ClientUpdateManyWithoutCompanyNestedInput
     accounts_receivable?: AccountsReceivableUpdateManyWithoutCompanyNestedInput
     accounts_payable?: AccountsPayableUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutInvoicesInput = {
@@ -27218,8 +31952,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -27233,6 +31976,7 @@ export namespace Prisma {
     clients?: ClientUncheckedUpdateManyWithoutCompanyNestedInput
     accounts_receivable?: AccountsReceivableUncheckedUpdateManyWithoutCompanyNestedInput
     accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type ClientUpsertWithoutInvoicesInput = {
@@ -27263,10 +32007,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -27295,10 +32052,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -27446,6 +32216,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -27481,6 +32268,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -27617,6 +32421,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -27652,6 +32473,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -27778,6 +32616,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -27813,6 +32668,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -27860,6 +32732,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -27895,6 +32784,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -27919,8 +32825,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -27934,6 +32849,7 @@ export namespace Prisma {
     clients?: ClientCreateNestedManyWithoutCompanyInput
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     accounts_payable?: AccountsPayableCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAccounts_receivableInput = {
@@ -27951,8 +32867,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -27966,6 +32891,7 @@ export namespace Prisma {
     clients?: ClientUncheckedCreateNestedManyWithoutCompanyInput
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAccounts_receivableInput = {
@@ -27995,6 +32921,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -28030,6 +32973,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -28061,10 +33021,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -28093,10 +33066,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -28171,8 +33157,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -28186,6 +33181,7 @@ export namespace Prisma {
     clients?: ClientUpdateManyWithoutCompanyNestedInput
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     accounts_payable?: AccountsPayableUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAccounts_receivableInput = {
@@ -28203,8 +33199,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -28218,6 +33223,7 @@ export namespace Prisma {
     clients?: ClientUncheckedUpdateManyWithoutCompanyNestedInput
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type InvoiceUpsertWithoutAccounts_receivableInput = {
@@ -28253,6 +33259,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -28288,6 +33311,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -28325,10 +33365,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -28357,10 +33410,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -28417,8 +33483,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -28432,6 +33507,7 @@ export namespace Prisma {
     clients?: ClientCreateNestedManyWithoutCompanyInput
     invoices?: InvoiceCreateNestedManyWithoutCompanyInput
     accounts_receivable?: AccountsReceivableCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAccounts_payableInput = {
@@ -28449,8 +33525,17 @@ export namespace Prisma {
     city?: string | null
     cep?: string | null
     state?: $Enums.State | null
-    state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
+    fiscal_provider?: $Enums.FiscalProvider
+    fiscal_environment?: $Enums.FiscalEnvironment
+    simples_optant?: boolean
+    simples_regime?: number | null
+    special_tax_regime?: number | null
+    cnae?: string | null
+    rps_series?: string
+    last_rps_number?: number
+    enable_ibs_cbs?: boolean
     ddd?: string | null
     phone?: string | null
     email?: string | null
@@ -28464,6 +33549,7 @@ export namespace Prisma {
     clients?: ClientUncheckedCreateNestedManyWithoutCompanyInput
     invoices?: InvoiceUncheckedCreateNestedManyWithoutCompanyInput
     accounts_receivable?: AccountsReceivableUncheckedCreateNestedManyWithoutCompanyInput
+    certificates?: CompanyCertificateUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAccounts_payableInput = {
@@ -28493,6 +33579,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -28528,6 +33631,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -28691,8 +33811,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -28706,6 +33835,7 @@ export namespace Prisma {
     clients?: ClientUpdateManyWithoutCompanyNestedInput
     invoices?: InvoiceUpdateManyWithoutCompanyNestedInput
     accounts_receivable?: AccountsReceivableUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAccounts_payableInput = {
@@ -28723,8 +33853,17 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     cep?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
-    state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    fiscal_provider?: EnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider
+    fiscal_environment?: EnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment
+    simples_optant?: BoolFieldUpdateOperationsInput | boolean
+    simples_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    special_tax_regime?: NullableIntFieldUpdateOperationsInput | number | null
+    cnae?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: StringFieldUpdateOperationsInput | string
+    last_rps_number?: IntFieldUpdateOperationsInput | number
+    enable_ibs_cbs?: BoolFieldUpdateOperationsInput | boolean
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
@@ -28738,6 +33877,7 @@ export namespace Prisma {
     clients?: ClientUncheckedUpdateManyWithoutCompanyNestedInput
     invoices?: InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
     accounts_receivable?: AccountsReceivableUncheckedUpdateManyWithoutCompanyNestedInput
+    certificates?: CompanyCertificateUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type InvoiceUpsertWithoutAccounts_payableInput = {
@@ -28773,6 +33913,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -28808,6 +33965,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -29267,10 +34441,23 @@ export namespace Prisma {
     state?: $Enums.State | null
     state_registration?: string | null
     municipal_registration?: string | null
+    municipality_code?: string | null
     ddd?: string | null
     phone?: string | null
     email?: string | null
     is_simple_national_optant?: boolean
+    iss_retained?: boolean
+    iss_retained_rate?: number
+    retain_irrf?: boolean
+    irrf_rate?: number
+    retain_csll?: boolean
+    csll_rate?: number
+    retain_cofins?: boolean
+    cofins_rate?: number
+    retain_pis?: boolean
+    pis_rate?: number
+    retain_inss?: boolean
+    inss_rate?: number
     status?: $Enums.Status
     created_by?: string | null
     updated_by?: string | null
@@ -29301,6 +34488,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -29334,6 +34538,27 @@ export namespace Prisma {
     due_date: Date | string
     payment_date?: Date | string | null
     status?: $Enums.AccountsPayableStatus
+  }
+
+  export type CompanyCertificateCreateManyCompanyInput = {
+    id?: string
+    label?: string | null
+    subject_cn: string
+    cnpj_cert?: string | null
+    serial_number: string
+    issuer?: string | null
+    valid_from: Date | string
+    valid_to: Date | string
+    pfx_ciphertext: string
+    pfx_iv: string
+    pfx_auth_tag: string
+    pass_ciphertext: string
+    pass_iv: string
+    pass_auth_tag: string
+    is_active?: boolean
+    created_by?: string | null
+    created_at?: Date | string
+    updated_at?: Date | string
   }
 
   export type ProfessionalUpdateWithoutCompanyInput = {
@@ -29477,10 +34702,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -29508,10 +34746,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -29539,10 +34790,23 @@ export namespace Prisma {
     state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
     state_registration?: NullableStringFieldUpdateOperationsInput | string | null
     municipal_registration?: NullableStringFieldUpdateOperationsInput | string | null
+    municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
     ddd?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     is_simple_national_optant?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained?: BoolFieldUpdateOperationsInput | boolean
+    iss_retained_rate?: FloatFieldUpdateOperationsInput | number
+    retain_irrf?: BoolFieldUpdateOperationsInput | boolean
+    irrf_rate?: FloatFieldUpdateOperationsInput | number
+    retain_csll?: BoolFieldUpdateOperationsInput | boolean
+    csll_rate?: FloatFieldUpdateOperationsInput | number
+    retain_cofins?: BoolFieldUpdateOperationsInput | boolean
+    cofins_rate?: FloatFieldUpdateOperationsInput | number
+    retain_pis?: BoolFieldUpdateOperationsInput | boolean
+    pis_rate?: FloatFieldUpdateOperationsInput | number
+    retain_inss?: BoolFieldUpdateOperationsInput | boolean
+    inss_rate?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
@@ -29572,6 +34836,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -29606,6 +34887,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -29639,6 +34937,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -29734,6 +35049,69 @@ export namespace Prisma {
     due_date?: DateTimeFieldUpdateOperationsInput | Date | string
     payment_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumAccountsPayableStatusFieldUpdateOperationsInput | $Enums.AccountsPayableStatus
+  }
+
+  export type CompanyCertificateUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: NullableStringFieldUpdateOperationsInput | string | null
+    subject_cn?: StringFieldUpdateOperationsInput | string
+    cnpj_cert?: NullableStringFieldUpdateOperationsInput | string | null
+    serial_number?: StringFieldUpdateOperationsInput | string
+    issuer?: NullableStringFieldUpdateOperationsInput | string | null
+    valid_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    valid_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    pfx_ciphertext?: StringFieldUpdateOperationsInput | string
+    pfx_iv?: StringFieldUpdateOperationsInput | string
+    pfx_auth_tag?: StringFieldUpdateOperationsInput | string
+    pass_ciphertext?: StringFieldUpdateOperationsInput | string
+    pass_iv?: StringFieldUpdateOperationsInput | string
+    pass_auth_tag?: StringFieldUpdateOperationsInput | string
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyCertificateUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: NullableStringFieldUpdateOperationsInput | string | null
+    subject_cn?: StringFieldUpdateOperationsInput | string
+    cnpj_cert?: NullableStringFieldUpdateOperationsInput | string | null
+    serial_number?: StringFieldUpdateOperationsInput | string
+    issuer?: NullableStringFieldUpdateOperationsInput | string | null
+    valid_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    valid_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    pfx_ciphertext?: StringFieldUpdateOperationsInput | string
+    pfx_iv?: StringFieldUpdateOperationsInput | string
+    pfx_auth_tag?: StringFieldUpdateOperationsInput | string
+    pass_ciphertext?: StringFieldUpdateOperationsInput | string
+    pass_iv?: StringFieldUpdateOperationsInput | string
+    pass_auth_tag?: StringFieldUpdateOperationsInput | string
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyCertificateUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    label?: NullableStringFieldUpdateOperationsInput | string | null
+    subject_cn?: StringFieldUpdateOperationsInput | string
+    cnpj_cert?: NullableStringFieldUpdateOperationsInput | string | null
+    serial_number?: StringFieldUpdateOperationsInput | string
+    issuer?: NullableStringFieldUpdateOperationsInput | string | null
+    valid_from?: DateTimeFieldUpdateOperationsInput | Date | string
+    valid_to?: DateTimeFieldUpdateOperationsInput | Date | string
+    pfx_ciphertext?: StringFieldUpdateOperationsInput | string
+    pfx_iv?: StringFieldUpdateOperationsInput | string
+    pfx_auth_tag?: StringFieldUpdateOperationsInput | string
+    pass_ciphertext?: StringFieldUpdateOperationsInput | string
+    pass_iv?: StringFieldUpdateOperationsInput | string
+    pass_auth_tag?: StringFieldUpdateOperationsInput | string
+    is_active?: BoolFieldUpdateOperationsInput | boolean
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    updated_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type InvoiceServiceItemCreateManyProfessionalInput = {
@@ -29864,6 +35242,23 @@ export namespace Prisma {
     observations?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
+    fiscal_status?: $Enums.FiscalStatus | null
+    fiscal_provider?: $Enums.FiscalProvider | null
+    fiscal_environment?: $Enums.FiscalEnvironment | null
+    access_key?: string | null
+    nfse_number?: string | null
+    verification_code?: string | null
+    rps_series?: string | null
+    protocol?: string | null
+    rejection_code?: string | null
+    rejection_message?: string | null
+    dps_xml?: string | null
+    nfse_xml?: string | null
+    cancellation_code?: string | null
+    cancellation_reason?: string | null
+    cancellation_xml?: string | null
+    emitted_at?: Date | string | null
+    cancelled_at?: Date | string | null
     created_by?: string | null
     updated_by?: string | null
     created_at?: Date | string | null
@@ -29927,6 +35322,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -29961,6 +35373,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -29994,6 +35423,23 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
+    fiscal_provider?: NullableEnumFiscalProviderFieldUpdateOperationsInput | $Enums.FiscalProvider | null
+    fiscal_environment?: NullableEnumFiscalEnvironmentFieldUpdateOperationsInput | $Enums.FiscalEnvironment | null
+    access_key?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_number?: NullableStringFieldUpdateOperationsInput | string | null
+    verification_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rps_series?: NullableStringFieldUpdateOperationsInput | string | null
+    protocol?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_code?: NullableStringFieldUpdateOperationsInput | string | null
+    rejection_message?: NullableStringFieldUpdateOperationsInput | string | null
+    dps_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    nfse_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_code?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_reason?: NullableStringFieldUpdateOperationsInput | string | null
+    cancellation_xml?: NullableStringFieldUpdateOperationsInput | string | null
+    emitted_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelled_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null

@@ -7,43 +7,106 @@ import { Company } from "@/src/types/company";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Edit, Lock, FileText, UserCheck, Calendar, Building2, Receipt, Trash2 } from "lucide-react";
+import {
+  Edit,
+  Lock,
+  UserCheck,
+  Calendar,
+  Building2,
+  Receipt,
+  Trash2,
+  Send,
+  XCircle,
+  FileDown,
+  FileCode2,
+  AlertTriangle,
+  Loader2,
+} from "lucide-react";
 import { formatDate, toBRLDecimal } from "@/lib/utils";
 import InvoicePrintMulti from "./invoiceprint";
-import StatusUpdater from "./statusupdater";
 
 interface InvoiceItemProps {
   invoice: Invoice;
   professionals: Professional[];
   company: Company | null;
+  isEmitting?: boolean;
   onEdit: (invoice: Invoice) => void;
-  onStatusChange: (invoiceId: string, status: string) => void;
+  onEmit?: (invoice: Invoice) => void;
+  onCancel?: (invoice: Invoice) => void;
   onDelete?: (invoice: Invoice) => void;
+}
+
+function getStatusBadge(invoice: Invoice) {
+  if (invoice.status === "cancelada" || invoice.fiscal_status === "cancelled") {
+    return {
+      label: "Cancelada",
+      className: "bg-red-500/15 text-red-500 border-red-500/30",
+    };
+  }
+  if (invoice.fiscal_status === "authorized") {
+    return {
+      label: "Autorizada",
+      className: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
+    };
+  }
+  if (invoice.fiscal_status === "rejected") {
+    return {
+      label: "Rejeitada",
+      className: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+    };
+  }
+  if (invoice.fiscal_status === "draft") {
+    return {
+      label: "Rascunho",
+      className: "bg-slate-500/15 text-slate-400 border-slate-500/30",
+    };
+  }
+  if (invoice.status === "pendente_de_cancelamento") {
+    return {
+      label: "Pendente Cancelamento",
+      className: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+    };
+  }
+  return {
+    label: "Regular",
+    className: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
+  };
 }
 
 function InvoiceItemComponent({
   invoice,
   professionals,
   company,
+  isEmitting = false,
   onEdit,
-  onStatusChange,
+  onEmit,
+  onCancel,
   onDelete,
 }: InvoiceItemProps) {
   const totalRetentions = invoice.total_retentions || 0;
   const baseAmount = invoice.base_amount || invoice.total_amount || 0;
 
+  const isDraftOrRejected =
+    invoice.fiscal_status === "draft" || invoice.fiscal_status === "rejected";
+  const isCancelled =
+    invoice.status === "cancelada" || invoice.fiscal_status === "cancelled";
+  const isAuthorized = invoice.fiscal_status === "authorized";
+
   const hasPaymentsOrInstallments = Boolean(
     invoice.locked ||
-    (invoice.accounts_receivable?.installments && invoice.accounts_receivable.installments.length > 0) ||
-    invoice.accounts_receivable?.status === "paid" ||
-    invoice.accounts_receivable?.status === "partially_paid" ||
-    invoice.accounts_payable?.some(
-      (p) =>
-        (p.installments && p.installments.length > 0) ||
-        p.status === "paid" ||
-        p.status === "partially_paid"
-    )
+      (invoice.accounts_receivable?.installments &&
+        invoice.accounts_receivable.installments.length > 0) ||
+      invoice.accounts_receivable?.status === "paid" ||
+      invoice.accounts_receivable?.status === "partially_paid" ||
+      invoice.accounts_payable?.some(
+        (p) =>
+          (p.installments && p.installments.length > 0) ||
+          p.status === "paid" ||
+          p.status === "partially_paid"
+      )
   );
+
+  const badge = getStatusBadge(invoice);
 
   return (
     <Card className="bg-card py-0 border-none hover:shadow-2xl hover:-translate-y-1 transition-all duration-200 rounded-2xl shadow-xl overflow-hidden">
@@ -65,12 +128,19 @@ function InvoiceItemComponent({
               </span>
 
               <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-muted-foreground" /> Emissão: {formatDate(invoice.issue_date)}
+                <Calendar className="w-3.5 h-3.5 text-muted-foreground" /> Emissão:{" "}
+                {formatDate(invoice.issue_date)}
               </span>
 
               {invoice.service_code && (
                 <span className="hidden md:inline-flex items-center gap-1 bg-secondary/60 px-2 py-0.5 rounded text-[11px]">
                   Cód: {invoice.service_code}
+                </span>
+              )}
+
+              {invoice.rps_number && (
+                <span className="hidden lg:inline-flex items-center gap-1 bg-secondary/60 px-2 py-0.5 rounded text-[11px]">
+                  RPS: {invoice.rps_number}
                 </span>
               )}
             </div>
@@ -82,80 +152,176 @@ function InvoiceItemComponent({
                 </Badge>
               )}
 
-              <StatusUpdater
-                invoiceId={invoice.id}
-                currentStatus={invoice.status}
-                onStatusChange={onStatusChange}
-                locked={invoice.locked}
-              />
+              <Badge
+                className={`${badge.className} border px-2.5 py-0.5 rounded-full text-[11px] font-semibold`}
+              >
+                {badge.label}
+              </Badge>
             </div>
           </div>
+
+          {/* Alerta de Rejeição */}
+          {invoice.fiscal_status === "rejected" && invoice.rejection_message && (
+            <div className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <span className="font-bold">Rejeitada pela Prefeitura: </span>
+                <span className="break-words">{invoice.rejection_message}</span>
+              </div>
+            </div>
+          )}
 
           {/* Nome do Cliente & Descrição do Serviço */}
           <div className="space-y-1">
             <h3 className="font-bold text-foreground text-sm sm:text-base flex items-center gap-2">
               <Building2 className="w-4 h-4 text-primary shrink-0" />
-              <span className="truncate">{invoice.client?.name || "Cliente não informado"}</span>
+              <span className="truncate">
+                {invoice.client?.name || "Cliente não informado"}
+              </span>
             </h3>
 
-            {invoice.service_description && (
+            {(invoice.observations || invoice.service_description) && (
               <p className="text-xs text-muted-foreground line-clamp-1 italic">
-                {invoice.service_description}
+                {invoice.observations || invoice.service_description}
               </p>
             )}
           </div>
 
-          {/* Detalhamento Financeiro (Font Mono) */}
+          {/* Detalhamento Financeiro */}
           <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 font-mono">
             <div className="flex items-center gap-1">
               <UserCheck className="w-3.5 h-3.5 text-primary" />
-              <span>Profissionais: <strong className="text-foreground font-bold">{invoice.service_items?.length || 0}</strong></span>
+              <span>
+                Profissionais:{" "}
+                <strong className="text-foreground font-bold">
+                  {invoice.service_items?.length || 0}
+                </strong>
+              </span>
             </div>
             <span className="text-border">|</span>
             <div>
-              Base: <strong className="text-foreground">R$ {toBRLDecimal(baseAmount.toFixed(2))}</strong>
+              Base:{" "}
+              <strong className="text-foreground">
+                R$ {toBRLDecimal(baseAmount.toFixed(2))}
+              </strong>
             </div>
             <span className="text-border">|</span>
             <div className="text-rose-400">
-              Retenções: <strong>R$ {toBRLDecimal(totalRetentions.toFixed(2))}</strong>
+              Retenções:{" "}
+              <strong>R$ {toBRLDecimal(totalRetentions.toFixed(2))}</strong>
             </div>
             <span className="text-border">|</span>
             <div className="text-primary font-bold">
-              Valor Total: <strong className="text-primary text-sm font-extrabold">R$ {invoice.total_amount != null ? toBRLDecimal(invoice.total_amount.toFixed(2)) : "0,00"}</strong>
+              Valor Total:{" "}
+              <strong className="text-primary text-sm font-extrabold">
+                R${" "}
+                {invoice.total_amount != null
+                  ? toBRLDecimal(invoice.total_amount.toFixed(2))
+                  : "0,00"}
+              </strong>
             </div>
           </div>
         </div>
 
         {/* Lado Direito - Botões de Ação */}
-        <div className="flex flex-row sm:flex-col items-stretch sm:items-end justify-between gap-2.5 shrink-0 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-border">
-          <div className="w-full sm:w-auto flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onEdit(invoice)}
-              className="bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold px-4 h-9 flex-1 sm:flex-initial"
-            >
-              <Edit className="w-3.5 h-3.5 mr-1.5" /> Editar
-            </Button>
+        <div className="flex flex-row sm:flex-col items-stretch sm:items-end justify-between gap-2 shrink-0 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-border">
+          <div className="w-full sm:w-auto flex flex-wrap items-center justify-end gap-2">
+            {/* Reenviar / Emitir (apenas rascunho ou rejeitada) */}
+            {isDraftOrRejected && onEmit && (
+              <Button
+                size="sm"
+                disabled={isEmitting}
+                onClick={() => onEmit(invoice)}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white border-none rounded-xl text-xs font-semibold px-3.5 h-9"
+              >
+                {isEmitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                    Enviando...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-3.5 h-3.5 mr-1.5" />
+                    {invoice.fiscal_status === "rejected"
+                      ? "Reenviar"
+                      : "Emitir NFS-e"}
+                  </>
+                )}
+              </Button>
+            )}
 
-            {onDelete && (
+            {/* DANFSe PDF e XML sob demanda (quando houver XML autorizado) */}
+            {invoice.has_nfse_xml && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    window.open(`/api/invoice/${invoice.id}/danfse`, "_blank")
+                  }
+                  className="bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold px-3 h-9"
+                  title="Abrir DANFSe (PDF)"
+                >
+                  <FileDown className="w-3.5 h-3.5 mr-1.5" /> DANFSe
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    window.open(`/api/invoice/${invoice.id}/xml`, "_blank")
+                  }
+                  className="bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold px-2.5 h-9"
+                  title="Baixar XML autorizado"
+                >
+                  <FileCode2 className="w-3.5 h-3.5" />
+                </Button>
+              </>
+            )}
+
+            {/* Editar (desabilitado para notas autorizadas ou canceladas) */}
+            {!isAuthorized && !isCancelled && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onEdit(invoice)}
+                className="bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold px-3.5 h-9"
+              >
+                <Edit className="w-3.5 h-3.5 mr-1.5" /> Editar
+              </Button>
+            )}
+
+            {/* Excluir: SOMENTE para Rascunho ou Rejeitada */}
+            {isDraftOrRejected && onDelete && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onDelete(invoice)}
+                className="bg-secondary hover:bg-destructive hover:text-white text-destructive border-border rounded-xl text-xs font-semibold px-3 h-9 transition-colors"
+                title="Excluir rascunho/nota rejeitada"
+              >
+                <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Excluir
+              </Button>
+            )}
+
+            {/* Cancelar NFS-e: para notas enviadas/autorizadas ou legadas ativas */}
+            {!isDraftOrRejected && !isCancelled && onCancel && (
               <Button
                 variant="outline"
                 size="sm"
                 disabled={hasPaymentsOrInstallments}
-                onClick={() => onDelete(invoice)}
+                onClick={() => onCancel(invoice)}
                 className={
                   hasPaymentsOrInstallments
-                    ? "bg-secondary text-muted-foreground border-border cursor-not-allowed opacity-50 rounded-xl text-xs font-semibold px-3 h-9 flex-1 sm:flex-initial"
-                    : "bg-secondary hover:bg-destructive hover:text-white text-destructive border-border rounded-xl text-xs font-semibold px-3 h-9 flex-1 sm:flex-initial transition-colors"
+                    ? "bg-secondary text-muted-foreground border-border cursor-not-allowed opacity-50 rounded-xl text-xs font-semibold px-3 h-9"
+                    : "bg-secondary hover:bg-destructive hover:text-white text-destructive border-border rounded-xl text-xs font-semibold px-3 h-9 transition-colors"
                 }
                 title={
                   hasPaymentsOrInstallments
-                    ? "Esta nota fiscal possui baixas ou pagamentos e não pode ser excluída"
-                    : "Excluir Nota Fiscal"
+                    ? "Esta nota possui baixas/pagamentos no financeiro e não pode ser cancelada"
+                    : "Cancelar NFS-e e excluir Contas a Receber/Pagar"
                 }
               >
-                <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Excluir
+                <XCircle className="w-3.5 h-3.5 mr-1.5" /> Cancelar
               </Button>
             )}
           </div>
@@ -165,24 +331,27 @@ function InvoiceItemComponent({
   );
 }
 
-const InvoiceItem = React.memo(
-  InvoiceItemComponent,
-  (prev, next) => {
-    return (
-      prev.invoice.id === next.invoice.id &&
-      prev.invoice.status === next.invoice.status &&
-      prev.invoice.total_amount === next.invoice.total_amount &&
-      prev.invoice.issue_date === next.invoice.issue_date &&
-      prev.invoice.locked === next.invoice.locked &&
-      prev.invoice.invoice_number === next.invoice.invoice_number &&
-      prev.invoice.client?.name === next.invoice.client?.name &&
-      prev.professionals === next.professionals &&
-      prev.company === next.company &&
-      prev.onDelete === next.onDelete &&
-      prev.invoice.accounts_receivable === next.invoice.accounts_receivable &&
-      prev.invoice.accounts_payable === next.invoice.accounts_payable
-    );
-  }
-);
+const InvoiceItem = React.memo(InvoiceItemComponent, (prev, next) => {
+  return (
+    prev.invoice.id === next.invoice.id &&
+    prev.invoice.status === next.invoice.status &&
+    prev.invoice.fiscal_status === next.invoice.fiscal_status &&
+    prev.invoice.rejection_message === next.invoice.rejection_message &&
+    prev.invoice.has_nfse_xml === next.invoice.has_nfse_xml &&
+    prev.invoice.total_amount === next.invoice.total_amount &&
+    prev.invoice.issue_date === next.invoice.issue_date &&
+    prev.invoice.locked === next.invoice.locked &&
+    prev.invoice.invoice_number === next.invoice.invoice_number &&
+    prev.invoice.client?.name === next.invoice.client?.name &&
+    prev.isEmitting === next.isEmitting &&
+    prev.professionals === next.professionals &&
+    prev.company === next.company &&
+    prev.onDelete === next.onDelete &&
+    prev.onCancel === next.onCancel &&
+    prev.onEmit === next.onEmit &&
+    prev.invoice.accounts_receivable === next.invoice.accounts_receivable &&
+    prev.invoice.accounts_payable === next.invoice.accounts_payable
+  );
+});
 
 export default InvoiceItem;

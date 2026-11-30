@@ -7,11 +7,12 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Company } from "@/src/types/company";
+import { Company, CompanyCertificateSummary, FiscalEnvironment, FiscalProvider } from "@/src/types/company";
 import { AddressType, DocumentType, State, Status } from "@/src/types/enums";
 import { addressTypes, states } from "@/lib/utils";
 import { toast } from "sonner";
-import { Search, Loader2 } from "lucide-react";
+import { Search, Loader2, ShieldCheck, Upload, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface CompanyFormProps {
   company?: Company | null;
@@ -22,6 +23,14 @@ interface CompanyFormProps {
 export default function CompanyForm({ company, onSave, onCancel }: CompanyFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [isSearchingCep, setIsSearchingCep] = useState(false);
+  const [certificates, setCertificates] = useState<CompanyCertificateSummary[]>(
+    company?.certificates || []
+  );
+  const [certFile, setCertFile] = useState<File | null>(null);
+  const [certPassphrase, setCertPassphrase] = useState("");
+  const [isUploadingCert, setIsUploadingCert] = useState(false);
+  const [deletingCertId, setDeletingCertId] = useState<string | null>(null);
+
   const [formData, setFormData] = useState<Partial<Company>>({
     code: company?.code || "",
     document: company?.document || "",
@@ -39,11 +48,96 @@ export default function CompanyForm({ company, onSave, onCancel }: CompanyFormPr
     ddd: company?.ddd || "",
     phone: company?.phone || "",
     email: company?.email || "",
-    state_registration: company?.state_registration || "",
     municipal_registration: company?.municipal_registration || "",
+    municipality_code: company?.municipality_code || "",
+    fiscal_provider: (company?.fiscal_provider as FiscalProvider) || "TINUS_OLINDA",
+    fiscal_environment: (company?.fiscal_environment as FiscalEnvironment) || "homologacao",
+    simples_optant: company?.simples_optant ?? false,
+    simples_regime: company?.simples_regime ?? null,
+    special_tax_regime: company?.special_tax_regime ?? 0,
+    cnae: company?.cnae || "8630503",
+    rps_series: company?.rps_series || "1",
+    last_rps_number: company?.last_rps_number ?? 0,
+    enable_ibs_cbs: company?.enable_ibs_cbs ?? true,
     constitution_date: (company?.constitution_date as Date) || new Date(),
     status: (company?.status as Status) || ("active" as Status),
   });
+
+  const loadCertificates = async (companyId: string) => {
+    try {
+      const res = await fetch(`/api/companies/${companyId}/certificates`);
+      if (res.ok) {
+        const data = await res.json();
+        setCertificates(data);
+      }
+    } catch (err) {
+      console.error("Erro ao carregar certificados:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (company?.id) {
+      loadCertificates(company.id);
+    }
+  }, [company?.id]);
+
+  const handleUploadCert = async () => {
+    if (!company?.id) {
+      toast.error("Salve a empresa antes de enviar o certificado digital.");
+      return;
+    }
+    if (!certFile || !certPassphrase.trim()) {
+      toast.error("Selecione o arquivo .pfx/.p12 e informe a senha.");
+      return;
+    }
+    setIsUploadingCert(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", certFile);
+      fd.append("passphrase", certPassphrase.trim());
+      const res = await fetch(`/api/companies/${company.id}/certificates`, {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Erro ao salvar certificado A1.");
+        return;
+      }
+      toast.success("Certificado digital A1 salvo com sucesso!");
+      setCertFile(null);
+      setCertPassphrase("");
+      await loadCertificates(company.id);
+    } catch {
+      toast.error("Erro ao enviar certificado digital.");
+    } finally {
+      setIsUploadingCert(false);
+    }
+  };
+
+  const handleDeleteCert = async (certId: string) => {
+    if (!company?.id) return;
+    if (!window.confirm("Tem certeza que deseja excluir este Certificado Digital A1?")) {
+      return;
+    }
+    setDeletingCertId(certId);
+    try {
+      const res = await fetch(`/api/companies/${company.id}/certificates/${certId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        toast.error(data.error || "Erro ao remover certificado.");
+        return;
+      }
+      toast.success("Certificado removido.");
+      await loadCertificates(company.id);
+    } catch {
+      toast.error("Erro ao remover certificado.");
+    } finally {
+      setDeletingCertId(null);
+    }
+  };
 
   const handleChange = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -73,6 +167,7 @@ export default function CompanyForm({ company, onSave, onCancel }: CompanyFormPr
         city: data.city || prev.city,
         state: (data.state as State) || prev.state,
         complement: data.complement || prev.complement,
+        municipality_code: data.ibge || prev.municipality_code,
       }));
 
       toast.success("Endereço preenchido automaticamente com sucesso!");
@@ -116,7 +211,7 @@ export default function CompanyForm({ company, onSave, onCancel }: CompanyFormPr
   return (
     <form onSubmit={handleSubmit} className="space-y-4 font-sans text-foreground">
       <Tabs defaultValue="basic" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 bg-card border border-border p-1 rounded-xl">
+        <TabsList className="grid w-full grid-cols-4 bg-card border border-border p-1 rounded-xl">
           <TabsTrigger value="basic" className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg">
             Dados Principais
           </TabsTrigger>
@@ -124,7 +219,10 @@ export default function CompanyForm({ company, onSave, onCancel }: CompanyFormPr
             Endereço Sede
           </TabsTrigger>
           <TabsTrigger value="contact" className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg">
-            Contato & Fiscal
+            Contato
+          </TabsTrigger>
+          <TabsTrigger value="nfse" className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg">
+            NFS-e & Certificado A1
           </TabsTrigger>
         </TabsList>
 
@@ -324,7 +422,7 @@ export default function CompanyForm({ company, onSave, onCancel }: CompanyFormPr
         <TabsContent value="contact" className="space-y-4 pt-2">
           <Card className="bg-card border-border rounded-xl shadow-inner">
             <CardHeader className="pb-2 border-b border-border">
-              <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider">Contato & Fiscal</CardTitle>
+              <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider">Contato</CardTitle>
             </CardHeader>
             <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
@@ -355,23 +453,6 @@ export default function CompanyForm({ company, onSave, onCancel }: CompanyFormPr
                   />
                 </div>
               </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Inscrição Estadual</Label>
-                <Input
-                  value={formData.state_registration || ""}
-                  onChange={(e) => handleChange("state_registration", e.target.value)}
-                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Inscrição Municipal</Label>
-                <Input
-                  value={formData.municipal_registration || ""}
-                  onChange={(e) => handleChange("municipal_registration", e.target.value)}
-                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
-                />
-              </div>
 
               <div className="max-w-[170px]">
                 <Label className="text-xs font-medium text-muted-foreground">Data de Constituição</Label>
@@ -396,6 +477,227 @@ export default function CompanyForm({ company, onSave, onCancel }: CompanyFormPr
                 </Select>
               </div>
 
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="nfse" className="space-y-4 pt-2">
+          <Card className="bg-card border-border rounded-xl shadow-inner">
+            <CardHeader className="pb-2 border-b border-border">
+              <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider">
+                Configuração de Emissão NFS-e
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground">Provedor Fiscal</Label>
+                <Select
+                  value={formData.fiscal_provider || "TINUS_OLINDA"}
+                  onValueChange={(v) => handleChange("fiscal_provider", v as FiscalProvider)}
+                >
+                  <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover border-border text-foreground">
+                    <SelectItem value="TINUS_OLINDA" className="text-xs">
+                      TINUS — Prefeitura de Olinda/PE (ABRASF 2.03 + RTC)
+                    </SelectItem>
+                    <SelectItem value="SEFIN_NACIONAL" className="text-xs">
+                      Padrão Nacional (Sefin Nacional — DPS v1.01)
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground">Ambiente</Label>
+                <Select
+                  value={formData.fiscal_environment || "homologacao"}
+                  onValueChange={(v) => handleChange("fiscal_environment", v as FiscalEnvironment)}
+                >
+                  <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover border-border text-foreground">
+                    <SelectItem value="homologacao" className="text-xs">
+                      Homologação (Testes)
+                    </SelectItem>
+                    <SelectItem value="producao" className="text-xs">
+                      Produção (Validade Jurídica)
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground">
+                  Inscrição Municipal (Obrigatória na TINUS)
+                </Label>
+                <Input
+                  placeholder="Ex: 123456"
+                  value={formData.municipal_registration || ""}
+                  onChange={(e) => handleChange("municipal_registration", e.target.value)}
+                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground">
+                  Código IBGE do Município (7 dígitos)
+                </Label>
+                <Input
+                  placeholder="Ex: 2609600 (Olinda/PE)"
+                  value={formData.municipality_code || ""}
+                  onChange={(e) => handleChange("municipality_code", e.target.value.replace(/\D/g, "").slice(0, 7))}
+                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground">CNAE Padrão</Label>
+                <Input
+                  placeholder="Ex: 8630503"
+                  value={formData.cnae || ""}
+                  onChange={(e) => handleChange("cnae", e.target.value.replace(/\D/g, ""))}
+                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground">Série do RPS</Label>
+                <Input
+                  placeholder="1"
+                  value={formData.rps_series || "1"}
+                  onChange={(e) => handleChange("rps_series", e.target.value)}
+                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground">Último Nº de RPS Emitido</Label>
+                <Input
+                  type="number"
+                  value={formData.last_rps_number ?? 0}
+                  onChange={(e) => handleChange("last_rps_number", parseInt(e.target.value, 10) || 0)}
+                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
+                />
+              </div>
+
+              <div className="flex items-center space-x-2 pt-2">
+                <Checkbox
+                  id="simples_optant"
+                  checked={Boolean(formData.simples_optant)}
+                  onCheckedChange={(checked) => handleChange("simples_optant", Boolean(checked))}
+                />
+                <Label htmlFor="simples_optant" className="text-xs text-foreground cursor-pointer">
+                  Optante pelo Simples Nacional
+                </Label>
+              </div>
+
+              <div className="flex items-center space-x-2 pt-2">
+                <Checkbox
+                  id="enable_ibs_cbs"
+                  checked={formData.enable_ibs_cbs !== false}
+                  onCheckedChange={(checked) => handleChange("enable_ibs_cbs", Boolean(checked))}
+                />
+                <Label htmlFor="enable_ibs_cbs" className="text-xs text-foreground cursor-pointer">
+                  Incluir grupo IBS/CBS (Reforma Tributária 2026)
+                </Label>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-card border-border rounded-xl shadow-inner">
+            <CardHeader className="pb-2 border-b border-border">
+              <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-primary" />
+                Certificado Digital A1 (.pfx / .p12)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-4">
+              {!company?.id ? (
+                <p className="text-xs text-muted-foreground">
+                  Salve o cadastro da empresa primeiro para enviar o Certificado Digital A1.
+                </p>
+              ) : (
+                <>
+                  {certificates.length > 0 && (
+                    <div className="space-y-2">
+                      {certificates.map((cert) => (
+                        <div
+                          key={cert.id}
+                          className="flex items-center justify-between gap-3 p-3 rounded-xl bg-secondary/60 border border-border text-xs"
+                        >
+                          <div className="space-y-0.5 min-w-0">
+                            <p className="font-semibold text-foreground truncate">
+                              {cert.subject_cn}
+                              {cert.is_active && (
+                                <span className="ml-2 px-2 py-0.5 text-[10px] rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                                  Ativo
+                                </span>
+                              )}
+                            </p>
+                            <p className="text-muted-foreground font-mono text-[11px]">
+                              Validade: {new Date(cert.valid_to).toLocaleDateString("pt-BR")} • Série: {cert.serial_number}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={deletingCertId === cert.id}
+                            onClick={() => handleDeleteCert(cert.id)}
+                            className="text-destructive border-destructive/40 hover:bg-destructive hover:text-white rounded-xl text-xs font-semibold h-8 px-3 shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+                            {deletingCertId === cert.id ? "Excluindo..." : "Excluir Certificado"}
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end pt-1">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-medium text-muted-foreground">Arquivo (.pfx / .p12)</Label>
+                      <Input
+                        type="file"
+                        accept=".pfx,.p12"
+                        onChange={(e) => setCertFile(e.target.files?.[0] || null)}
+                        className="bg-background border-border text-foreground rounded-xl text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-medium text-muted-foreground">Senha do Certificado</Label>
+                      <Input
+                        type="password"
+                        value={certPassphrase}
+                        onChange={(e) => setCertPassphrase(e.target.value)}
+                        placeholder="Senha do arquivo A1"
+                        className="bg-background border-border text-foreground rounded-xl text-xs"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      onClick={handleUploadCert}
+                      disabled={isUploadingCert || !certFile || !certPassphrase.trim()}
+                      className="bg-secondary hover:bg-cyan-800 text-primary hover:text-white border border-primary/30 rounded-xl text-xs font-semibold h-10"
+                    >
+                      {isUploadingCert ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                          Enviando...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-3.5 h-3.5 mr-1.5" />
+                          Enviar Certificado A1
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

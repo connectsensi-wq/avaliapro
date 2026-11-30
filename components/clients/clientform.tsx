@@ -64,18 +64,86 @@ export default function ClientForm({ client, onSave, onCancel }: ClientFormProps
     city: client?.city || "",
     state: client?.state || undefined,
     cep: client?.cep || "",
+    municipality_code: client?.municipality_code || "",
     ddd: client?.ddd || "",
     phone: client?.phone || "",
     email: client?.email || "",
     state_registration: client?.state_registration || "",
     municipal_registration: client?.municipal_registration || "",
     is_simple_national_optant: client?.is_simple_national_optant || false,
+    iss_retained:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? false
+        : (client?.iss_retained ?? false),
+    iss_retained_rate: client?.iss_retained_rate ?? 5,
+    retain_irrf:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? false
+        : (client?.retain_irrf ?? true),
+    irrf_rate:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? 0
+        : (client?.irrf_rate ?? 1.5),
+    retain_csll:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? false
+        : (client?.retain_csll ?? true),
+    csll_rate:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? 0
+        : (client?.csll_rate ?? 1),
+    retain_cofins:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? false
+        : (client?.retain_cofins ?? true),
+    cofins_rate:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? 0
+        : (client?.cofins_rate ?? 3),
+    retain_pis:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? false
+        : (client?.retain_pis ?? true),
+    pis_rate:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? 0
+        : (client?.pis_rate ?? 0.65),
+    retain_inss:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? false
+        : (client?.retain_inss ?? false),
+    inss_rate:
+      client?.document_type === "cpf" || client?.is_simple_national_optant
+        ? 0
+        : (client?.inss_rate ?? 0),
     contacts: client?.contacts || [],
     status: client?.status || "active",
   });
 
   const handleChange = <K extends keyof Client>(field: K, value: Client[K]) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => {
+      const next = { ...prev, [field]: value };
+      if (
+        (field === "document_type" && value === "cpf") ||
+        (field === "is_simple_national_optant" && value === true)
+      ) {
+        return {
+          ...next,
+          iss_retained: false,
+          retain_irrf: false,
+          irrf_rate: 0,
+          retain_csll: false,
+          csll_rate: 0,
+          retain_cofins: false,
+          cofins_rate: 0,
+          retain_pis: false,
+          pis_rate: 0,
+          retain_inss: false,
+          inss_rate: 0,
+        };
+      }
+      return next;
+    });
   };
 
   const handleSearchCep = async () => {
@@ -102,6 +170,7 @@ export default function ClientForm({ client, onSave, onCancel }: ClientFormProps
         city: data.city || prev.city,
         state: (data.state as State) || prev.state,
         complement: data.complement || prev.complement,
+        municipality_code: data.ibge || prev.municipality_code,
       }));
 
       toast.success("Endereço preenchido automaticamente com sucesso!");
@@ -224,7 +293,7 @@ export default function ClientForm({ client, onSave, onCancel }: ClientFormProps
   return (
     <form onSubmit={handleSubmit} className="space-y-4 font-sans text-foreground py-1">
       <Tabs defaultValue="basic" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 bg-card border border-border p-1 rounded-xl">
+        <TabsList className="grid w-full grid-cols-5 bg-card border border-border p-1 rounded-xl">
           <TabsTrigger
             value="basic"
             className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg transition-all"
@@ -238,6 +307,12 @@ export default function ClientForm({ client, onSave, onCancel }: ClientFormProps
             Endereço
           </TabsTrigger>
           <TabsTrigger
+            value="retentions"
+            className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg transition-all"
+          >
+            Retenções
+          </TabsTrigger>
+          <TabsTrigger
             value="contact"
             className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg transition-all"
           >
@@ -247,7 +322,7 @@ export default function ClientForm({ client, onSave, onCancel }: ClientFormProps
             value="additional_contacts"
             className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg transition-all"
           >
-            Contatos Adicionais
+            Contatos Adic.
           </TabsTrigger>
         </TabsList>
 
@@ -487,7 +562,7 @@ export default function ClientForm({ client, onSave, onCancel }: ClientFormProps
                 />
               </div>
 
-              <div className="space-y-1.5 md:col-span-2">
+              <div className="space-y-1.5">
                 <Label className="text-xs font-medium text-muted-foreground">Estado (UF)</Label>
                 <Select value={formData.state || undefined} onValueChange={(val) => handleChange("state", val as State)}>
                   <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
@@ -501,6 +576,134 @@ export default function ClientForm({ client, onSave, onCancel }: ClientFormProps
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground">Código IBGE do Município (7 dígitos)</Label>
+                <Input
+                  placeholder="Preenchido pelo CEP (ex: 2609600)"
+                  value={formData.municipality_code || ""}
+                  onChange={(e) => handleChange("municipality_code", e.target.value.replace(/\D/g, "").slice(0, 7))}
+                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Aba: Retenções Tributárias do Tomador (pré-listadas) */}
+        <TabsContent value="retentions" className="pt-2">
+          <Card className="bg-card border-border rounded-xl shadow-inner">
+            <CardHeader className="pb-2 border-b border-border">
+              <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider">
+                Retenções Tributárias do Tomador
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-3">
+              <p className="text-xs text-muted-foreground">
+                Marque os tributos retidos por este tomador e defina as alíquotas (%). Estes valores serão carregados automaticamente ao emitir uma NFS-e para este cliente.
+              </p>
+
+              <div className="divide-y divide-border border border-border rounded-xl overflow-hidden bg-background/50">
+                {[
+                  {
+                    key: "iss",
+                    label: "ISS Retido na Fonte",
+                    hint: "Padrão 5% (pode variar conforme município/contrato)",
+                    checked: Boolean(formData.iss_retained),
+                    onChecked: (v: boolean) => handleChange("iss_retained", v),
+                    rate: formData.iss_retained_rate ?? 5,
+                    onRate: (n: number) => handleChange("iss_retained_rate", n),
+                  },
+                  {
+                    key: "irrf",
+                    label: "IRRF / IRPJ",
+                    hint: "Padrão 1,50% (serviços médicos / profissionais)",
+                    checked: Boolean(formData.retain_irrf),
+                    onChecked: (v: boolean) => handleChange("retain_irrf", v),
+                    rate: formData.irrf_rate ?? 1.5,
+                    onRate: (n: number) => handleChange("irrf_rate", n),
+                  },
+                  {
+                    key: "csll",
+                    label: "CSLL",
+                    hint: "Padrão 1,00% (compõe CSRF 4,65%)",
+                    checked: Boolean(formData.retain_csll),
+                    onChecked: (v: boolean) => handleChange("retain_csll", v),
+                    rate: formData.csll_rate ?? 1,
+                    onRate: (n: number) => handleChange("csll_rate", n),
+                  },
+                  {
+                    key: "cofins",
+                    label: "COFINS",
+                    hint: "Padrão 3,00% (compõe CSRF 4,65%)",
+                    checked: Boolean(formData.retain_cofins),
+                    onChecked: (v: boolean) => handleChange("retain_cofins", v),
+                    rate: formData.cofins_rate ?? 3,
+                    onRate: (n: number) => handleChange("cofins_rate", n),
+                  },
+                  {
+                    key: "pis",
+                    label: "PIS / PASEP",
+                    hint: "Padrão 0,65% (compõe CSRF 4,65%)",
+                    checked: Boolean(formData.retain_pis),
+                    onChecked: (v: boolean) => handleChange("retain_pis", v),
+                    rate: formData.pis_rate ?? 0.65,
+                    onRate: (n: number) => handleChange("pis_rate", n),
+                  },
+                  {
+                    key: "inss",
+                    label: "INSS",
+                    hint: "Retenção previdenciária (quando aplicável, ex: 11%)",
+                    checked: Boolean(formData.retain_inss),
+                    onChecked: (v: boolean) => handleChange("retain_inss", v),
+                    rate: formData.inss_rate ?? 0,
+                    onRate: (n: number) => handleChange("inss_rate", n),
+                  },
+                ].map((tax) => (
+                  <div
+                    key={tax.key}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <Checkbox
+                        id={`ret_${tax.key}`}
+                        checked={tax.checked}
+                        onCheckedChange={(c) => tax.onChecked(Boolean(c))}
+                        className="mt-0.5 border-border data-[state=checked]:bg-sidebar-primary data-[state=checked]:text-primary-foreground"
+                      />
+                      <div>
+                        <label
+                          htmlFor={`ret_${tax.key}`}
+                          className="text-xs font-semibold text-foreground cursor-pointer block"
+                        >
+                          {tax.label}
+                        </label>
+                        <span className="text-[11px] text-muted-foreground">
+                          {tax.hint}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 pl-6 sm:pl-0">
+                      <Label className="text-[11px] text-muted-foreground whitespace-nowrap">
+                        Alíquota (%)
+                      </Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max="100"
+                        value={tax.rate}
+                        onChange={(e) =>
+                          tax.onRate(parseFloat(e.target.value) || 0)
+                        }
+                        disabled={!tax.checked}
+                        className="w-24 bg-background border-border text-foreground rounded-xl text-xs font-mono text-right disabled:opacity-50"
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>

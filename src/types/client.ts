@@ -26,15 +26,31 @@ export interface Client {
   city?: string | null;
   cep?: string | null;
   state?: State | null;
+  municipality_code?: string | null;
   ddd?: string | null;
   phone?: string | null;
   email?: string | null;
   state_registration?: string | null;
   municipal_registration?: string | null;
   is_simple_national_optant: boolean;
+
+  // Retenções tributárias do tomador
+  iss_retained?: boolean;
+  iss_retained_rate?: number;
+  retain_irrf?: boolean;
+  irrf_rate?: number;
+  retain_csll?: boolean;
+  csll_rate?: number;
+  retain_cofins?: boolean;
+  cofins_rate?: number;
+  retain_pis?: boolean;
+  pis_rate?: number;
+  retain_inss?: boolean;
+  inss_rate?: number;
+
   status: Status;
 
-  contacts?: ClientContact[]
-  invoices?: Invoice[]
-  accounts_receivable?: AccountsReceivable[]
+  contacts?: ClientContact[];
+  invoices?: Invoice[];
+  accounts_receivable?: AccountsReceivable[];
 }

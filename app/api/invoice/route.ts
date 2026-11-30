@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import db from "@/lib/db";
 import { getClerkUserName, getBRTDate } from "@/lib/get-user-name";
+import { emitInvoiceNfse } from "@/lib/fiscal/services/invoice-fiscal";
 
 // GET: listar todas as invoices
 export async function GET(req: Request) {
@@ -18,7 +19,6 @@ export async function GET(req: Request) {
     const invoices = await db.invoice.findMany({
       where: { companyId },
       orderBy: { issue_date: "desc" },
-    
       select: {
         id: true,
         companyId: true,
@@ -29,26 +29,39 @@ export async function GET(req: Request) {
         operation_nature: true,
         service_code: true,
         service_description: true,
-        service_location: true,           
+        service_location: true,
         is_substitute: true,
         substitute_number: true,
-            
         from_rps: true,
         rps_number: true,
         rps_date: true,
-            
         base_amount: true,
         tax_rate: true,
         iss_amount: true,
         total_amount: true,
         total_retentions: true,
-            
         observations: true,
         status: true,
         locked: true,
-        
-        company:{
-          select:{
+
+        // Campos fiscais (sem trafegar o XML inteiro na listagem)
+        fiscal_status: true,
+        fiscal_provider: true,
+        fiscal_environment: true,
+        access_key: true,
+        nfse_number: true,
+        verification_code: true,
+        rps_series: true,
+        rejection_code: true,
+        rejection_message: true,
+        cancellation_code: true,
+        cancellation_reason: true,
+        emitted_at: true,
+        cancelled_at: true,
+        nfse_xml: true,
+
+        company: {
+          select: {
             id: true,
             name: true,
             fantasy_name: true,
@@ -72,7 +85,6 @@ export async function GET(req: Request) {
             state: true,
           },
         },
-      
         service_items: {
           select: {
             id: true,
@@ -82,7 +94,6 @@ export async function GET(req: Request) {
             description: true,
           },
         },
-      
         retentions: {
           select: {
             id: true,
@@ -100,7 +111,6 @@ export async function GET(req: Request) {
             other_retentions: true,
           },
         },
-
         accounts_receivable: {
           select: {
             id: true,
@@ -113,7 +123,6 @@ export async function GET(req: Request) {
             },
           },
         },
-
         accounts_payable: {
           select: {
             id: true,
@@ -129,26 +138,30 @@ export async function GET(req: Request) {
       },
     });
 
-    return NextResponse.json(invoices);
+    const sanitized = invoices.map(({ nfse_xml, ...rest }) => ({
+      ...rest,
+      has_nfse_xml: Boolean(nfse_xml),
+    }));
+
+    return NextResponse.json(sanitized);
   } catch (error) {
     console.error("GET /invoices error:", error);
-    return NextResponse.json({ error: "Erro ao buscar invoices" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Erro ao buscar invoices" },
+      { status: 500 }
+    );
   }
 }
 
-// POST: criar uma nova invoice
+// POST: criar uma nova invoice (como rascunho e, se emit_nfse !== false, emitir na prefeitura)
 export async function POST(req: Request) {
-  const round2 = (value: number): number => {
-    return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
-  };
+  const round2 = (value: number): number =>
+    Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
   try {
     const body = await req.json();
+    const sanitizeNumber = (value: unknown) => round2(Number(value) || 0);
 
-    // 🔒 Sanitização de números (garante 2 casas decimais)
-    const sanitizeNumber = (value: any) => round2(Number(value) || 0);
-
-    // 🔎 Validação básica
     if (!body.companyId) {
       return NextResponse.json(
         { error: "companyId é obrigatório" },
@@ -156,37 +169,69 @@ export async function POST(req: Request) {
       );
     }
 
-    console.log(`Dados Carregados no POST`, body)
+    if (!body.client_id) {
+      return NextResponse.json(
+        { error: "Tomador (client_id) é obrigatório" },
+        { status: 400 }
+      );
+    }
 
-    // 🔎 Converter datas que chegam como string
-    body.rps_date = body.rps_date ? new Date(body.rps_date) : null;
-    body.accounts_receivable.due_date =  body.accounts_receivable.due_date ? new Date(body.accounts_receivable.due_date) : null
-
+    const emitNow = body.emit_nfse !== false;
     const userName = await getClerkUserName();
     const now = getBRTDate();
 
-    const invoice = await db.invoice.create({
+    const invoiceNumber =
+      body.invoice_number && String(body.invoice_number).trim()
+        ? String(body.invoice_number).trim()
+        : `RASC-${Date.now().toString().slice(-6)}`;
+
+    // Sempre salva primeiro como RASCUNHO sem gerar AR/AP.
+    // AR e AP so sao criados apos autorizacao da prefeitura dentro de emitInvoiceNfse().
+    const created = await db.invoice.create({
       data: {
-        ...body, // só dados válidos de Invoice
+        companyId: body.companyId,
+        client_id: body.client_id,
+        invoice_number: invoiceNumber,
         issue_date: new Date(body.issue_date),
+        tax_retained: Boolean(body.tax_retained),
+        operation_nature: body.operation_nature,
+        service_code: String(body.service_code),
+        service_description: body.service_description || null,
+        service_location: body.service_location,
+        is_substitute: body.is_substitute || "nao",
+        substitute_number: body.substitute_number || null,
+        from_rps: body.from_rps || "nao",
+        rps_number: body.rps_number || null,
+        rps_date: body.rps_date ? new Date(body.rps_date) : null,
+        base_amount: sanitizeNumber(body.base_amount),
+        tax_rate: sanitizeNumber(body.tax_rate),
+        iss_amount: sanitizeNumber(body.iss_amount),
+        total_amount: sanitizeNumber(body.total_amount),
+        total_retentions: sanitizeNumber(body.total_retentions),
+        observations: body.observations || null,
+        status: "regular",
+        locked: false,
+        fiscal_status: "draft",
         created_at: now,
         updated_at: now,
         ...(userName ? { created_by: userName, updated_by: userName } : {}),
 
-        // Criar itens relacionados (InvoiceServiceItem)
         service_items: body.service_items
           ? {
-              create: body.service_items.map((item: any, index: number) => ({
-                professional_id: item.professional_id,
-                professional_name: item.professional_name,
-                service_value: sanitizeNumber(item.service_value),
-                description: item.description,
-                sequence: index + 1,
-              })),
+              create: body.service_items.map(
+                (item: Record<string, unknown>, index: number) => ({
+                  professional_id: String(item.professional_id),
+                  professional_name: item.professional_name
+                    ? String(item.professional_name)
+                    : null,
+                  service_value: sanitizeNumber(item.service_value),
+                  description: String(item.description || "."),
+                  sequence: index + 1,
+                })
+              ),
             }
           : undefined,
 
-        // Criar Retenções (vai somente para a tabela Retentions)
         retentions: body.retentions
           ? {
               create: {
@@ -196,51 +241,23 @@ export async function POST(req: Request) {
                 irpj: sanitizeNumber(body.retentions.irpj),
                 csll_percentage: sanitizeNumber(body.retentions.csll_percentage),
                 csll: sanitizeNumber(body.retentions.csll),
-                cofins_percentage: sanitizeNumber(body.retentions.cofins_percentage),
+                cofins_percentage: sanitizeNumber(
+                  body.retentions.cofins_percentage
+                ),
                 cofins: sanitizeNumber(body.retentions.cofins),
-                pis_pasep_percentage: sanitizeNumber(body.retentions.pis_pasep_percentage),
+                pis_pasep_percentage: sanitizeNumber(
+                  body.retentions.pis_pasep_percentage
+                ),
                 pis_pasep: sanitizeNumber(body.retentions.pis_pasep),
-                other_retentions_percentage:
-                  sanitizeNumber(body.retentions.other_retentions_percentage),
-                other_retentions: sanitizeNumber(body.retentions.other_retentions),
+                other_retentions_percentage: sanitizeNumber(
+                  body.retentions.other_retentions_percentage
+                ),
+                other_retentions: sanitizeNumber(
+                  body.retentions.other_retentions
+                ),
               },
             }
           : undefined,
-        accounts_receivable: body.accounts_receivable
-          ?{
-            create: {
-              description: body.accounts_receivable.description,
-              amount: sanitizeNumber(body.accounts_receivable.amount),
-              due_date: body.accounts_receivable.due_date,
-              status: body.accounts_receivable.status,
-              document: body.invoice_number,
-              client: {
-                connect: { id: body.accounts_receivable.client_id}
-              },
-              company:{
-                connect: { id: body.companyId}
-              }
-            },
-          }
-          : undefined,
-      accounts_payable: body.accounts_payable
-        ? {
-            create: body.accounts_payable.map((item: any) => ({
-              professional: item.professional_id
-                ? { connect: { id: item.professional_id } }
-                : undefined,
-              company: { connect: { id: body.companyId } },
-              document: item.document,
-              description: item.description,
-              gross_amount: sanitizeNumber(item.gross_amount),
-              admin_fee_percentage: sanitizeNumber(item.admin_fee_percentage),
-              admin_fee_amount: sanitizeNumber(item.admin_fee_amount),
-              amount: sanitizeNumber(item.amount),
-              due_date: new Date(item.due_date), // 👈 conversão de string → Date
-              status: item.status,
-            })),
-          }
-        : undefined,
       },
       include: {
         client: true,
@@ -252,7 +269,88 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json(invoice, { status: 201 });
+    if (!emitNow) {
+      return NextResponse.json(
+        {
+          ...created,
+          has_nfse_xml: false,
+          fiscal_result: {
+            success: true,
+            fiscalStatus: "draft",
+            message: "Rascunho salvo sem envio à prefeitura (AR/AP não gerados).",
+          },
+        },
+        { status: 201 }
+      );
+    }
+
+    // Emitir imediatamente na prefeitura
+    try {
+      const fiscalResult = await emitInvoiceNfse(created.id, userName);
+      const refreshed = await db.invoice.findUnique({
+        where: { id: created.id },
+        include: {
+          client: true,
+          company: true,
+          service_items: true,
+          retentions: true,
+          accounts_receivable: true,
+          accounts_payable: true,
+        },
+      });
+
+      const { nfse_xml, dps_xml: _dps, ...safeInvoice } = refreshed ?? created;
+
+      return NextResponse.json(
+        {
+          ...safeInvoice,
+          has_nfse_xml: Boolean(nfse_xml),
+          fiscal_result: fiscalResult,
+        },
+        { status: 201 }
+      );
+    } catch (emitError: unknown) {
+      const errMsg =
+        emitError instanceof Error
+          ? emitError.message
+          : "Erro ao transmitir NFS-e à prefeitura.";
+
+      // Marca como rejeitada para permitir edicao, reenvio ou exclusao
+      const rejected = await db.invoice.update({
+        where: { id: created.id },
+        data: {
+          fiscal_status: "rejected",
+          rejection_code: "TRANSMISSION_ERROR",
+          rejection_message: errMsg,
+          updated_at: getBRTDate(),
+        },
+        include: {
+          client: true,
+          company: true,
+          service_items: true,
+          retentions: true,
+          accounts_receivable: true,
+          accounts_payable: true,
+        },
+      });
+
+      const { nfse_xml: _xml, dps_xml: _dps, ...safeRejected } = rejected;
+
+      return NextResponse.json(
+        {
+          ...safeRejected,
+          has_nfse_xml: false,
+          fiscal_result: {
+            success: false,
+            fiscalStatus: "rejected",
+            invoiceId: created.id,
+            rejectionCode: "TRANSMISSION_ERROR",
+            rejectionMessage: errMsg,
+          },
+        },
+        { status: 201 }
+      );
+    }
   } catch (error) {
     console.error("POST /invoices error:", error);
     return NextResponse.json(

@@ -31,6 +31,7 @@ export async function GET(req: Request) {
       city: data.localidade || "",
       state: data.uf || "",
       complement: data.complemento || "",
+      ibge: data.ibge || "",
     });
   } catch (error) {
     console.error("Erro no servidor ao buscar CEP:", error);

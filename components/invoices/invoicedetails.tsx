@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { FileText, Building } from "lucide-react";
+import { FileText, Building, FileDown, FileCode2 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Invoice } from "@/src/types/invoice";
@@ -10,6 +10,7 @@ import { Client } from "@/src/types/client";
 import { Professional } from "@/src/types/professional";
 import { Service } from "@/src/types/entities";
 import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 
 interface InvoiceDetailsProps {
@@ -50,8 +51,60 @@ export default function InvoiceDetails({ invoice, clients, professionals, servic
               </p>
             </div>
           </div>
-          <Badge className={statusConfig.color}>{statusConfig.label}</Badge>
-        </div>  
+          <div className="flex items-center gap-2">
+            {invoice.has_nfse_xml && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    window.open(`/api/invoice/${invoice.id}/danfse`, "_blank")
+                  }
+                >
+                  <FileDown className="w-4 h-4 mr-1.5" /> DANFSe (PDF)
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    window.open(`/api/invoice/${invoice.id}/xml`, "_blank")
+                  }
+                >
+                  <FileCode2 className="w-4 h-4 mr-1.5" /> XML
+                </Button>
+              </>
+            )}
+            <Badge className={statusConfig.color}>{statusConfig.label}</Badge>
+          </div>
+        </div>
+
+        {(invoice.access_key || invoice.rejection_message || invoice.cancellation_reason) && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Situação Fiscal (NFS-e)</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1.5 text-sm">
+              {invoice.fiscal_provider && (
+                <p><strong>Provedor:</strong> {invoice.fiscal_provider} ({invoice.fiscal_environment || "-"})</p>
+              )}
+              {invoice.access_key && (
+                <p className="font-mono text-xs break-all">
+                  <strong>Chave de Acesso:</strong> {invoice.access_key}
+                </p>
+              )}
+              {invoice.rejection_message && (
+                <p className="text-amber-600">
+                  <strong>Rejeição:</strong> {invoice.rejection_message}
+                </p>
+              )}
+              {invoice.cancellation_reason && (
+                <p className="text-red-600">
+                  <strong>Cancelamento:</strong> {invoice.cancellation_reason}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* --- CLIENTE --- */}
         <Card>
