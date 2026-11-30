@@ -9785,6 +9785,8 @@ export namespace Prisma {
     service_code: string | null
     service_description: string | null
     service_location: string | null
+    service_municipality_code: string | null
+    service_municipality_name: string | null
     is_substitute: $Enums.YesNo | null
     substitute_number: string | null
     from_rps: $Enums.YesNo | null
@@ -9832,6 +9834,8 @@ export namespace Prisma {
     service_code: string | null
     service_description: string | null
     service_location: string | null
+    service_municipality_code: string | null
+    service_municipality_name: string | null
     is_substitute: $Enums.YesNo | null
     substitute_number: string | null
     from_rps: $Enums.YesNo | null
@@ -9879,6 +9883,8 @@ export namespace Prisma {
     service_code: number
     service_description: number
     service_location: number
+    service_municipality_code: number
+    service_municipality_name: number
     is_substitute: number
     substitute_number: number
     from_rps: number
@@ -9944,6 +9950,8 @@ export namespace Prisma {
     service_code?: true
     service_description?: true
     service_location?: true
+    service_municipality_code?: true
+    service_municipality_name?: true
     is_substitute?: true
     substitute_number?: true
     from_rps?: true
@@ -9991,6 +9999,8 @@ export namespace Prisma {
     service_code?: true
     service_description?: true
     service_location?: true
+    service_municipality_code?: true
+    service_municipality_name?: true
     is_substitute?: true
     substitute_number?: true
     from_rps?: true
@@ -10038,6 +10048,8 @@ export namespace Prisma {
     service_code?: true
     service_description?: true
     service_location?: true
+    service_municipality_code?: true
+    service_municipality_name?: true
     is_substitute?: true
     substitute_number?: true
     from_rps?: true
@@ -10172,6 +10184,8 @@ export namespace Prisma {
     service_code: string
     service_description: string | null
     service_location: string
+    service_municipality_code: string | null
+    service_municipality_name: string | null
     is_substitute: $Enums.YesNo
     substitute_number: string | null
     from_rps: $Enums.YesNo
@@ -10238,6 +10252,8 @@ export namespace Prisma {
     service_code?: boolean
     service_description?: boolean
     service_location?: boolean
+    service_municipality_code?: boolean
+    service_municipality_name?: boolean
     is_substitute?: boolean
     substitute_number?: boolean
     from_rps?: boolean
@@ -10292,6 +10308,8 @@ export namespace Prisma {
     service_code?: boolean
     service_description?: boolean
     service_location?: boolean
+    service_municipality_code?: boolean
+    service_municipality_name?: boolean
     is_substitute?: boolean
     substitute_number?: boolean
     from_rps?: boolean
@@ -10341,6 +10359,8 @@ export namespace Prisma {
     service_code?: boolean
     service_description?: boolean
     service_location?: boolean
+    service_municipality_code?: boolean
+    service_municipality_name?: boolean
     is_substitute?: boolean
     substitute_number?: boolean
     from_rps?: boolean
@@ -10390,6 +10410,8 @@ export namespace Prisma {
     service_code?: boolean
     service_description?: boolean
     service_location?: boolean
+    service_municipality_code?: boolean
+    service_municipality_name?: boolean
     is_substitute?: boolean
     substitute_number?: boolean
     from_rps?: boolean
@@ -10426,7 +10448,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type InvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "client_id" | "invoice_number" | "issue_date" | "tax_retained" | "operation_nature" | "service_code" | "service_description" | "service_location" | "is_substitute" | "substitute_number" | "from_rps" | "rps_number" | "rps_date" | "base_amount" | "tax_rate" | "iss_amount" | "total_amount" | "total_retentions" | "observations" | "status" | "locked" | "fiscal_status" | "fiscal_provider" | "fiscal_environment" | "access_key" | "nfse_number" | "verification_code" | "rps_series" | "protocol" | "rejection_code" | "rejection_message" | "dps_xml" | "nfse_xml" | "cancellation_code" | "cancellation_reason" | "cancellation_xml" | "emitted_at" | "cancelled_at" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["invoice"]>
+  export type InvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "client_id" | "invoice_number" | "issue_date" | "tax_retained" | "operation_nature" | "service_code" | "service_description" | "service_location" | "service_municipality_code" | "service_municipality_name" | "is_substitute" | "substitute_number" | "from_rps" | "rps_number" | "rps_date" | "base_amount" | "tax_rate" | "iss_amount" | "total_amount" | "total_retentions" | "observations" | "status" | "locked" | "fiscal_status" | "fiscal_provider" | "fiscal_environment" | "access_key" | "nfse_number" | "verification_code" | "rps_series" | "protocol" | "rejection_code" | "rejection_message" | "dps_xml" | "nfse_xml" | "cancellation_code" | "cancellation_reason" | "cancellation_xml" | "emitted_at" | "cancelled_at" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["invoice"]>
   export type InvoiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     client?: boolean | ClientDefaultArgs<ExtArgs>
@@ -10466,6 +10488,8 @@ export namespace Prisma {
       service_code: string
       service_description: string | null
       service_location: string
+      service_municipality_code: string | null
+      service_municipality_name: string | null
       is_substitute: $Enums.YesNo
       substitute_number: string | null
       from_rps: $Enums.YesNo
@@ -10939,6 +10963,8 @@ export namespace Prisma {
     readonly service_code: FieldRef<"Invoice", 'String'>
     readonly service_description: FieldRef<"Invoice", 'String'>
     readonly service_location: FieldRef<"Invoice", 'String'>
+    readonly service_municipality_code: FieldRef<"Invoice", 'String'>
+    readonly service_municipality_name: FieldRef<"Invoice", 'String'>
     readonly is_substitute: FieldRef<"Invoice", 'YesNo'>
     readonly substitute_number: FieldRef<"Invoice", 'String'>
     readonly from_rps: FieldRef<"Invoice", 'YesNo'>
@@ -21459,6 +21485,8 @@ export namespace Prisma {
     service_code: 'service_code',
     service_description: 'service_description',
     service_location: 'service_location',
+    service_municipality_code: 'service_municipality_code',
+    service_municipality_name: 'service_municipality_name',
     is_substitute: 'is_substitute',
     substitute_number: 'substitute_number',
     from_rps: 'from_rps',
@@ -22820,6 +22848,8 @@ export namespace Prisma {
     service_code?: StringFilter<"Invoice"> | string
     service_description?: StringNullableFilter<"Invoice"> | string | null
     service_location?: StringFilter<"Invoice"> | string
+    service_municipality_code?: StringNullableFilter<"Invoice"> | string | null
+    service_municipality_name?: StringNullableFilter<"Invoice"> | string | null
     is_substitute?: EnumYesNoFilter<"Invoice"> | $Enums.YesNo
     substitute_number?: StringNullableFilter<"Invoice"> | string | null
     from_rps?: EnumYesNoFilter<"Invoice"> | $Enums.YesNo
@@ -22873,6 +22903,8 @@ export namespace Prisma {
     service_code?: SortOrder
     service_description?: SortOrderInput | SortOrder
     service_location?: SortOrder
+    service_municipality_code?: SortOrderInput | SortOrder
+    service_municipality_name?: SortOrderInput | SortOrder
     is_substitute?: SortOrder
     substitute_number?: SortOrderInput | SortOrder
     from_rps?: SortOrder
@@ -22929,6 +22961,8 @@ export namespace Prisma {
     service_code?: StringFilter<"Invoice"> | string
     service_description?: StringNullableFilter<"Invoice"> | string | null
     service_location?: StringFilter<"Invoice"> | string
+    service_municipality_code?: StringNullableFilter<"Invoice"> | string | null
+    service_municipality_name?: StringNullableFilter<"Invoice"> | string | null
     is_substitute?: EnumYesNoFilter<"Invoice"> | $Enums.YesNo
     substitute_number?: StringNullableFilter<"Invoice"> | string | null
     from_rps?: EnumYesNoFilter<"Invoice"> | $Enums.YesNo
@@ -22982,6 +23016,8 @@ export namespace Prisma {
     service_code?: SortOrder
     service_description?: SortOrderInput | SortOrder
     service_location?: SortOrder
+    service_municipality_code?: SortOrderInput | SortOrder
+    service_municipality_name?: SortOrderInput | SortOrder
     is_substitute?: SortOrder
     substitute_number?: SortOrderInput | SortOrder
     from_rps?: SortOrder
@@ -23037,6 +23073,8 @@ export namespace Prisma {
     service_code?: StringWithAggregatesFilter<"Invoice"> | string
     service_description?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
     service_location?: StringWithAggregatesFilter<"Invoice"> | string
+    service_municipality_code?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    service_municipality_name?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
     is_substitute?: EnumYesNoWithAggregatesFilter<"Invoice"> | $Enums.YesNo
     substitute_number?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
     from_rps?: EnumYesNoWithAggregatesFilter<"Invoice"> | $Enums.YesNo
@@ -24968,6 +25006,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -25021,6 +25061,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -25070,6 +25112,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -25123,6 +25167,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -25174,6 +25220,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -25219,6 +25267,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -25266,6 +25316,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -27208,6 +27260,8 @@ export namespace Prisma {
     service_code?: SortOrder
     service_description?: SortOrder
     service_location?: SortOrder
+    service_municipality_code?: SortOrder
+    service_municipality_name?: SortOrder
     is_substitute?: SortOrder
     substitute_number?: SortOrder
     from_rps?: SortOrder
@@ -27263,6 +27317,8 @@ export namespace Prisma {
     service_code?: SortOrder
     service_description?: SortOrder
     service_location?: SortOrder
+    service_municipality_code?: SortOrder
+    service_municipality_name?: SortOrder
     is_substitute?: SortOrder
     substitute_number?: SortOrder
     from_rps?: SortOrder
@@ -27310,6 +27366,8 @@ export namespace Prisma {
     service_code?: SortOrder
     service_description?: SortOrder
     service_location?: SortOrder
+    service_municipality_code?: SortOrder
+    service_municipality_name?: SortOrder
     is_substitute?: SortOrder
     substitute_number?: SortOrder
     from_rps?: SortOrder
@@ -29880,6 +29938,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -29931,6 +29991,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -30266,6 +30328,8 @@ export namespace Prisma {
     service_code?: StringFilter<"Invoice"> | string
     service_description?: StringNullableFilter<"Invoice"> | string | null
     service_location?: StringFilter<"Invoice"> | string
+    service_municipality_code?: StringNullableFilter<"Invoice"> | string | null
+    service_municipality_name?: StringNullableFilter<"Invoice"> | string | null
     is_substitute?: EnumYesNoFilter<"Invoice"> | $Enums.YesNo
     substitute_number?: StringNullableFilter<"Invoice"> | string | null
     from_rps?: EnumYesNoFilter<"Invoice"> | $Enums.YesNo
@@ -31073,6 +31137,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -31124,6 +31190,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -32203,6 +32271,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -32255,6 +32325,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -32408,6 +32480,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -32460,6 +32534,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -32603,6 +32679,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -32655,6 +32733,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -32719,6 +32799,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -32771,6 +32853,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -32908,6 +32992,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -32960,6 +33046,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -33246,6 +33334,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -33298,6 +33388,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -33566,6 +33658,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -33618,6 +33712,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -33900,6 +33996,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -33952,6 +34050,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -34475,6 +34575,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -34823,6 +34925,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -34874,6 +34978,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -34924,6 +35030,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -35229,6 +35337,8 @@ export namespace Prisma {
     service_code: string
     service_description?: string | null
     service_location: string
+    service_municipality_code?: string | null
+    service_municipality_name?: string | null
     is_substitute?: $Enums.YesNo
     substitute_number?: string | null
     from_rps?: $Enums.YesNo
@@ -35309,6 +35419,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -35360,6 +35472,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
@@ -35410,6 +35524,8 @@ export namespace Prisma {
     service_code?: StringFieldUpdateOperationsInput | string
     service_description?: NullableStringFieldUpdateOperationsInput | string | null
     service_location?: StringFieldUpdateOperationsInput | string
+    service_municipality_code?: NullableStringFieldUpdateOperationsInput | string | null
+    service_municipality_name?: NullableStringFieldUpdateOperationsInput | string | null
     is_substitute?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo
     substitute_number?: NullableStringFieldUpdateOperationsInput | string | null
     from_rps?: EnumYesNoFieldUpdateOperationsInput | $Enums.YesNo

@@ -342,9 +342,11 @@ model Invoice {
   issue_date       DateTime
   tax_retained     Boolean         @default(false)
   operation_nature OperationNature
-  service_code     String
-  service_description String?
-  service_location String
+  service_code              String
+  service_description       String?
+  service_location          String
+  service_municipality_code String?
+  service_municipality_name String?
 
   service_items    InvoiceServiceItem[]
   retentions       Retentions?

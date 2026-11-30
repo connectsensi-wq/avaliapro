@@ -29,6 +29,8 @@ interface InvoiceFormState {
   operation_nature: string;
   service_code: string;
   service_location: string;
+  service_municipality_code: string;
+  service_municipality_name: string;
   is_substitute: "sim" | "não";
   substitute_number: string;
   from_rps: "sim" | "não";
@@ -62,6 +64,10 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
   const [isSaving, setIsSaving] = useState(false);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [openClientSearch, setOpenClientSearch] = useState(false);
+  const [openMunSearch, setOpenMunSearch] = useState(false);
+  const [munQuery, setMunQuery] = useState("");
+  const [munOptions, setMunOptions] = useState<Array<{ code: string; name: string; uf: string }>>([]);
+  const [isLoadingMun, setIsLoadingMun] = useState(false);
   const [formData, setFormData] = useState<InvoiceFormState>({
     invoice_number: invoice?.invoice_number || "",
     issue_date: invoice?.issue_date
@@ -72,6 +78,8 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     operation_nature: invoice?.operation_nature || "tributacao_no_municipio",
     service_code: invoice?.service_code || "401",
     service_location: invoice?.service_location || "PE",
+    service_municipality_code: invoice?.service_municipality_code || "",
+    service_municipality_name: invoice?.service_municipality_name || "",
     is_substitute: yesNoToSimNao(invoice?.is_substitute),
     substitute_number: invoice?.substitute_number || "",
     from_rps: yesNoToSimNao(invoice?.from_rps),
@@ -109,6 +117,31 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
       setSelectedClient(client || null);
     }
   }, [invoice, clients]);
+
+  useEffect(() => {
+    if (!openMunSearch) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setIsLoadingMun(true);
+      try {
+        const res = await fetch(
+          `/api/municipalities?q=${encodeURIComponent(munQuery)}&limit=50`
+        );
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          setMunOptions(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        console.error("Erro ao buscar municípios:", err);
+      } finally {
+        if (!cancelled) setIsLoadingMun(false);
+      }
+    }, 220);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [openMunSearch, munQuery]);
 
   const selectedService = useMemo(
     () => services.find((s) => s.code.toString() === formData.service_code) || null,
@@ -596,22 +629,79 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-muted-foreground">Localidade da Prestação *</Label>
-                  <Select
-                    value={formData.service_location}
-                    onValueChange={(value) => setFormData({ ...formData, service_location: value })}
+                  <Label className="text-xs font-medium text-muted-foreground">
+                    Local da Prestação do Serviço (Município / UF — Todo o Brasil) *
+                  </Label>
+                  <div
+                    className="border border-border rounded-xl px-3 py-2 bg-background text-foreground text-sm cursor-pointer hover:border-primary/50 transition-colors flex items-center justify-between min-h-[40px]"
+                    onClick={() => setOpenMunSearch(!openMunSearch)}
                   >
-                    <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
-                      <SelectValue placeholder="Selecione o estado..." />
-                    </SelectTrigger>
-                    <SelectContent className="bg-popover border-border text-foreground rounded-xl">
-                      {states.map((state) => (
-                        <SelectItem key={state.value} value={state.value} className="focus:bg-primary focus:text-white text-xs">
-                          {state.value} - {state.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    {formData.service_municipality_name ? (
+                      <span className="font-semibold text-foreground truncate">
+                        {formData.service_municipality_name} / {formData.service_location} / BR{" "}
+                        <span className="font-mono text-xs text-primary ml-1">
+                          ({formData.service_municipality_code})
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground text-xs">
+                        Buscar município da prestação (ex: Paulo Afonso, Olinda)...
+                      </span>
+                    )}
+                    <Search className="w-4 h-4 text-primary shrink-0 ml-2" />
+                  </div>
+
+                  {openMunSearch && (
+                    <div className="mt-2 border border-border rounded-xl bg-background text-foreground shadow-2xl max-h-72 overflow-auto">
+                      <Command shouldFilter={false} className="bg-background text-foreground">
+                        <CommandInput
+                          placeholder="Digite o nome do município, UF ou código IBGE..."
+                          value={munQuery}
+                          onValueChange={setMunQuery}
+                          className="text-sm"
+                        />
+                        <CommandList>
+                          {isLoadingMun ? (
+                            <div className="p-4 text-xs text-muted-foreground text-center">
+                              Buscando municípios do IBGE...
+                            </div>
+                          ) : munOptions.length === 0 ? (
+                            <CommandEmpty className="p-4 text-xs text-muted-foreground text-center">
+                              Nenhum município encontrado.
+                            </CommandEmpty>
+                          ) : (
+                            <CommandGroup>
+                              {munOptions.map((m) => (
+                                <CommandItem
+                                  key={m.code}
+                                  value={m.code}
+                                  onSelect={() => {
+                                    setFormData((prev) => ({
+                                      ...prev,
+                                      service_municipality_code: m.code,
+                                      service_municipality_name: m.name,
+                                      service_location: m.uf,
+                                    }));
+                                    setOpenMunSearch(false);
+                                  }}
+                                  className="group cursor-pointer data-[selected=true]:bg-[#003833] data-[selected=true]:text-white hover:bg-[#003833] py-2 px-3 border-b border-border/40 last:border-b-0"
+                                >
+                                  <div className="flex items-center justify-between w-full">
+                                    <span className="font-semibold text-foreground group-data-[selected=true]:text-white group-hover:text-white text-xs">
+                                      {m.name} / {m.uf}
+                                    </span>
+                                    <span className="text-[11px] font-mono text-primary group-data-[selected=true]:text-[#00F5A0] group-hover:text-[#00F5A0]">
+                                      IBGE: {m.code}
+                                    </span>
+                                  </div>
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          )}
+                        </CommandList>
+                      </Command>
+                    </div>
+                  )}
                 </div>
               </div>
 

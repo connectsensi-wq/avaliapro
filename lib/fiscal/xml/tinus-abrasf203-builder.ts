@@ -82,7 +82,8 @@ export interface TinusRpsBuildInput {
     indDest?: "0" | "1";
     cst: string;
     cClassTrib: string;
-    xLocalidadeIncid?: string; // ex: "OLINDA/PE"
+    cLocalidadeIncid?: string; // ex: "2924009" (IBGE 7 digitos)
+    xLocalidadeIncid?: string; // ex: "PAULO AFONSO" ou "OLINDA/PE"
   };
 }
 
@@ -379,6 +380,13 @@ export function buildTinusGerarNfseXml(input: TinusRpsBuildInput): {
     const vIbsMun = round2(vBcIbs * (pAliqEfetMun / 100));
     const vIbsTot = round2(vIbsUf + vIbsMun);
     const vCbs = round2(vBcIbs * (pAliqEfetCbs / 100));
+    const cLocIncidIbs = (
+      input.ibscbs.cLocalidadeIncid ||
+      cMunPrest ||
+      cMunIncid
+    )
+      .replace(/\D/g, "")
+      .padStart(7, "0");
     const xLocIncid = (input.ibscbs.xLocalidadeIncid || "OLINDA/PE").toUpperCase();
 
     // Regra E1555 (NT 009): vTotNF = vLiq (em 2026); a partir de 2027 = vLiq + vCBS + vIBSTot.
@@ -405,7 +413,7 @@ export function buildTinusGerarNfseXml(input: TinusRpsBuildInput): {
     const vTotNf =
       competenceYear <= 2026 ? vLiq : round2(vLiq + vCbs + vIbsTot);
 
-    ibsCbsNfseXml = `<IBSCBS>${tag("cLocalidadeIncid", cMunIncid)}${tag(
+    ibsCbsNfseXml = `<IBSCBS>${tag("cLocalidadeIncid", cLocIncidIbs)}${tag(
       "xLocalidadeIncid",
       xLocIncid
     )}<valores>${tag("vBC", money(vBcIbs))}<uf>${tag("pIBSUF", pIbsUf.toFixed(2))}${

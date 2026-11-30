@@ -21,6 +21,8 @@ export interface Invoice {
   service_code: string;
   service_description?: string;
   service_location: string;
+  service_municipality_code?: string | null;
+  service_municipality_name?: string | null;
   is_substitute: YesNo;
   substitute_number?: string;
   from_rps: YesNo;

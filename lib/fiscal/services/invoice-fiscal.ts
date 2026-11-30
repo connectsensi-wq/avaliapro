@@ -369,6 +369,20 @@ export async function emitInvoiceNfse(
   const pisRateSvc = ret?.pis_pasep_percentage || serviceRow?.pis_rate || 0.65;
   const cofinsRateSvc = ret?.cofins_percentage || serviceRow?.cofins_rate || 3.0;
 
+  // Local da Prestação (escolhido pelo usuário no form; independente do cliente/serviço).
+  // Tributação Municipal (ISSQN) continua sempre no município da empresa emissora (companyMunCode).
+  const servicePrestMunCode =
+    invoice.service_municipality_code?.replace(/\D/g, "").length === 7
+      ? invoice.service_municipality_code.replace(/\D/g, "")
+      : companyMunCode;
+  const servicePrestMunName =
+    invoice.service_municipality_name?.trim() || company.city || "OLINDA";
+  const servicePrestUf = (
+    invoice.service_location ||
+    company.state?.toString() ||
+    "PE"
+  ).toUpperCase();
+
   let signedPayloadXml = "";
 
   if (providerKey === "tinus_olinda") {
@@ -411,7 +425,7 @@ export async function emitInvoiceNfse(
         cnae: svcCodes.cnae,
         cNbs: svcCodes.cNbs,
         xDescServ: tinusDiscriminacao,
-        cLocPrestacao: companyMunCode,
+        cLocPrestacao: servicePrestMunCode,
         cMunIncidencia: companyMunCode,
         tribIssqn,
         exigSuspType,
@@ -441,7 +455,8 @@ export async function emitInvoiceNfse(
             indDest: "0",
             cst: svcCodes.cstIbsCbs,
             cClassTrib: svcCodes.cClassTrib,
-            xLocalidadeIncid: `${(company.city || "OLINDA").toUpperCase()}/${company.state?.toString() || "PE"}`,
+            cLocalidadeIncid: servicePrestMunCode,
+            xLocalidadeIncid: `${servicePrestMunName.toUpperCase()}/${servicePrestUf}`,
           }
         : undefined,
     });
@@ -486,7 +501,7 @@ export async function emitInvoiceNfse(
         email: client.email ?? undefined,
       },
       servico: {
-        cLocPrestacao: companyMunCode,
+        cLocPrestacao: servicePrestMunCode,
         cTribNac: svcCodes.cTribNac,
         cTribMun: serviceRow?.c_trib_mun ?? undefined,
         cNBS: svcCodes.cNbs,

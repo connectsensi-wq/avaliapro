@@ -650,12 +650,16 @@ export async function generateDanfsePdf(input: DanfseRenderInput): Promise<Buffe
     y - 4
   );
   drawField(
-    "Indicador de Operação / Cód. IBGE Incidência / Município",
+    "Indicador de Operação / Cód. IBGE Incidência / Município / UF",
     ibs?.cIndOp
       ? `${ibs.cIndOp} / ${ibs.cLocalidadeIncid || "-"} / ${ibs.xLocalidadeIncid || "-"}`
       : "-",
     MARGIN + 290,
-    y - 4
+    y - 4,
+    6.2,
+    7.4,
+    false,
+    260
   );
 
   drawField("Exclusões e Reduções da Base de Cálculo", fmtMoney(ibs?.vExclusoes), padX, y - 25);
@@ -869,8 +873,29 @@ export async function generateDanfsePdfForInvoice(
 
   const prestadorUf = invoice.company.state?.toString() || "PE";
   const tomadorUf = invoice.client.state?.toString() || undefined;
-  const locPrestUf = invoice.service_location || prestadorUf;
+  const locPrestUf = (invoice.service_location || prestadorUf).toUpperCase();
 
+  // Tributação Municipal (ISSQN) permanece sempre no município da empresa emissora
+  if (!parsed.xLocIncid) {
+    parsed.xLocIncid = invoice.company.city || parsed.xLocEmi || undefined;
+  }
+
+  // Local da Prestação escolhido na emissão (ex: Paulo Afonso / BA / BR)
+  if (invoice.service_municipality_name) {
+    parsed.xLocPrestacao = invoice.service_municipality_name;
+  }
+  if (invoice.service_municipality_code) {
+    parsed.cLocPrestacao = invoice.service_municipality_code;
+    if (parsed.ibscbsParsed) {
+      parsed.ibscbsParsed.cLocalidadeIncid =
+        parsed.ibscbsParsed.cLocalidadeIncid || invoice.service_municipality_code;
+      if (!parsed.ibscbsParsed.xLocalidadeIncid && invoice.service_municipality_name) {
+        parsed.ibscbsParsed.xLocalidadeIncid = `${invoice.service_municipality_name.toUpperCase()} / ${locPrestUf}`;
+      }
+    }
+  }
+
+  // Tributação Municipal (ISSQN) permanece sempre no município da empresa emissora
   const pdfBuffer = await generateDanfsePdf({
     nfse: parsed,
     status,
@@ -878,9 +903,9 @@ export async function generateDanfsePdfForInvoice(
     tomadorMunicipio: invoice.client.city ?? undefined,
     tomadorUf,
     locPrestUf,
-    locPrestPais: "Brasil",
-    locIncidUf: locPrestUf,
-    locIncidPais: "Brasil",
+    locPrestPais: "BR",
+    locIncidUf: prestadorUf,
+    locIncidPais: "BR",
   });
 
   return { pdfBuffer, filename };

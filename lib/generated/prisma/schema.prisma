@@ -333,18 +333,20 @@ model ClientContact {
 }
 
 model Invoice {
-  id                  String          @id @default(cuid())
-  company             Company         @relation(fields: [companyId], references: [id])
-  companyId           String
-  client              Client          @relation(fields: [client_id], references: [id])
-  client_id           String
-  invoice_number      String
-  issue_date          DateTime
-  tax_retained        Boolean         @default(false)
-  operation_nature    OperationNature
-  service_code        String
-  service_description String?
-  service_location    String
+  id                        String          @id @default(cuid())
+  company                   Company         @relation(fields: [companyId], references: [id])
+  companyId                 String
+  client                    Client          @relation(fields: [client_id], references: [id])
+  client_id                 String
+  invoice_number            String
+  issue_date                DateTime
+  tax_retained              Boolean         @default(false)
+  operation_nature          OperationNature
+  service_code              String
+  service_description       String?
+  service_location          String
+  service_municipality_code String?
+  service_municipality_name String?
 
   service_items InvoiceServiceItem[]
   retentions    Retentions?

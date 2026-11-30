@@ -94,6 +94,8 @@ export async function PUT(
         operation_nature: body.operation_nature,
         service_code: body.service_code,
         service_location: body.service_location,
+        service_municipality_code: body.service_municipality_code || null,
+        service_municipality_name: body.service_municipality_name || null,
         is_substitute: body.is_substitute,
         substitute_number: body.substitute_number,
         from_rps: body.from_rps,
