@@ -153,14 +153,20 @@ export default function TaxProjection({ invoices, installments = [], companyName
     };
   }, [installments, selectedYear, quarterMonths]);
 
-  // 3. REGIME DE COMPETÊNCIA: Filtrar NFS-e Emitidas no Mês Selecionado (para ISS)
+  // 3. REGIME DE COMPETÊNCIA: Filtrar NFS-e Emitidas (autorizadas/regulares) no Mês Selecionado (para ISS)
   const monthCompetenceData = useMemo(() => {
     let baseIssAmount = 0;
+    let totalIssGross = 0;
+    let issRetainedAmount = 0;
     let totalIssAmount = 0;
     const issuedInvoices: any[] = [];
 
     invoices.forEach((inv) => {
       if (!inv.issue_date) return;
+      // Garantia defensiva no frontend: ignorar canceladas ou não autorizadas (draft/rejected/processing/cancelled)
+      if (inv.status && inv.status !== "regular") return;
+      if (inv.fiscal_status && inv.fiscal_status !== "authorized") return;
+
       const iDate = new Date(inv.issue_date);
       const iYear = iDate.getUTCFullYear();
       const iMonth = iDate.getUTCMonth() + 1;
@@ -169,9 +175,15 @@ export default function TaxProjection({ invoices, installments = [], companyName
         const base = Number(inv.base_amount || inv.total_amount || 0);
         const rate = Number(inv.tax_rate || 2.0); // 2% padrão se não informado
         const iss = inv.iss_amount ? Number(inv.iss_amount) : base * (rate / 100);
+        const isRetained = Boolean(inv.tax_retained);
 
         baseIssAmount += base;
-        totalIssAmount += iss;
+        totalIssGross += iss;
+        if (isRetained) {
+          issRetainedAmount += iss;
+        } else {
+          totalIssAmount += iss;
+        }
 
         issuedInvoices.push({
           id: inv.id,
@@ -181,12 +193,15 @@ export default function TaxProjection({ invoices, installments = [], companyName
           base_amount: base,
           tax_rate: rate,
           iss_amount: iss,
+          tax_retained: isRetained,
         });
       }
     });
 
     return {
       baseIssAmount,
+      totalIssGross,
+      issRetainedAmount,
       totalIssAmount,
       issuedInvoices,
     };
@@ -291,12 +306,14 @@ export default function TaxProjection({ invoices, installments = [], companyName
     };
   }, [quarterCashData, prevCsllCredit]);
 
-  // ISS (Mensal - Competência 2%)
+  // ISS (Mensal - Competência)
   const issCalculation = useMemo(() => {
     const base = monthCompetenceData.baseIssAmount;
+    const grossTax = monthCompetenceData.totalIssGross;
+    const retained = monthCompetenceData.issRetainedAmount;
     const toPay = monthCompetenceData.totalIssAmount;
 
-    return { base, toPay };
+    return { base, grossTax, retained, toPay };
   }, [monthCompetenceData]);
 
   // Total Geral a Recolher
@@ -804,11 +821,19 @@ export default function TaxProjection({ invoices, installments = [], companyName
             </h3>
             <div className="text-xs space-y-2 font-mono divide-y divide-border/60 max-w-xl">
               <div className="flex items-start sm:items-center justify-between gap-3 pt-1">
-                <span className="text-muted-foreground leading-tight">(+) Base de Cálculo ISS (NFS-e EMITIDAS no Mês):</span>
+                <span className="text-muted-foreground leading-tight">(+) Base de Cálculo ISS (NFS-e Autorizadas no Mês):</span>
                 <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(issCalculation.base.toFixed(2))}</strong>
               </div>
+              <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
+                <span className="text-muted-foreground leading-tight">(=) ISS Apurado Bruto:</span>
+                <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(issCalculation.grossTax.toFixed(2))}</strong>
+              </div>
+              <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
+                <span className="text-muted-foreground leading-tight">(-) ISS Retido na Fonte pelo Tomador:</span>
+                <strong className="text-emerald-400 shrink-0 text-right whitespace-nowrap">- R$ {toBRLDecimal(issCalculation.retained.toFixed(2))}</strong>
+              </div>
               <div className="flex items-center justify-between gap-3 pt-2 text-sm font-extrabold">
-                <span className="text-foreground">(=) ISS a Recolher no Mês (2%):</span>
+                <span className="text-foreground">(=) ISS a Recolher no Mês:</span>
                 <strong className="text-primary shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(issCalculation.toPay.toFixed(2))}</strong>
               </div>
             </div>
@@ -876,8 +901,9 @@ export default function TaxProjection({ invoices, installments = [], companyName
                       </div>
                       <div className="text-right">
                         <div className="text-foreground font-bold">R$ {toBRLDecimal(inv.base_amount.toFixed(2))}</div>
-                        <div className="text-[10px] text-rose-400">
-                          ISS (2%): R$ {toBRLDecimal(inv.iss_amount.toFixed(2))}
+                        <div className={`text-[10px] ${inv.tax_retained ? "text-emerald-500" : "text-rose-400"}`}>
+                          ISS ({inv.tax_rate}%): R$ {toBRLDecimal(inv.iss_amount.toFixed(2))}
+                          {inv.tax_retained ? " (Retido)" : ""}
                         </div>
                       </div>
                     </div>

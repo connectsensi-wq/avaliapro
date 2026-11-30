@@ -61,7 +61,18 @@ export async function PUT(
 
     const existing = await db.invoice.findUnique({
       where: { id },
-      select: { id: true, fiscal_status: true, status: true },
+      select: {
+        id: true,
+        companyId: true,
+        invoice_number: true,
+        issue_date: true,
+        total_amount: true,
+        fiscal_status: true,
+        status: true,
+        accounts_payable: {
+          include: { installments: true },
+        },
+      },
     });
 
     if (!existing) {
@@ -71,14 +82,171 @@ export async function PUT(
       );
     }
 
+    // Para NFS-e já autorizada na prefeitura: permite edição GERENCIAL exclusiva da aba "Descrição"
+    // (InvoiceServiceItem + sincronização de Contas a Pagar se não houver baixas),
+    // exigindo que a soma dos service_value seja exatamente igual ao total_amount da NFS-e emitida.
     if (existing.fiscal_status === "authorized") {
-      return NextResponse.json(
-        {
-          error:
-            "Notas fiscais já autorizadas na prefeitura não podem ser alteradas. Se necessário, realize o cancelamento.",
-        },
-        { status: 400 }
+      const rawItems = Array.isArray(body.service_items) ? body.service_items : [];
+      if (rawItems.length === 0) {
+        return NextResponse.json(
+          {
+            error:
+              "Informe ao menos um profissional/serviço na aba Descrição para atualizar a nota fiscal.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const normalizedItems = rawItems.map(
+        (item: Record<string, unknown>, index: number) => ({
+          professional_id: String(item.professional_id || "").trim(),
+          professional_name: item.professional_name
+            ? String(item.professional_name).trim()
+            : null,
+          service_value: sanitizeNumber(item.service_value),
+          description: String(item.description || ".").trim() || ".",
+          sequence: index + 1,
+        })
       );
+
+      const invalidItem = normalizedItems.find(
+        (it: { professional_id: string; service_value: number }) =>
+          !it.professional_id || it.service_value <= 0
+      );
+      if (invalidItem) {
+        return NextResponse.json(
+          {
+            error:
+              "Todos os itens devem possuir um profissional válido e valor maior que zero.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const itemsTotal = round2(
+        normalizedItems.reduce(
+          (acc: number, it: { service_value: number }) => acc + it.service_value,
+          0
+        )
+      );
+      const expectedTotal = round2(existing.total_amount);
+
+      if (Math.abs(itemsTotal - expectedTotal) > 0.009) {
+        return NextResponse.json(
+          {
+            error: `A soma dos itens (R$ ${itemsTotal.toFixed(2).replace(".", ",")}) deve ser exatamente igual ao valor total da NFS-e emitida (R$ ${expectedTotal.toFixed(2).replace(".", ",")}).`,
+          },
+          { status: 400 }
+        );
+      }
+
+      const hasPayablePayments = existing.accounts_payable.some(
+        (p) =>
+          (p.installments && p.installments.length > 0) ||
+          p.status === "paid" ||
+          p.status === "partially_paid"
+      );
+
+      if (hasPayablePayments) {
+        return NextResponse.json(
+          {
+            error:
+              "Não é possível alterar os profissionais/rateio desta nota pois já existem pagamentos baixados no Contas a Pagar.",
+          },
+          { status: 400 }
+        );
+      }
+
+      // Buscar dados reais dos profissionais para calcular corretamente taxa administrativa e repasse
+      const profIds = Array.from(
+        new Set(
+          normalizedItems.map(
+            (it: { professional_id: string }) => it.professional_id
+          )
+        )
+      ) as string[];
+      const professionals = await db.professional.findMany({
+        where: { id: { in: profIds }, companyId: existing.companyId },
+        select: { id: true, name: true, admin_fee_percentage: true },
+      });
+      const profMap = new Map(professionals.map((p) => [p.id, p]));
+
+      const updatedAuthorized = await db.$transaction(async (tx) => {
+        await tx.invoiceServiceItem.deleteMany({
+          where: { invoice_id: id },
+        });
+
+        await tx.invoiceServiceItem.createMany({
+          data: normalizedItems.map(
+            (it: {
+              professional_id: string;
+              professional_name: string | null;
+              service_value: number;
+              description: string;
+              sequence: number;
+            }) => ({
+              invoice_id: id,
+              professional_id: it.professional_id,
+              professional_name:
+                profMap.get(it.professional_id)?.name || it.professional_name,
+              service_value: it.service_value,
+              description: it.description,
+              sequence: it.sequence,
+            })
+          ),
+        });
+
+        // Recriar Contas a Pagar com os novos profissionais/valores
+        await tx.accountsPayable.deleteMany({
+          where: { invoice_id: id },
+        });
+
+        for (const it of normalizedItems) {
+          const prof = profMap.get(it.professional_id);
+          const adminFeePct = round2(prof?.admin_fee_percentage ?? 0);
+          const gross = round2(it.service_value);
+          const adminFeeAmt = round2((gross * adminFeePct) / 100);
+          const net = round2(gross - adminFeeAmt);
+
+          await tx.accountsPayable.create({
+            data: {
+              companyId: existing.companyId,
+              invoice_id: id,
+              professional_id: it.professional_id,
+              document: existing.invoice_number,
+              description: it.description || `NFS-e ${existing.invoice_number}`,
+              gross_amount: gross,
+              admin_fee_percentage: adminFeePct,
+              admin_fee_amount: adminFeeAmt,
+              amount: net,
+              due_date: existing.issue_date,
+              status: "pending",
+            },
+          });
+        }
+
+        return tx.invoice.update({
+          where: { id },
+          data: {
+            updated_at: now,
+            ...(userName ? { updated_by: userName } : {}),
+          },
+          include: {
+            client: true,
+            company: true,
+            service_items: true,
+            retentions: true,
+            accounts_receivable: true,
+            accounts_payable: true,
+          },
+        });
+      });
+
+      const { nfse_xml, dps_xml: _dps, ...safeAuthorized } = updatedAuthorized;
+      return NextResponse.json({
+        ...safeAuthorized,
+        has_nfse_xml: Boolean(nfse_xml),
+      });
     }
 
     const isDraftOrRejected =

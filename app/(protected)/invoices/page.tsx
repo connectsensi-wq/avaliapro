@@ -4,6 +4,7 @@ import InvoiceDetails from "@/components/invoices/invoicedetails";
 import InvoiceFilters from "@/components/invoices/invoicefilters";
 import InvoiceForm from "@/components/invoices/invoiceform";
 import InvoiceItem from "@/components/invoices/invoiceitem";
+import XmlImportModal from "@/components/invoices/xmlimportmodal";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -26,7 +27,7 @@ import { Company } from "@/src/types/company";
 import { Service } from "@/src/types/entities";
 import { Invoice } from "@/src/types/invoice";
 import { Professional } from "@/src/types/professional";
-import { AlertTriangle, ArrowDownFromLine, FileText, Plus, ReceiptText, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowDownFromLine, FileCode2, FileText, Plus, ReceiptText, XCircle } from "lucide-react";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 
@@ -34,6 +35,7 @@ export default function InvoicesPage() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [showXmlImport, setShowXmlImport] = useState(false);
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
   const [deletingInvoice, setDeletingInvoice] = useState<Invoice | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -102,10 +104,16 @@ export default function InvoicesPage() {
   const applyFilter = useCallback((data: Invoice[], filters: any) => {
     let filtered = [...data];
 
-    const normalizeDate = (dateString: string) => {
+    const toDateKey = (dateString: string) => {
+      if (!dateString) return "";
+      // Se já estiver no formato YYYY-MM-DD (input type="date"), usa direto sem deslocamento de fuso
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return dateString;
       const d = new Date(dateString);
-      d.setHours(0, 0, 0, 0);
-      return d;
+      if (isNaN(d.getTime())) return "";
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(d.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     };
 
     if (filters.invoice_number) {
@@ -121,13 +129,13 @@ export default function InvoicesPage() {
     }
 
     if (filters.start_date) {
-      const start = normalizeDate(filters.start_date);
-      filtered = filtered.filter((invoice) => normalizeDate(invoice.issue_date) >= start);
+      const start = toDateKey(filters.start_date);
+      filtered = filtered.filter((invoice) => toDateKey(invoice.issue_date) >= start);
     }
 
     if (filters.end_date) {
-      const end = normalizeDate(filters.end_date);
-      filtered = filtered.filter((invoice) => normalizeDate(invoice.issue_date) <= end);
+      const end = toDateKey(filters.end_date);
+      filtered = filtered.filter((invoice) => toDateKey(invoice.issue_date) <= end);
     }
 
     if (filters.status && filters.status !== "all") {
@@ -422,7 +430,15 @@ export default function InvoicesPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              onClick={() => setShowXmlImport(true)}
+              disabled={!selectedCompanyId}
+              className="bg-emerald-700/90 hover:bg-emerald-700 text-white hover:scale-105 transition-all duration-200 border-border rounded-xl text-xs font-semibold"
+            >
+              <FileCode2 className="w-4 h-4 mr-2" />
+              Importar XML
+            </Button>
             <Button
               onClick={exportToCSV}
               className="bg-cyan-800/80 hover:bg-cyan-800 text-white hover:scale-105 transition-all duration-200 border-border rounded-xl text-xs font-semibold"
@@ -486,6 +502,15 @@ export default function InvoicesPage() {
           </div>
         )}
       </div>
+
+      {/* Modal de Importação de XML */}
+      <XmlImportModal
+        open={showXmlImport}
+        onOpenChange={setShowXmlImport}
+        companyId={selectedCompanyId}
+        companyName={company?.name || company?.fantasy_name || undefined}
+        onImported={loadData}
+      />
 
       {/* Form Dialog */}
       <Dialog

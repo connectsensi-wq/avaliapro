@@ -278,13 +278,18 @@ function InvoiceItemComponent({
               </>
             )}
 
-            {/* Editar (desabilitado para notas autorizadas ou canceladas) */}
-            {!isAuthorized && !isCancelled && (
+            {/* Editar (notas não canceladas; para autorizadas permite edição gerencial da aba Descrição/Profissionais) */}
+            {!isCancelled && (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => onEdit(invoice)}
                 className="bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold px-3.5 h-9"
+                title={
+                  isAuthorized
+                    ? "Editar profissionais / rateio (aba Descrição)"
+                    : "Editar nota fiscal"
+                }
               >
                 <Edit className="w-3.5 h-3.5 mr-1.5" /> Editar
               </Button>
@@ -350,7 +355,8 @@ const InvoiceItem = React.memo(InvoiceItemComponent, (prev, next) => {
     prev.onCancel === next.onCancel &&
     prev.onEmit === next.onEmit &&
     prev.invoice.accounts_receivable === next.invoice.accounts_receivable &&
-    prev.invoice.accounts_payable === next.invoice.accounts_payable
+    prev.invoice.accounts_payable === next.invoice.accounts_payable &&
+    prev.invoice.service_items === next.invoice.service_items
   );
 });
 

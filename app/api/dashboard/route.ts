@@ -20,12 +20,28 @@ export async function GET(req: Request) {
   try {
     const companies = await db.company.findMany();
 
+    // Apenas NFS-e válidas: status "regular" e fiscal_status "authorized" (ou null para notas legadas históricas)
+    // Exclui automaticamente rascunhos (draft), rejeitadas (rejected), em processamento (processing) e canceladas.
+    const validInvoiceFilter = {
+      status: "regular" as const,
+      OR: [
+        { fiscal_status: "authorized" as const },
+        { fiscal_status: null },
+      ],
+    };
+
     const invoices = await db.invoice.findMany({
-      where: { companyId }
+      where: {
+        companyId,
+        ...validInvoiceFilter,
+      },
     });
 
     const receivables = await db.accountsReceivable.findMany({
-      where: { companyId },
+      where: {
+        companyId,
+        status: { not: "cancelled" },
+      },
       include: { 
         installments: true,
         client: true,
@@ -38,7 +54,10 @@ export async function GET(req: Request) {
     });
 
     const payables = await db.accountsPayable.findMany({
-      where: { companyId }
+      where: {
+        companyId,
+        status: { not: "cancelled" },
+      },
     });
 
     const professionals = await db.professional.findMany({
@@ -62,11 +81,11 @@ export async function GET(req: Request) {
 
     // --- cálculos
     const totalReceivable = receivables
-      .filter(r => r.status === "pending")
+      .filter(r => r.status === "pending" || r.status === "overdue")
       .reduce((sum, r) => sum + (r.amount || 0), 0);
 
     const totalPayable = payables
-      .filter(p => p.status === "pending")
+      .filter(p => p.status === "pending" || p.status === "overdue")
       .reduce((sum, p) => sum + (p.amount || 0), 0);
 
     const monthlyRevenue = invoices
@@ -75,7 +94,7 @@ export async function GET(req: Request) {
         if (!d) return false;
         return d.getUTCFullYear() === currentYearUTC && d.getUTCMonth() === currentMonthUTC;
       })
-      .reduce((sum, i) => sum + (i.base_amount || 0), 0);
+      .reduce((sum, i) => sum + (i.total_amount || i.base_amount || 0), 0);
 
     const adminFees = payables
       .filter(p => {
@@ -85,10 +104,11 @@ export async function GET(req: Request) {
       })
       .reduce((sum, p) => sum + (p.admin_fee_amount || 0), 0);
 
-    const pendingInvoices = invoices.filter(i => i.status === "regular").length;
+    const pendingInvoices = invoices.length;
 
-    // Invoices e Payables consolidados de todas as empresas
+    // Invoices e Payables consolidados de todas as empresas (apenas notas válidas/autorizadas e títulos não cancelados)
     const consolidatedInvoices = await db.invoice.findMany({
+      where: validInvoiceFilter,
       select: {
         issue_date: true,
         total_amount: true,
@@ -97,6 +117,9 @@ export async function GET(req: Request) {
     });
 
     const consolidatedPayables = await db.accountsPayable.findMany({
+      where: {
+        status: { not: "cancelled" },
+      },
       select: {
         due_date: true,
         admin_fee_amount: true,

@@ -282,6 +282,11 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     } as AccountsPayable;
   });
 
+  const isAuthorized = invoice?.fiscal_status === "authorized";
+  const authorizedTotalAmount = round2(invoice?.total_amount ?? 0);
+  const authorizedDiff = round2(totalServiceValue - authorizedTotalAmount);
+  const isAuthorizedTotalValid = !isAuthorized || (serviceItems.length > 0 && Math.abs(authorizedDiff) <= 0.009);
+
   const isNewOrDraftOrRejected =
     !invoice ||
     invoice.fiscal_status === "draft" ||
@@ -289,6 +294,33 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
 
   const submitInvoice = async (emitNfse: boolean) => {
     if (isSaving) return;
+
+    // Modo de edição gerencial para NFS-e já autorizada: atualiza apenas service_items
+    // validando que a soma dos itens seja igual ao total_amount da nota emitida.
+    if (isAuthorized) {
+      if (serviceItems.length === 0) {
+        toast.error("Adicione ao menos um profissional/serviço na aba Descrição.");
+        return;
+      }
+      if (Math.abs(authorizedDiff) > 0.009) {
+        toast.error(
+          `A soma dos itens (R$ ${toBRLDecimal(totalServiceValue.toFixed(2))}) deve ser exatamente igual ao valor da NFS-e emitida (R$ ${toBRLDecimal(authorizedTotalAmount.toFixed(2))}).`
+        );
+        return;
+      }
+
+      setIsSaving(true);
+      try {
+        await onSave({
+          service_items: serviceItems,
+        });
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
 
     setIsSaving(true);
     const requiredFields = isNewOrDraftOrRejected
@@ -374,6 +406,19 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
         </div>
       )}
 
+      {isAuthorized && (
+        <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs">
+          <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+          <div>
+            <p className="font-bold">Edição Gerencial — NFS-e Autorizada (#{invoice?.invoice_number})</p>
+            <p className="mt-0.5 leading-relaxed">
+              Apenas a aba <strong>Descrição (Profissionais / Rateio)</strong> pode ser alterada. Os dados fiscais da nota não serão modificados e a soma dos itens deve ser exatamente igual a{" "}
+              <strong className="font-mono">R$ {toBRLDecimal(authorizedTotalAmount.toFixed(2))}</strong>.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Card Dados Básicos */}
       <Card className="bg-card border-border rounded-xl shadow-inner">
         <CardHeader className="pb-2 border-b border-border">
@@ -392,6 +437,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
               value={formData.invoice_number}
               onChange={(e) => setFormData({ ...formData, invoice_number: e.target.value })}
               required={!isNewOrDraftOrRejected}
+              disabled={isAuthorized}
               placeholder={isNewOrDraftOrRejected ? "Gerado automaticamente pela Prefeitura" : "Ex: 1042"}
               className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
             />
@@ -406,6 +452,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
               value={toInputDate(formData.issue_date)}
               onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })}
               required
+              disabled={isAuthorized}
               className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
             />
           </div>
@@ -413,16 +460,18 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
       </Card>
 
       {/* Navegação por Abas */}
-      <Tabs defaultValue="client" className="w-full">
+      <Tabs defaultValue={isAuthorized ? "items" : "client"} className="w-full">
         <TabsList className="grid w-full grid-cols-5 bg-background border border-border p-1 rounded-xl">
           <TabsTrigger
             value="client"
+            disabled={isAuthorized}
             className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg"
           >
             Tomador
           </TabsTrigger>
           <TabsTrigger
             value="service"
+            disabled={isAuthorized}
             className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg"
           >
             Serviço
@@ -435,12 +484,14 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
           </TabsTrigger>
           <TabsTrigger
             value="additional"
+            disabled={isAuthorized}
             className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg"
           >
             Complementares
           </TabsTrigger>
           <TabsTrigger
             value="summary"
+            disabled={isAuthorized}
             className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg"
           >
             Resumo
@@ -759,6 +810,47 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-4 space-y-4">
+              {isAuthorized && (
+                <div
+                  className={`grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl border text-xs font-mono ${
+                    isAuthorizedTotalValid
+                      ? "bg-emerald-500/10 border-emerald-500/30"
+                      : "bg-rose-500/10 border-rose-500/30"
+                  }`}
+                >
+                  <div>
+                    <span className="text-[10px] uppercase text-muted-foreground block">
+                      Valor da NFS-e Emitida
+                    </span>
+                    <strong className="text-sm text-foreground">
+                      R$ {toBRLDecimal(authorizedTotalAmount.toFixed(2))}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-muted-foreground block">
+                      Soma dos Itens Editados
+                    </span>
+                    <strong className="text-sm text-primary">
+                      R$ {toBRLDecimal(totalServiceValue.toFixed(2))}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase text-muted-foreground block">
+                      Diferença
+                    </span>
+                    <strong
+                      className={`text-sm font-extrabold ${
+                        isAuthorizedTotalValid ? "text-emerald-600" : "text-rose-600"
+                      }`}
+                    >
+                      {authorizedDiff > 0 ? "+" : ""}
+                      R$ {toBRLDecimal(authorizedDiff.toFixed(2))}
+                      {isAuthorizedTotalValid ? " (OK)" : ""}
+                    </strong>
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-4 p-4 border border-border rounded-xl bg-secondary/30">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
@@ -1175,7 +1267,16 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
           Cancelar
         </Button>
 
-        {invoice?.locked ? (
+        {isAuthorized ? (
+          <Button
+            type="submit"
+            disabled={isSaving || !isAuthorizedTotalValid}
+            className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none disabled:opacity-50"
+          >
+            <Save className="w-3.5 h-3.5 mr-1.5" />
+            {isSaving ? "Salvando..." : "Salvar Descrição / Profissionais"}
+          </Button>
+        ) : invoice?.locked ? (
           <Button
             type="button"
             disabled
