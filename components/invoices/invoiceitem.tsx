@@ -223,110 +223,112 @@ function InvoiceItemComponent({
           </div>
         </div>
 
-        {/* Lado Direito - Botões de Ação */}
-        <div className="flex flex-row sm:flex-col items-stretch sm:items-end justify-between gap-2 shrink-0 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-border">
-          <div className="w-full sm:w-auto flex flex-wrap items-center justify-end gap-2">
-            {/* Reenviar / Emitir (apenas rascunho ou rejeitada) */}
-            {isDraftOrRejected && onEmit && (
+        {/* Lado Direito - Botões de Ação (largura padrão fixa em 2 colunas somente com ícones) */}
+        <div className="flex sm:flex-col items-center justify-end sm:justify-center shrink-0 w-full sm:w-[88px] pt-3 sm:pt-0 sm:pl-3 border-t sm:border-t-0 sm:border-l border-border/60">
+          <div className="flex sm:grid sm:grid-cols-2 gap-2 justify-end w-full sm:w-[76px]">
+            {/* 1ª Linha: DANFSe & XML (ou Emitir/Reenviar para rascunho/rejeitada) */}
+            {isDraftOrRejected && onEmit ? (
               <Button
-                size="sm"
+                size="icon"
                 disabled={isEmitting}
                 onClick={() => onEmit(invoice)}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white border-none rounded-xl text-xs font-semibold px-3.5 h-9"
+                className="sm:col-span-2 w-9 sm:w-full h-9 bg-emerald-600 hover:bg-emerald-700 text-white border-none rounded-xl"
+                title={
+                  invoice.fiscal_status === "rejected"
+                    ? "Reenviar NFS-e à Prefeitura"
+                    : "Emitir NFS-e na Prefeitura"
+                }
+                aria-label={
+                  invoice.fiscal_status === "rejected"
+                    ? "Reenviar NFS-e"
+                    : "Emitir NFS-e"
+                }
               >
                 {isEmitting ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                    Enviando...
-                  </>
+                  <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
-                  <>
-                    <Send className="w-3.5 h-3.5 mr-1.5" />
-                    {invoice.fiscal_status === "rejected"
-                      ? "Reenviar"
-                      : "Emitir NFS-e"}
-                  </>
+                  <Send className="w-4 h-4" />
                 )}
               </Button>
-            )}
-
-            {/* DANFSe PDF e XML sob demanda (quando houver XML autorizado) */}
-            {invoice.has_nfse_xml && (
+            ) : invoice.has_nfse_xml ? (
               <>
                 <Button
                   variant="outline"
-                  size="sm"
+                  size="icon"
                   onClick={() =>
                     window.open(`/api/invoice/${invoice.id}/danfse`, "_blank")
                   }
-                  className="bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold px-3 h-9"
+                  className="w-9 h-9 bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl"
                   title="Abrir DANFSe (PDF)"
+                  aria-label="Abrir DANFSe (PDF)"
                 >
-                  <FileDown className="w-3.5 h-3.5 mr-1.5" /> DANFSe
+                  <FileDown className="w-4 h-4" />
                 </Button>
                 <Button
                   variant="outline"
-                  size="sm"
+                  size="icon"
                   onClick={() =>
                     window.open(`/api/invoice/${invoice.id}/xml`, "_blank")
                   }
-                  className="bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold px-2.5 h-9"
+                  className="w-9 h-9 bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl"
                   title="Baixar XML autorizado"
+                  aria-label="Baixar XML autorizado"
                 >
-                  <FileCode2 className="w-3.5 h-3.5" />
+                  <FileCode2 className="w-4 h-4" />
                 </Button>
               </>
-            )}
+            ) : null}
 
-            {/* Editar (notas não canceladas; para autorizadas permite edição gerencial da aba Descrição/Profissionais) */}
+            {/* 2ª Linha: Editar & Cancelar (ou Excluir para rascunho/rejeitada) */}
             {!isCancelled && (
               <Button
                 variant="outline"
-                size="sm"
+                size="icon"
                 onClick={() => onEdit(invoice)}
-                className="bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold px-3.5 h-9"
+                className="w-9 h-9 bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl"
                 title={
                   isAuthorized
                     ? "Editar profissionais / rateio (aba Descrição)"
                     : "Editar nota fiscal"
                 }
+                aria-label="Editar nota fiscal"
               >
-                <Edit className="w-3.5 h-3.5 mr-1.5" /> Editar
+                <Edit className="w-4 h-4" />
               </Button>
             )}
 
-            {/* Excluir: SOMENTE para Rascunho ou Rejeitada */}
             {isDraftOrRejected && onDelete && (
               <Button
                 variant="outline"
-                size="sm"
+                size="icon"
                 onClick={() => onDelete(invoice)}
-                className="bg-secondary hover:bg-destructive hover:text-white text-destructive border-border rounded-xl text-xs font-semibold px-3 h-9 transition-colors"
+                className="w-9 h-9 bg-secondary hover:bg-destructive hover:text-white text-destructive border-border rounded-xl transition-colors"
                 title="Excluir rascunho/nota rejeitada"
+                aria-label="Excluir nota fiscal"
               >
-                <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Excluir
+                <Trash2 className="w-4 h-4" />
               </Button>
             )}
 
-            {/* Cancelar NFS-e: para notas enviadas/autorizadas ou legadas ativas */}
             {!isDraftOrRejected && !isCancelled && onCancel && (
               <Button
                 variant="outline"
-                size="sm"
+                size="icon"
                 disabled={hasPaymentsOrInstallments}
                 onClick={() => onCancel(invoice)}
                 className={
                   hasPaymentsOrInstallments
-                    ? "bg-secondary text-muted-foreground border-border cursor-not-allowed opacity-50 rounded-xl text-xs font-semibold px-3 h-9"
-                    : "bg-secondary hover:bg-destructive hover:text-white text-destructive border-border rounded-xl text-xs font-semibold px-3 h-9 transition-colors"
+                    ? "w-9 h-9 bg-secondary text-muted-foreground border-border cursor-not-allowed opacity-50 rounded-xl"
+                    : "w-9 h-9 bg-secondary hover:bg-destructive hover:text-white text-destructive border-border rounded-xl transition-colors"
                 }
                 title={
                   hasPaymentsOrInstallments
                     ? "Esta nota possui baixas/pagamentos no financeiro e não pode ser cancelada"
                     : "Cancelar NFS-e e excluir Contas a Receber/Pagar"
                 }
+                aria-label="Cancelar NFS-e"
               >
-                <XCircle className="w-3.5 h-3.5 mr-1.5" /> Cancelar
+                <XCircle className="w-4 h-4" />
               </Button>
             )}
           </div>
