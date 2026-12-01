@@ -47,8 +47,9 @@ interface InvoiceFormProps {
   clients: Client[];
   professionals: Professional[];
   services: Service[];
-  onSave: (data: Partial<Invoice>) => void;
+  onSave: (data: Partial<Invoice>) => Promise<void> | void;
   onCancel: () => void;
+  onBusyChange?: (busy: { active: boolean; title: string; subtitle?: string }) => void;
 }
 
 const operationNatureMap: Record<string, OperationNature> = {
@@ -60,8 +61,9 @@ const operationNatureMap: Record<string, OperationNature> = {
   "Exigibilidade suspensa por procedimento administrativo": "exigibilidade_suspensa_administrativa"
 };
 
-export default function InvoiceForm({ invoice, clients, professionals, services, onSave, onCancel }: InvoiceFormProps) {
-  const [isSaving, setIsSaving] = useState(false);
+export default function InvoiceForm({ invoice, clients, professionals, services, onSave, onCancel, onBusyChange }: InvoiceFormProps) {
+  const [savingAction, setSavingAction] = useState<"idle" | "draft" | "emit" | "update">("idle");
+  const isSaving = savingAction !== "idle";
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [openClientSearch, setOpenClientSearch] = useState(false);
   const [openMunSearch, setOpenMunSearch] = useState(false);
@@ -309,7 +311,12 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
         return;
       }
 
-      setIsSaving(true);
+      setSavingAction("update");
+      onBusyChange?.({
+        active: true,
+        title: "Salvando descrição e rateio...",
+        subtitle: "Atualizando profissionais e Contas a Pagar. Aguarde.",
+      });
       try {
         await onSave({
           service_items: serviceItems,
@@ -317,12 +324,12 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
       } catch (err) {
         console.error(err);
       } finally {
-        setIsSaving(false);
+        setSavingAction("idle");
+        onBusyChange?.({ active: false, title: "" });
       }
       return;
     }
 
-    setIsSaving(true);
     const requiredFields = isNewOrDraftOrRejected
       ? ["issue_date", "operation_nature", "service_code", "service_location"]
       : ["invoice_number", "issue_date", "operation_nature", "service_code", "service_location"];
@@ -333,15 +340,34 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
 
     if (emptyField) {
       toast.error("Preencha todos os campos obrigatórios antes de salvar.");
-      setIsSaving(false);
       return;
     }
 
     if (!formData.client_id) {
       toast.error("Selecione o Tomador do Serviço antes de salvar.");
-      setIsSaving(false);
       return;
     }
+
+    const action: "draft" | "emit" | "update" = isNewOrDraftOrRejected
+      ? emitNfse
+        ? "emit"
+        : "draft"
+      : "update";
+
+    setSavingAction(action);
+    onBusyChange?.({
+      active: true,
+      title:
+        action === "emit"
+          ? "Transmitindo NFS-e à Prefeitura..."
+          : action === "draft"
+            ? "Salvando rascunho..."
+            : "Atualizando nota fiscal...",
+      subtitle:
+        action === "emit"
+          ? "Aguarde a autorização da prefeitura. Não feche ou recarregue esta tela."
+          : "Aguarde enquanto os dados são gravados.",
+    });
 
     let receivableAmount = round2((totalServiceValue || 0) - totalRetentions);
 
@@ -385,7 +411,8 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     } catch (err) {
       console.error(err);
     } finally {
-      setIsSaving(false);
+      setSavingAction("idle");
+      onBusyChange?.({ active: false, title: "" });
     }
   };
 
@@ -1261,8 +1288,9 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
         <Button
           type="button"
           variant="outline"
+          disabled={isSaving}
           onClick={onCancel}
-          className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold"
+          className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold disabled:opacity-50"
         >
           Cancelar
         </Button>
@@ -1274,7 +1302,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
             className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5 mr-1.5" />
-            {isSaving ? "Salvando..." : "Salvar Descrição / Profissionais"}
+            {savingAction === "update" ? "Salvando..." : "Salvar Descrição / Profissionais"}
           </Button>
         ) : invoice?.locked ? (
           <Button
@@ -1292,18 +1320,18 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
               variant="outline"
               disabled={isSaving}
               onClick={() => submitInvoice(false)}
-              className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold px-4"
+              className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold px-4 disabled:opacity-50"
             >
               <Save className="w-3.5 h-3.5 mr-1.5" />
-              {isSaving ? "Salvando..." : "Salvar Rascunho"}
+              {savingAction === "draft" ? "Salvando rascunho..." : "Salvar Rascunho"}
             </Button>
             <Button
               type="submit"
               disabled={isSaving}
-              className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none"
+              className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none disabled:opacity-50"
             >
               <Send className="w-3.5 h-3.5 mr-1.5" />
-              {isSaving
+              {savingAction === "emit"
                 ? "Transmitindo à Prefeitura..."
                 : invoice?.fiscal_status === "rejected"
                   ? "Salvar e Reenviar NFS-e"
@@ -1314,9 +1342,9 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
           <Button
             type="submit"
             disabled={isSaving}
-            className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none"
+            className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none disabled:opacity-50"
           >
-            {isSaving ? "Salvando..." : "Atualizar Nota Fiscal"}
+            {savingAction === "update" ? "Salvando..." : "Atualizar Nota Fiscal"}
           </Button>
         )}
       </div>

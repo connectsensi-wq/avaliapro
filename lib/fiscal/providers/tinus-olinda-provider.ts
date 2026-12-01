@@ -75,6 +75,39 @@ export class TinusOlindaProvider implements NfseProvider {
     };
   }
 
+  async queryByRps(
+    consultarRpsXml: string,
+    environment: NfseEnvironment,
+    credentials: MtlsCredentials
+  ): Promise<ProviderIssueResult> {
+    const res = await callTinusOlindaSoap({
+      operation: "ConsultarNfseRpsEnvio",
+      signedInnerXml: consultarRpsXml,
+      environment,
+      credentials,
+    });
+
+    const mappedErrors = (res.parsed.errors ?? []).map((e) => ({
+      Codigo: e.codigo,
+      Descricao: e.descricao,
+      Complemento: e.complemento,
+    }));
+
+    return {
+      ok: res.parsed.ok,
+      httpStatus: res.httpStatus,
+      accessKey: res.parsed.accessKey,
+      nfseXml: res.parsed.nfseXml,
+      errors: mappedErrors,
+      rawResponse: {
+        httpStatus: res.httpStatus,
+        nfseNumber: res.parsed.nfseNumber,
+        verificationCode: res.parsed.verificationCode,
+        outputXml: res.parsed.outputXml,
+      },
+    };
+  }
+
   async queryByAccessKey() {
     return {
       ok: false,

@@ -27,8 +27,9 @@ import { Company } from "@/src/types/company";
 import { Service } from "@/src/types/entities";
 import { Invoice } from "@/src/types/invoice";
 import { Professional } from "@/src/types/professional";
-import { AlertTriangle, ArrowDownFromLine, FileCode2, FileText, Plus, ReceiptText, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowDownFromLine, FileCode2, FileText, Loader2, Plus, ReceiptText, XCircle } from "lucide-react";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
 export default function InvoicesPage() {
@@ -44,6 +45,26 @@ export default function InvoicesPage() {
   const [cancelReasonCode, setCancelReasonCode] = useState<string>("1");
   const [cancelReasonText, setCancelReasonText] = useState<string>("");
   const [isCancelling, setIsCancelling] = useState(false);
+  const [busyOverlay, setBusyOverlay] = useState<{
+    active: boolean;
+    title: string;
+    subtitle?: string;
+  }>({ active: false, title: "" });
+  const isBlocking = busyOverlay.active || Boolean(emittingInvoiceId) || isCancelling;
+
+  useEffect(() => {
+    if (!isBlocking) return;
+    const blockEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("keydown", blockEscape, { capture: true });
+    return () => {
+      window.removeEventListener("keydown", blockEscape, { capture: true });
+    };
+  }, [isBlocking]);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
   const [clients, setClients] = useState<Client[]>([]);
@@ -73,11 +94,28 @@ export default function InvoicesPage() {
 
         const companyFiltered = (companyData as Company[]).find((c) => c.id === companyId);
 
+        const parseInvoiceNumber = (num?: string | null): bigint | null => {
+          const clean = (num || "").trim();
+          if (/^\d+$/.test(clean)) {
+            return BigInt(clean);
+          }
+          return null;
+        };
+
         const sortedInvoices = [...(invoicesData as Invoice[])].sort((a, b) => {
-          const da = new Date(a.issue_date).getTime();
-          const db = new Date(b.issue_date).getTime();
-          if (db !== da) return db - da;
-          return (Number(b.invoice_number) || 0) - (Number(a.invoice_number) || 0);
+          const na = parseInvoiceNumber(a.invoice_number);
+          const nb = parseInvoiceNumber(b.invoice_number);
+
+          if (na !== null && nb !== null) {
+            if (nb !== na) return nb > na ? 1 : -1;
+          } else if (na === null && nb !== null) {
+            // Mantém rascunhos (sem número oficial ainda) no topo para fácil acesso
+            return -1;
+          } else if (na !== null && nb === null) {
+            return 1;
+          }
+
+          return new Date(b.issue_date).getTime() - new Date(a.issue_date).getTime();
         });
 
         setInvoices(sortedInvoices);
@@ -218,6 +256,12 @@ export default function InvoicesPage() {
   const handleEmitInvoice = useCallback(
     async (invoice: Invoice) => {
       setEmittingInvoiceId(invoice.id);
+      setBusyOverlay({
+        active: true,
+        title: "Transmitindo NFS-e à Prefeitura...",
+        subtitle:
+          "Aguarde a autorização. Não feche ou recarregue esta página para evitar duplicidades.",
+      });
       try {
         const res = await fetch(`/api/invoice/${invoice.id}/emit`, {
           method: "POST",
@@ -244,6 +288,7 @@ export default function InvoicesPage() {
         toast.error(err?.message || "Erro ao emitir NFS-e.");
       } finally {
         setEmittingInvoiceId(null);
+        setBusyOverlay({ active: false, title: "" });
       }
     },
     [loadData]
@@ -515,12 +560,26 @@ export default function InvoicesPage() {
       {/* Form Dialog */}
       <Dialog
         open={showForm}
-        onOpenChange={() => {
-          setShowForm(false);
-          setEditingInvoice(null);
+        onOpenChange={(open) => {
+          if (isBlocking) return;
+          if (!open) {
+            setShowForm(false);
+            setEditingInvoice(null);
+          }
         }}
       >
-        <DialogContent className="sm:max-w-6xl max-h-[90vh] flex flex-col bg-card border-none text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
+        <DialogContent
+          onEscapeKeyDown={(e) => {
+            if (isBlocking) e.preventDefault();
+          }}
+          onPointerDownOutside={(e) => {
+            if (isBlocking) e.preventDefault();
+          }}
+          onInteractOutside={(e) => {
+            if (isBlocking) e.preventDefault();
+          }}
+          className="sm:max-w-6xl max-h-[90vh] flex flex-col bg-card border-none text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6"
+        >
           <DialogHeader className="border-b border-border pb-3 shrink-0">
             <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
               <FileText className="w-5 h-5 text-primary" />
@@ -534,7 +593,9 @@ export default function InvoicesPage() {
               professionals={professionals}
               services={services}
               onSave={handleSave}
+              onBusyChange={setBusyOverlay}
               onCancel={() => {
+                if (isBlocking) return;
                 setShowForm(false);
                 setEditingInvoice(null);
               }}
@@ -608,13 +669,24 @@ export default function InvoicesPage() {
       <Dialog
         open={!!cancellingInvoice}
         onOpenChange={(open) => {
-          if (!open && !isCancelling) {
+          if (!open && !isBlocking) {
             setCancellingInvoice(null);
             setCancelReasonText("");
           }
         }}
       >
-        <DialogContent className="sm:max-w-lg bg-card border-border text-foreground rounded-2xl p-6 shadow-2xl">
+        <DialogContent
+          onEscapeKeyDown={(e) => {
+            if (isBlocking) e.preventDefault();
+          }}
+          onPointerDownOutside={(e) => {
+            if (isBlocking) e.preventDefault();
+          }}
+          onInteractOutside={(e) => {
+            if (isBlocking) e.preventDefault();
+          }}
+          className="sm:max-w-lg bg-card border-border text-foreground rounded-2xl p-6 shadow-2xl"
+        >
           <DialogHeader className="border-b border-border pb-3">
             <DialogTitle className="text-base font-bold text-destructive flex items-center gap-2">
               <XCircle className="w-5 h-5 text-destructive" />
@@ -690,6 +762,32 @@ export default function InvoicesPage() {
           </div>
         </DialogContent>
       </Dialog>
+      {/* Overlay Bloqueante Full-Screen via Portal no document.body (sempre acima de qualquer Dialog/Modal) */}
+      {isBlocking &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[99999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 select-none pointer-events-auto"
+            role="alertdialog"
+            aria-modal="true"
+            aria-busy="true"
+          >
+            <div className="bg-slate-950/90 border border-emerald-500/30 rounded-2xl px-8 py-6 shadow-2xl flex flex-col items-center text-center gap-3 max-w-md">
+              <Loader2 className="w-10 h-10 text-emerald-400 animate-spin" />
+              <p className="text-sm sm:text-base font-bold text-white">
+                {busyOverlay.title ||
+                  (isCancelling
+                    ? "Cancelando NFS-e na Prefeitura..."
+                    : "Processando operação...")}
+              </p>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {busyOverlay.subtitle ||
+                  "Aguarde a conclusão. Não feche ou recarregue esta tela."}
+              </p>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -5,8 +5,10 @@ import { buildDpsXmlV101, type DpsBuildInput } from "@/lib/fiscal/xml/dps-builde
 import { buildCancelamentoEventXml } from "@/lib/fiscal/xml/event-builder";
 import {
   buildTinusCancelarNfseXml,
+  buildTinusConsultarNfseRpsXml,
   buildTinusGerarNfseXml,
 } from "@/lib/fiscal/xml/tinus-abrasf203-builder";
+import { callTinusOlindaSoap } from "@/lib/fiscal/clients/tinus-olinda";
 import { signXmlEnveloped } from "@/lib/fiscal/xml/signer";
 import { parseAuthorizedNfseXml } from "@/lib/fiscal/xml/nfse-parser";
 import { getNfseProvider } from "@/lib/fiscal/providers/sefin-nacional-provider";
@@ -193,9 +195,81 @@ export async function emitInvoiceNfse(
     throw new Error("Esta nota fiscal já foi autorizada pela prefeitura.");
   }
 
+  if (invoice.fiscal_status === "processing") {
+    throw new Error(
+      "Esta nota fiscal já está sendo transmitida à prefeitura. Aguarde a conclusão."
+    );
+  }
+
   if (invoice.fiscal_status === "cancelled" || invoice.status === "cancelada") {
     throw new Error("Não é possível emitir uma nota fiscal cancelada.");
   }
+
+  // Camada 1 (Trava de concorrência): marca atomicamente como "processing" para impedir duplo envio simultâneo
+  const lock = await db.invoice.updateMany({
+    where: {
+      id: invoiceId,
+      OR: [
+        { fiscal_status: "draft" },
+        { fiscal_status: "rejected" },
+        { fiscal_status: null },
+      ],
+    },
+    data: {
+      fiscal_status: "processing",
+      updated_at: getBRTDate(),
+    },
+  });
+
+  if (lock.count === 0) {
+    throw new Error(
+      "Esta nota fiscal já está em processamento ou já foi autorizada."
+    );
+  }
+
+  try {
+    return await executeEmitInvoiceNfse(invoice, userName);
+  } catch (err) {
+    // Garante que a nota nunca fique presa em "processing" caso ocorra erro antes da resposta final
+    const errMsg =
+      err instanceof Error
+        ? err.message
+        : "Erro ao transmitir NFS-e à prefeitura.";
+    await db.invoice
+      .updateMany({
+        where: { id: invoiceId, fiscal_status: "processing" },
+        data: {
+          fiscal_status: "rejected",
+          rejection_code: "TRANSMISSION_ERROR",
+          rejection_message: errMsg,
+          updated_at: getBRTDate(),
+        },
+      })
+      .catch(() => {});
+    throw err;
+  }
+}
+
+async function executeEmitInvoiceNfse(
+  invoice: NonNullable<
+    Awaited<
+      ReturnType<
+        typeof db.invoice.findUnique<{
+          where: { id: string };
+          include: {
+            company: true;
+            client: true;
+            service_items: { include: { professional: true }; orderBy: { sequence: "asc" } };
+            retentions: true;
+            accounts_receivable: true;
+            accounts_payable: true;
+          };
+        }>
+      >
+    >
+  >,
+  userName?: string | null
+): Promise<EmitInvoiceResult> {
 
   const company = invoice.company;
   const client = invoice.client;
@@ -277,15 +351,39 @@ export async function emitInvoiceNfse(
     serviceRow?.description ||
     "Prestação de serviços médicos";
 
-  // Alocar proximo numero de RPS sequencial da empresa
-  const updatedCompany = await db.company.update({
-    where: { id: company.id },
-    data: { last_rps_number: { increment: 1 } },
-    select: { last_rps_number: true, rps_series: true },
-  });
+  // Camada 2 (Idempotência por RPS):
+  // Se esta nota já possui um rps_number de tentativa anterior, REUTILIZA o mesmo número/série
+  // (nunca aloca novo RPS antes de consultar a prefeitura, evitando duplicidade fiscal).
+  const existingRpsNum = invoice.rps_number
+    ? parseInt(invoice.rps_number.replace(/\D/g, ""), 10)
+    : NaN;
+  const hadPreviousRps = Number.isFinite(existingRpsNum) && existingRpsNum > 0;
 
-  const rpsNumber = updatedCompany.last_rps_number;
-  const rpsSeries = updatedCompany.rps_series || "1";
+  let rpsNumber: number;
+  let rpsSeries: string;
+
+  if (hadPreviousRps) {
+    rpsNumber = existingRpsNum;
+    rpsSeries = invoice.rps_series?.trim() || company.rps_series || "1";
+  } else {
+    const updatedCompany = await db.company.update({
+      where: { id: company.id },
+      data: { last_rps_number: { increment: 1 } },
+      select: { last_rps_number: true, rps_series: true },
+    });
+    rpsNumber = updatedCompany.last_rps_number;
+    rpsSeries = updatedCompany.rps_series || "1";
+
+    // Grava o rps_number ANTES de transmitir à prefeitura para garantir rastreabilidade em caso de timeout/queda
+    await db.invoice.update({
+      where: { id: invoice.id },
+      data: {
+        rps_number: String(rpsNumber),
+        rps_series: rpsSeries,
+        updated_at: getBRTDate(),
+      },
+    });
+  }
 
   // Mapear retencoes sem duplicar other_retentions quando for somatorio CSRF
   const ret = invoice.retentions;
@@ -596,21 +694,17 @@ export async function emitInvoiceNfse(
     });
   }
 
-  // Transmitir via mTLS ao provedor
-  const provider = getNfseProvider(providerKey);
-  const now = getBRTDate();
-
-  const response = await provider.issue(signedPayloadXml, environment, {
-    certPem: loadedCert.parsed.certPem,
-    keyPem: loadedCert.parsed.keyPem,
-    caChainPem: loadedCert.parsed.caChainPem,
-  });
-
-  if (response.ok && response.nfseXml) {
-    const parsed = parseAuthorizedNfseXml(response.nfseXml);
+  // Helper para finalizar uma NFS-e autorizada (seja pela emissão direta ou recuperada via ConsultarNfseRpsEnvio)
+  const finalizeAuthorizedNfse = async (
+    nfseXml: string,
+    fallbackAccessKey?: string,
+    dpsXmlToStore?: string
+  ): Promise<EmitInvoiceResult> => {
+    const nowAuth = getBRTDate();
+    const parsed = parseAuthorizedNfseXml(nfseXml);
     const officialNumber =
       parsed?.nfseNumber || invoice.invoice_number || String(rpsNumber);
-    const accessKey = parsed?.accessKey || response.accessKey || "";
+    const accessKey = parsed?.accessKey || fallbackAccessKey || "";
 
     const totalRetentions = round2(
       inssValue + irValue + csllValue + cofinsValue + pisValue + otherRetentions
@@ -630,17 +724,17 @@ export async function emitInvoiceNfse(
           rps_number: String(rpsNumber),
           rps_series: rpsSeries,
           from_rps: "sim",
-          rps_date: now,
+          rps_date: nowAuth,
           fiscal_status: "authorized",
           fiscal_provider: company.fiscal_provider,
           fiscal_environment: company.fiscal_environment,
           status: "regular",
-          dps_xml: signedPayloadXml,
-          nfse_xml: response.nfseXml,
+          ...(dpsXmlToStore ? { dps_xml: dpsXmlToStore } : {}),
+          nfse_xml: nfseXml,
           rejection_code: null,
           rejection_message: null,
-          emitted_at: now,
-          updated_at: now,
+          emitted_at: nowAuth,
+          updated_at: nowAuth,
           ...(userName ? { updated_by: userName } : {}),
         },
       });
@@ -694,9 +788,98 @@ export async function emitInvoiceNfse(
       accessKey,
       rpsNumber: String(rpsNumber),
     };
+  };
+
+  // Helper para consultar RPS na TINUS Olinda (evita emissão em duplicidade)
+  const tryConsultTinusByRps = async (): Promise<{
+    found: boolean;
+    nfseXml?: string;
+    accessKey?: string;
+  }> => {
+    if (providerKey !== "tinus_olinda" || !company.municipal_registration?.trim()) {
+      return { found: false };
+    }
+    try {
+      const consultXml = buildTinusConsultarNfseRpsXml({
+        rpsNumber,
+        rpsSeries,
+        prestadorCnpj: companyDoc,
+        prestadorIm: company.municipal_registration,
+      });
+      const consultRes = await callTinusOlindaSoap({
+        operation: "ConsultarNfseRpsEnvio",
+        signedInnerXml: consultXml,
+        environment,
+        credentials: {
+          certPem: loadedCert.parsed.certPem,
+          keyPem: loadedCert.parsed.keyPem,
+          caChainPem: loadedCert.parsed.caChainPem,
+        },
+      });
+      if (consultRes.parsed.ok && consultRes.parsed.nfseXml) {
+        return {
+          found: true,
+          nfseXml: consultRes.parsed.nfseXml,
+          accessKey: consultRes.parsed.accessKey,
+        };
+      }
+    } catch (consultErr) {
+      console.warn(
+        `[emitInvoiceNfse] ConsultarNfseRpsEnvio (RPS ${rpsNumber}/${rpsSeries}) falhou:`,
+        consultErr
+      );
+    }
+    return { found: false };
+  };
+
+  // Camada 3A: Antes de reenviar um RPS já usado anteriormente, consulta se a prefeitura já autorizou
+  if (hadPreviousRps) {
+    const existingOnCityHall = await tryConsultTinusByRps();
+    if (existingOnCityHall.found && existingOnCityHall.nfseXml) {
+      return finalizeAuthorizedNfse(
+        existingOnCityHall.nfseXml,
+        existingOnCityHall.accessKey,
+        signedPayloadXml
+      );
+    }
   }
 
-  // Rejeitada -> mantem Invoice salva sem gerar AR/AP
+  // Transmitir via mTLS ao provedor
+  const provider = getNfseProvider(providerKey);
+  const now = getBRTDate();
+
+  let response: Awaited<ReturnType<typeof provider.issue>>;
+  try {
+    response = await provider.issue(signedPayloadXml, environment, {
+      certPem: loadedCert.parsed.certPem,
+      keyPem: loadedCert.parsed.keyPem,
+      caChainPem: loadedCert.parsed.caChainPem,
+    });
+  } catch (networkErr) {
+    // Camada 3B: Erro de rede/timeout durante GerarNfseEnvio -> aguarda 2s e consulta se a prefeitura chegou a emitir
+    if (providerKey === "tinus_olinda") {
+      await new Promise((r) => setTimeout(r, 2000));
+      const recovered = await tryConsultTinusByRps();
+      if (recovered.found && recovered.nfseXml) {
+        return finalizeAuthorizedNfse(
+          recovered.nfseXml,
+          recovered.accessKey,
+          signedPayloadXml
+        );
+      }
+    }
+    throw networkErr;
+  }
+
+  if (response.ok && response.nfseXml) {
+    return finalizeAuthorizedNfse(
+      response.nfseXml,
+      response.accessKey,
+      signedPayloadXml
+    );
+  }
+
+  // Rejeitada -> verifica se foi erro de comunicação (ex: E888888 / ADN) ou RPS já convertido
   const errors = (response.errors ?? []) as Array<{
     Codigo?: string;
     Descricao?: string;
@@ -719,6 +902,27 @@ export async function emitInvoiceNfse(
       .filter(Boolean)
       .join(" | ") ||
     "Prefeitura não autorizou a NFS-e (sem mensagem detalhada).";
+
+  const isCommunicationOrDuplicateHint =
+    providerKey === "tinus_olinda" &&
+    (response.httpStatus >= 500 ||
+      /E888888|ADN|comunica|timeout|ja\s+informad|duplic|convertid/i.test(
+        `${rejCode} ${rejMsg}`
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+      ));
+
+  if (isCommunicationOrDuplicateHint) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const recovered = await tryConsultTinusByRps();
+    if (recovered.found && recovered.nfseXml) {
+      return finalizeAuthorizedNfse(
+        recovered.nfseXml,
+        recovered.accessKey,
+        signedPayloadXml
+      );
+    }
+  }
 
   await db.invoice.update({
     where: { id: invoice.id },
