@@ -37,6 +37,7 @@ export async function GET(req: Request) {
         },
       },
       include: {
+        retention: true,
         accounts_receivable: {
           include: {
             client: true,

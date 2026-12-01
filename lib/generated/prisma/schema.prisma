@@ -479,10 +479,33 @@ model PaymentInstallment {
   discount     Float?
   observations String?
 
+  retention ReceivableRetention?
+
   created_by String?
   updated_by String?
   created_at DateTime? @default(now())
   updated_at DateTime? @updatedAt
+}
+
+model ReceivableRetention {
+  id                     String             @id @default(cuid())
+  payment_installment    PaymentInstallment @relation(fields: [payment_installment_id], references: [id], onDelete: Cascade)
+  payment_installment_id String             @unique
+
+  gross_settled    Float @default(0)
+  irrf             Float @default(0)
+  pis              Float @default(0)
+  cofins           Float @default(0)
+  csll             Float @default(0)
+  inss             Float @default(0)
+  iss              Float @default(0)
+  other            Float @default(0)
+  total_retentions Float @default(0)
+
+  created_at DateTime? @default(now())
+  updated_at DateTime? @updatedAt
+
+  @@map("receivable_retentions")
 }
 
 model PaymentPayableInstallment {

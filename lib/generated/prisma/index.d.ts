@@ -69,6 +69,11 @@ export type AccountsPayable = $Result.DefaultSelection<Prisma.$AccountsPayablePa
  */
 export type PaymentInstallment = $Result.DefaultSelection<Prisma.$PaymentInstallmentPayload>
 /**
+ * Model ReceivableRetention
+ * 
+ */
+export type ReceivableRetention = $Result.DefaultSelection<Prisma.$ReceivableRetentionPayload>
+/**
  * Model PaymentPayableInstallment
  * 
  */
@@ -543,6 +548,16 @@ export class PrismaClient<
     * ```
     */
   get paymentInstallment(): Prisma.PaymentInstallmentDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.receivableRetention`: Exposes CRUD operations for the **ReceivableRetention** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ReceivableRetentions
+    * const receivableRetentions = await prisma.receivableRetention.findMany()
+    * ```
+    */
+  get receivableRetention(): Prisma.ReceivableRetentionDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.paymentPayableInstallment`: Exposes CRUD operations for the **PaymentPayableInstallment** model.
@@ -1025,6 +1040,7 @@ export namespace Prisma {
     AccountsReceivable: 'AccountsReceivable',
     AccountsPayable: 'AccountsPayable',
     PaymentInstallment: 'PaymentInstallment',
+    ReceivableRetention: 'ReceivableRetention',
     PaymentPayableInstallment: 'PaymentPayableInstallment',
     Specialty: 'Specialty',
     Service: 'Service'
@@ -1046,7 +1062,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "companyCertificate" | "professional" | "client" | "clientContact" | "invoice" | "invoiceServiceItem" | "retentions" | "accountsReceivable" | "accountsPayable" | "paymentInstallment" | "paymentPayableInstallment" | "specialty" | "service"
+      modelProps: "company" | "companyCertificate" | "professional" | "client" | "clientContact" | "invoice" | "invoiceServiceItem" | "retentions" | "accountsReceivable" | "accountsPayable" | "paymentInstallment" | "receivableRetention" | "paymentPayableInstallment" | "specialty" | "service"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1864,6 +1880,80 @@ export namespace Prisma {
           }
         }
       }
+      ReceivableRetention: {
+        payload: Prisma.$ReceivableRetentionPayload<ExtArgs>
+        fields: Prisma.ReceivableRetentionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ReceivableRetentionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ReceivableRetentionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload>
+          }
+          findFirst: {
+            args: Prisma.ReceivableRetentionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ReceivableRetentionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload>
+          }
+          findMany: {
+            args: Prisma.ReceivableRetentionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload>[]
+          }
+          create: {
+            args: Prisma.ReceivableRetentionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload>
+          }
+          createMany: {
+            args: Prisma.ReceivableRetentionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ReceivableRetentionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload>[]
+          }
+          delete: {
+            args: Prisma.ReceivableRetentionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload>
+          }
+          update: {
+            args: Prisma.ReceivableRetentionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload>
+          }
+          deleteMany: {
+            args: Prisma.ReceivableRetentionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ReceivableRetentionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ReceivableRetentionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload>[]
+          }
+          upsert: {
+            args: Prisma.ReceivableRetentionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReceivableRetentionPayload>
+          }
+          aggregate: {
+            args: Prisma.ReceivableRetentionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateReceivableRetention>
+          }
+          groupBy: {
+            args: Prisma.ReceivableRetentionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ReceivableRetentionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ReceivableRetentionCountArgs<ExtArgs>
+            result: $Utils.Optional<ReceivableRetentionCountAggregateOutputType> | number
+          }
+        }
+      }
       PaymentPayableInstallment: {
         payload: Prisma.$PaymentPayableInstallmentPayload<ExtArgs>
         fields: Prisma.PaymentPayableInstallmentFieldRefs
@@ -2193,6 +2283,7 @@ export namespace Prisma {
     accountsReceivable?: AccountsReceivableOmit
     accountsPayable?: AccountsPayableOmit
     paymentInstallment?: PaymentInstallmentOmit
+    receivableRetention?: ReceivableRetentionOmit
     paymentPayableInstallment?: PaymentPayableInstallmentOmit
     specialty?: SpecialtyOmit
     service?: ServiceOmit
@@ -16688,6 +16779,7 @@ export namespace Prisma {
     created_at?: boolean
     updated_at?: boolean
     accounts_receivable?: boolean | AccountsReceivableDefaultArgs<ExtArgs>
+    retention?: boolean | PaymentInstallment$retentionArgs<ExtArgs>
   }, ExtArgs["result"]["paymentInstallment"]>
 
   export type PaymentInstallmentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -16734,6 +16826,7 @@ export namespace Prisma {
   export type PaymentInstallmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "accounts_receivable_id" | "payment_date" | "amount_paid" | "discount" | "observations" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["paymentInstallment"]>
   export type PaymentInstallmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     accounts_receivable?: boolean | AccountsReceivableDefaultArgs<ExtArgs>
+    retention?: boolean | PaymentInstallment$retentionArgs<ExtArgs>
   }
   export type PaymentInstallmentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     accounts_receivable?: boolean | AccountsReceivableDefaultArgs<ExtArgs>
@@ -16746,6 +16839,7 @@ export namespace Prisma {
     name: "PaymentInstallment"
     objects: {
       accounts_receivable: Prisma.$AccountsReceivablePayload<ExtArgs>
+      retention: Prisma.$ReceivableRetentionPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -17153,6 +17247,7 @@ export namespace Prisma {
   export interface Prisma__PaymentInstallmentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     accounts_receivable<T extends AccountsReceivableDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountsReceivableDefaultArgs<ExtArgs>>): Prisma__AccountsReceivableClient<$Result.GetResult<Prisma.$AccountsReceivablePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    retention<T extends PaymentInstallment$retentionArgs<ExtArgs> = {}>(args?: Subset<T, PaymentInstallment$retentionArgs<ExtArgs>>): Prisma__ReceivableRetentionClient<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -17588,6 +17683,25 @@ export namespace Prisma {
   }
 
   /**
+   * PaymentInstallment.retention
+   */
+  export type PaymentInstallment$retentionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
+    where?: ReceivableRetentionWhereInput
+  }
+
+  /**
    * PaymentInstallment without action
    */
   export type PaymentInstallmentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -17603,6 +17717,1234 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: PaymentInstallmentInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ReceivableRetention
+   */
+
+  export type AggregateReceivableRetention = {
+    _count: ReceivableRetentionCountAggregateOutputType | null
+    _avg: ReceivableRetentionAvgAggregateOutputType | null
+    _sum: ReceivableRetentionSumAggregateOutputType | null
+    _min: ReceivableRetentionMinAggregateOutputType | null
+    _max: ReceivableRetentionMaxAggregateOutputType | null
+  }
+
+  export type ReceivableRetentionAvgAggregateOutputType = {
+    gross_settled: number | null
+    irrf: number | null
+    pis: number | null
+    cofins: number | null
+    csll: number | null
+    inss: number | null
+    iss: number | null
+    other: number | null
+    total_retentions: number | null
+  }
+
+  export type ReceivableRetentionSumAggregateOutputType = {
+    gross_settled: number | null
+    irrf: number | null
+    pis: number | null
+    cofins: number | null
+    csll: number | null
+    inss: number | null
+    iss: number | null
+    other: number | null
+    total_retentions: number | null
+  }
+
+  export type ReceivableRetentionMinAggregateOutputType = {
+    id: string | null
+    payment_installment_id: string | null
+    gross_settled: number | null
+    irrf: number | null
+    pis: number | null
+    cofins: number | null
+    csll: number | null
+    inss: number | null
+    iss: number | null
+    other: number | null
+    total_retentions: number | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type ReceivableRetentionMaxAggregateOutputType = {
+    id: string | null
+    payment_installment_id: string | null
+    gross_settled: number | null
+    irrf: number | null
+    pis: number | null
+    cofins: number | null
+    csll: number | null
+    inss: number | null
+    iss: number | null
+    other: number | null
+    total_retentions: number | null
+    created_at: Date | null
+    updated_at: Date | null
+  }
+
+  export type ReceivableRetentionCountAggregateOutputType = {
+    id: number
+    payment_installment_id: number
+    gross_settled: number
+    irrf: number
+    pis: number
+    cofins: number
+    csll: number
+    inss: number
+    iss: number
+    other: number
+    total_retentions: number
+    created_at: number
+    updated_at: number
+    _all: number
+  }
+
+
+  export type ReceivableRetentionAvgAggregateInputType = {
+    gross_settled?: true
+    irrf?: true
+    pis?: true
+    cofins?: true
+    csll?: true
+    inss?: true
+    iss?: true
+    other?: true
+    total_retentions?: true
+  }
+
+  export type ReceivableRetentionSumAggregateInputType = {
+    gross_settled?: true
+    irrf?: true
+    pis?: true
+    cofins?: true
+    csll?: true
+    inss?: true
+    iss?: true
+    other?: true
+    total_retentions?: true
+  }
+
+  export type ReceivableRetentionMinAggregateInputType = {
+    id?: true
+    payment_installment_id?: true
+    gross_settled?: true
+    irrf?: true
+    pis?: true
+    cofins?: true
+    csll?: true
+    inss?: true
+    iss?: true
+    other?: true
+    total_retentions?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type ReceivableRetentionMaxAggregateInputType = {
+    id?: true
+    payment_installment_id?: true
+    gross_settled?: true
+    irrf?: true
+    pis?: true
+    cofins?: true
+    csll?: true
+    inss?: true
+    iss?: true
+    other?: true
+    total_retentions?: true
+    created_at?: true
+    updated_at?: true
+  }
+
+  export type ReceivableRetentionCountAggregateInputType = {
+    id?: true
+    payment_installment_id?: true
+    gross_settled?: true
+    irrf?: true
+    pis?: true
+    cofins?: true
+    csll?: true
+    inss?: true
+    iss?: true
+    other?: true
+    total_retentions?: true
+    created_at?: true
+    updated_at?: true
+    _all?: true
+  }
+
+  export type ReceivableRetentionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReceivableRetention to aggregate.
+     */
+    where?: ReceivableRetentionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReceivableRetentions to fetch.
+     */
+    orderBy?: ReceivableRetentionOrderByWithRelationInput | ReceivableRetentionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ReceivableRetentionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReceivableRetentions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReceivableRetentions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ReceivableRetentions
+    **/
+    _count?: true | ReceivableRetentionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ReceivableRetentionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ReceivableRetentionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ReceivableRetentionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ReceivableRetentionMaxAggregateInputType
+  }
+
+  export type GetReceivableRetentionAggregateType<T extends ReceivableRetentionAggregateArgs> = {
+        [P in keyof T & keyof AggregateReceivableRetention]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateReceivableRetention[P]>
+      : GetScalarType<T[P], AggregateReceivableRetention[P]>
+  }
+
+
+
+
+  export type ReceivableRetentionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ReceivableRetentionWhereInput
+    orderBy?: ReceivableRetentionOrderByWithAggregationInput | ReceivableRetentionOrderByWithAggregationInput[]
+    by: ReceivableRetentionScalarFieldEnum[] | ReceivableRetentionScalarFieldEnum
+    having?: ReceivableRetentionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ReceivableRetentionCountAggregateInputType | true
+    _avg?: ReceivableRetentionAvgAggregateInputType
+    _sum?: ReceivableRetentionSumAggregateInputType
+    _min?: ReceivableRetentionMinAggregateInputType
+    _max?: ReceivableRetentionMaxAggregateInputType
+  }
+
+  export type ReceivableRetentionGroupByOutputType = {
+    id: string
+    payment_installment_id: string
+    gross_settled: number
+    irrf: number
+    pis: number
+    cofins: number
+    csll: number
+    inss: number
+    iss: number
+    other: number
+    total_retentions: number
+    created_at: Date | null
+    updated_at: Date | null
+    _count: ReceivableRetentionCountAggregateOutputType | null
+    _avg: ReceivableRetentionAvgAggregateOutputType | null
+    _sum: ReceivableRetentionSumAggregateOutputType | null
+    _min: ReceivableRetentionMinAggregateOutputType | null
+    _max: ReceivableRetentionMaxAggregateOutputType | null
+  }
+
+  type GetReceivableRetentionGroupByPayload<T extends ReceivableRetentionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ReceivableRetentionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ReceivableRetentionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ReceivableRetentionGroupByOutputType[P]>
+            : GetScalarType<T[P], ReceivableRetentionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ReceivableRetentionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    payment_installment_id?: boolean
+    gross_settled?: boolean
+    irrf?: boolean
+    pis?: boolean
+    cofins?: boolean
+    csll?: boolean
+    inss?: boolean
+    iss?: boolean
+    other?: boolean
+    total_retentions?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    payment_installment?: boolean | PaymentInstallmentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["receivableRetention"]>
+
+  export type ReceivableRetentionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    payment_installment_id?: boolean
+    gross_settled?: boolean
+    irrf?: boolean
+    pis?: boolean
+    cofins?: boolean
+    csll?: boolean
+    inss?: boolean
+    iss?: boolean
+    other?: boolean
+    total_retentions?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    payment_installment?: boolean | PaymentInstallmentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["receivableRetention"]>
+
+  export type ReceivableRetentionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    payment_installment_id?: boolean
+    gross_settled?: boolean
+    irrf?: boolean
+    pis?: boolean
+    cofins?: boolean
+    csll?: boolean
+    inss?: boolean
+    iss?: boolean
+    other?: boolean
+    total_retentions?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+    payment_installment?: boolean | PaymentInstallmentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["receivableRetention"]>
+
+  export type ReceivableRetentionSelectScalar = {
+    id?: boolean
+    payment_installment_id?: boolean
+    gross_settled?: boolean
+    irrf?: boolean
+    pis?: boolean
+    cofins?: boolean
+    csll?: boolean
+    inss?: boolean
+    iss?: boolean
+    other?: boolean
+    total_retentions?: boolean
+    created_at?: boolean
+    updated_at?: boolean
+  }
+
+  export type ReceivableRetentionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "payment_installment_id" | "gross_settled" | "irrf" | "pis" | "cofins" | "csll" | "inss" | "iss" | "other" | "total_retentions" | "created_at" | "updated_at", ExtArgs["result"]["receivableRetention"]>
+  export type ReceivableRetentionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    payment_installment?: boolean | PaymentInstallmentDefaultArgs<ExtArgs>
+  }
+  export type ReceivableRetentionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    payment_installment?: boolean | PaymentInstallmentDefaultArgs<ExtArgs>
+  }
+  export type ReceivableRetentionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    payment_installment?: boolean | PaymentInstallmentDefaultArgs<ExtArgs>
+  }
+
+  export type $ReceivableRetentionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ReceivableRetention"
+    objects: {
+      payment_installment: Prisma.$PaymentInstallmentPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      payment_installment_id: string
+      gross_settled: number
+      irrf: number
+      pis: number
+      cofins: number
+      csll: number
+      inss: number
+      iss: number
+      other: number
+      total_retentions: number
+      created_at: Date | null
+      updated_at: Date | null
+    }, ExtArgs["result"]["receivableRetention"]>
+    composites: {}
+  }
+
+  type ReceivableRetentionGetPayload<S extends boolean | null | undefined | ReceivableRetentionDefaultArgs> = $Result.GetResult<Prisma.$ReceivableRetentionPayload, S>
+
+  type ReceivableRetentionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ReceivableRetentionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ReceivableRetentionCountAggregateInputType | true
+    }
+
+  export interface ReceivableRetentionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ReceivableRetention'], meta: { name: 'ReceivableRetention' } }
+    /**
+     * Find zero or one ReceivableRetention that matches the filter.
+     * @param {ReceivableRetentionFindUniqueArgs} args - Arguments to find a ReceivableRetention
+     * @example
+     * // Get one ReceivableRetention
+     * const receivableRetention = await prisma.receivableRetention.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ReceivableRetentionFindUniqueArgs>(args: SelectSubset<T, ReceivableRetentionFindUniqueArgs<ExtArgs>>): Prisma__ReceivableRetentionClient<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ReceivableRetention that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ReceivableRetentionFindUniqueOrThrowArgs} args - Arguments to find a ReceivableRetention
+     * @example
+     * // Get one ReceivableRetention
+     * const receivableRetention = await prisma.receivableRetention.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ReceivableRetentionFindUniqueOrThrowArgs>(args: SelectSubset<T, ReceivableRetentionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ReceivableRetentionClient<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ReceivableRetention that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReceivableRetentionFindFirstArgs} args - Arguments to find a ReceivableRetention
+     * @example
+     * // Get one ReceivableRetention
+     * const receivableRetention = await prisma.receivableRetention.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ReceivableRetentionFindFirstArgs>(args?: SelectSubset<T, ReceivableRetentionFindFirstArgs<ExtArgs>>): Prisma__ReceivableRetentionClient<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ReceivableRetention that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReceivableRetentionFindFirstOrThrowArgs} args - Arguments to find a ReceivableRetention
+     * @example
+     * // Get one ReceivableRetention
+     * const receivableRetention = await prisma.receivableRetention.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ReceivableRetentionFindFirstOrThrowArgs>(args?: SelectSubset<T, ReceivableRetentionFindFirstOrThrowArgs<ExtArgs>>): Prisma__ReceivableRetentionClient<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ReceivableRetentions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReceivableRetentionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ReceivableRetentions
+     * const receivableRetentions = await prisma.receivableRetention.findMany()
+     * 
+     * // Get first 10 ReceivableRetentions
+     * const receivableRetentions = await prisma.receivableRetention.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const receivableRetentionWithIdOnly = await prisma.receivableRetention.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ReceivableRetentionFindManyArgs>(args?: SelectSubset<T, ReceivableRetentionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ReceivableRetention.
+     * @param {ReceivableRetentionCreateArgs} args - Arguments to create a ReceivableRetention.
+     * @example
+     * // Create one ReceivableRetention
+     * const ReceivableRetention = await prisma.receivableRetention.create({
+     *   data: {
+     *     // ... data to create a ReceivableRetention
+     *   }
+     * })
+     * 
+     */
+    create<T extends ReceivableRetentionCreateArgs>(args: SelectSubset<T, ReceivableRetentionCreateArgs<ExtArgs>>): Prisma__ReceivableRetentionClient<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ReceivableRetentions.
+     * @param {ReceivableRetentionCreateManyArgs} args - Arguments to create many ReceivableRetentions.
+     * @example
+     * // Create many ReceivableRetentions
+     * const receivableRetention = await prisma.receivableRetention.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ReceivableRetentionCreateManyArgs>(args?: SelectSubset<T, ReceivableRetentionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ReceivableRetentions and returns the data saved in the database.
+     * @param {ReceivableRetentionCreateManyAndReturnArgs} args - Arguments to create many ReceivableRetentions.
+     * @example
+     * // Create many ReceivableRetentions
+     * const receivableRetention = await prisma.receivableRetention.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ReceivableRetentions and only return the `id`
+     * const receivableRetentionWithIdOnly = await prisma.receivableRetention.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ReceivableRetentionCreateManyAndReturnArgs>(args?: SelectSubset<T, ReceivableRetentionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ReceivableRetention.
+     * @param {ReceivableRetentionDeleteArgs} args - Arguments to delete one ReceivableRetention.
+     * @example
+     * // Delete one ReceivableRetention
+     * const ReceivableRetention = await prisma.receivableRetention.delete({
+     *   where: {
+     *     // ... filter to delete one ReceivableRetention
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ReceivableRetentionDeleteArgs>(args: SelectSubset<T, ReceivableRetentionDeleteArgs<ExtArgs>>): Prisma__ReceivableRetentionClient<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ReceivableRetention.
+     * @param {ReceivableRetentionUpdateArgs} args - Arguments to update one ReceivableRetention.
+     * @example
+     * // Update one ReceivableRetention
+     * const receivableRetention = await prisma.receivableRetention.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ReceivableRetentionUpdateArgs>(args: SelectSubset<T, ReceivableRetentionUpdateArgs<ExtArgs>>): Prisma__ReceivableRetentionClient<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ReceivableRetentions.
+     * @param {ReceivableRetentionDeleteManyArgs} args - Arguments to filter ReceivableRetentions to delete.
+     * @example
+     * // Delete a few ReceivableRetentions
+     * const { count } = await prisma.receivableRetention.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ReceivableRetentionDeleteManyArgs>(args?: SelectSubset<T, ReceivableRetentionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ReceivableRetentions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReceivableRetentionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ReceivableRetentions
+     * const receivableRetention = await prisma.receivableRetention.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ReceivableRetentionUpdateManyArgs>(args: SelectSubset<T, ReceivableRetentionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ReceivableRetentions and returns the data updated in the database.
+     * @param {ReceivableRetentionUpdateManyAndReturnArgs} args - Arguments to update many ReceivableRetentions.
+     * @example
+     * // Update many ReceivableRetentions
+     * const receivableRetention = await prisma.receivableRetention.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ReceivableRetentions and only return the `id`
+     * const receivableRetentionWithIdOnly = await prisma.receivableRetention.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ReceivableRetentionUpdateManyAndReturnArgs>(args: SelectSubset<T, ReceivableRetentionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ReceivableRetention.
+     * @param {ReceivableRetentionUpsertArgs} args - Arguments to update or create a ReceivableRetention.
+     * @example
+     * // Update or create a ReceivableRetention
+     * const receivableRetention = await prisma.receivableRetention.upsert({
+     *   create: {
+     *     // ... data to create a ReceivableRetention
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ReceivableRetention we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ReceivableRetentionUpsertArgs>(args: SelectSubset<T, ReceivableRetentionUpsertArgs<ExtArgs>>): Prisma__ReceivableRetentionClient<$Result.GetResult<Prisma.$ReceivableRetentionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ReceivableRetentions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReceivableRetentionCountArgs} args - Arguments to filter ReceivableRetentions to count.
+     * @example
+     * // Count the number of ReceivableRetentions
+     * const count = await prisma.receivableRetention.count({
+     *   where: {
+     *     // ... the filter for the ReceivableRetentions we want to count
+     *   }
+     * })
+    **/
+    count<T extends ReceivableRetentionCountArgs>(
+      args?: Subset<T, ReceivableRetentionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ReceivableRetentionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ReceivableRetention.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReceivableRetentionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ReceivableRetentionAggregateArgs>(args: Subset<T, ReceivableRetentionAggregateArgs>): Prisma.PrismaPromise<GetReceivableRetentionAggregateType<T>>
+
+    /**
+     * Group by ReceivableRetention.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReceivableRetentionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ReceivableRetentionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ReceivableRetentionGroupByArgs['orderBy'] }
+        : { orderBy?: ReceivableRetentionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ReceivableRetentionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetReceivableRetentionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ReceivableRetention model
+   */
+  readonly fields: ReceivableRetentionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ReceivableRetention.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ReceivableRetentionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    payment_installment<T extends PaymentInstallmentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PaymentInstallmentDefaultArgs<ExtArgs>>): Prisma__PaymentInstallmentClient<$Result.GetResult<Prisma.$PaymentInstallmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ReceivableRetention model
+   */
+  interface ReceivableRetentionFieldRefs {
+    readonly id: FieldRef<"ReceivableRetention", 'String'>
+    readonly payment_installment_id: FieldRef<"ReceivableRetention", 'String'>
+    readonly gross_settled: FieldRef<"ReceivableRetention", 'Float'>
+    readonly irrf: FieldRef<"ReceivableRetention", 'Float'>
+    readonly pis: FieldRef<"ReceivableRetention", 'Float'>
+    readonly cofins: FieldRef<"ReceivableRetention", 'Float'>
+    readonly csll: FieldRef<"ReceivableRetention", 'Float'>
+    readonly inss: FieldRef<"ReceivableRetention", 'Float'>
+    readonly iss: FieldRef<"ReceivableRetention", 'Float'>
+    readonly other: FieldRef<"ReceivableRetention", 'Float'>
+    readonly total_retentions: FieldRef<"ReceivableRetention", 'Float'>
+    readonly created_at: FieldRef<"ReceivableRetention", 'DateTime'>
+    readonly updated_at: FieldRef<"ReceivableRetention", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ReceivableRetention findUnique
+   */
+  export type ReceivableRetentionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
+    /**
+     * Filter, which ReceivableRetention to fetch.
+     */
+    where: ReceivableRetentionWhereUniqueInput
+  }
+
+  /**
+   * ReceivableRetention findUniqueOrThrow
+   */
+  export type ReceivableRetentionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
+    /**
+     * Filter, which ReceivableRetention to fetch.
+     */
+    where: ReceivableRetentionWhereUniqueInput
+  }
+
+  /**
+   * ReceivableRetention findFirst
+   */
+  export type ReceivableRetentionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
+    /**
+     * Filter, which ReceivableRetention to fetch.
+     */
+    where?: ReceivableRetentionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReceivableRetentions to fetch.
+     */
+    orderBy?: ReceivableRetentionOrderByWithRelationInput | ReceivableRetentionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ReceivableRetentions.
+     */
+    cursor?: ReceivableRetentionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReceivableRetentions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReceivableRetentions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReceivableRetentions.
+     */
+    distinct?: ReceivableRetentionScalarFieldEnum | ReceivableRetentionScalarFieldEnum[]
+  }
+
+  /**
+   * ReceivableRetention findFirstOrThrow
+   */
+  export type ReceivableRetentionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
+    /**
+     * Filter, which ReceivableRetention to fetch.
+     */
+    where?: ReceivableRetentionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReceivableRetentions to fetch.
+     */
+    orderBy?: ReceivableRetentionOrderByWithRelationInput | ReceivableRetentionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ReceivableRetentions.
+     */
+    cursor?: ReceivableRetentionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReceivableRetentions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReceivableRetentions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReceivableRetentions.
+     */
+    distinct?: ReceivableRetentionScalarFieldEnum | ReceivableRetentionScalarFieldEnum[]
+  }
+
+  /**
+   * ReceivableRetention findMany
+   */
+  export type ReceivableRetentionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
+    /**
+     * Filter, which ReceivableRetentions to fetch.
+     */
+    where?: ReceivableRetentionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReceivableRetentions to fetch.
+     */
+    orderBy?: ReceivableRetentionOrderByWithRelationInput | ReceivableRetentionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ReceivableRetentions.
+     */
+    cursor?: ReceivableRetentionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReceivableRetentions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReceivableRetentions.
+     */
+    skip?: number
+    distinct?: ReceivableRetentionScalarFieldEnum | ReceivableRetentionScalarFieldEnum[]
+  }
+
+  /**
+   * ReceivableRetention create
+   */
+  export type ReceivableRetentionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ReceivableRetention.
+     */
+    data: XOR<ReceivableRetentionCreateInput, ReceivableRetentionUncheckedCreateInput>
+  }
+
+  /**
+   * ReceivableRetention createMany
+   */
+  export type ReceivableRetentionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ReceivableRetentions.
+     */
+    data: ReceivableRetentionCreateManyInput | ReceivableRetentionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ReceivableRetention createManyAndReturn
+   */
+  export type ReceivableRetentionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * The data used to create many ReceivableRetentions.
+     */
+    data: ReceivableRetentionCreateManyInput | ReceivableRetentionCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ReceivableRetention update
+   */
+  export type ReceivableRetentionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ReceivableRetention.
+     */
+    data: XOR<ReceivableRetentionUpdateInput, ReceivableRetentionUncheckedUpdateInput>
+    /**
+     * Choose, which ReceivableRetention to update.
+     */
+    where: ReceivableRetentionWhereUniqueInput
+  }
+
+  /**
+   * ReceivableRetention updateMany
+   */
+  export type ReceivableRetentionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ReceivableRetentions.
+     */
+    data: XOR<ReceivableRetentionUpdateManyMutationInput, ReceivableRetentionUncheckedUpdateManyInput>
+    /**
+     * Filter which ReceivableRetentions to update
+     */
+    where?: ReceivableRetentionWhereInput
+    /**
+     * Limit how many ReceivableRetentions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ReceivableRetention updateManyAndReturn
+   */
+  export type ReceivableRetentionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * The data used to update ReceivableRetentions.
+     */
+    data: XOR<ReceivableRetentionUpdateManyMutationInput, ReceivableRetentionUncheckedUpdateManyInput>
+    /**
+     * Filter which ReceivableRetentions to update
+     */
+    where?: ReceivableRetentionWhereInput
+    /**
+     * Limit how many ReceivableRetentions to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ReceivableRetention upsert
+   */
+  export type ReceivableRetentionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ReceivableRetention to update in case it exists.
+     */
+    where: ReceivableRetentionWhereUniqueInput
+    /**
+     * In case the ReceivableRetention found by the `where` argument doesn't exist, create a new ReceivableRetention with this data.
+     */
+    create: XOR<ReceivableRetentionCreateInput, ReceivableRetentionUncheckedCreateInput>
+    /**
+     * In case the ReceivableRetention was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ReceivableRetentionUpdateInput, ReceivableRetentionUncheckedUpdateInput>
+  }
+
+  /**
+   * ReceivableRetention delete
+   */
+  export type ReceivableRetentionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
+    /**
+     * Filter which ReceivableRetention to delete.
+     */
+    where: ReceivableRetentionWhereUniqueInput
+  }
+
+  /**
+   * ReceivableRetention deleteMany
+   */
+  export type ReceivableRetentionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReceivableRetentions to delete
+     */
+    where?: ReceivableRetentionWhereInput
+    /**
+     * Limit how many ReceivableRetentions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ReceivableRetention without action
+   */
+  export type ReceivableRetentionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReceivableRetention
+     */
+    select?: ReceivableRetentionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReceivableRetention
+     */
+    omit?: ReceivableRetentionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReceivableRetentionInclude<ExtArgs> | null
   }
 
 
@@ -21612,6 +22954,25 @@ export namespace Prisma {
   export type PaymentInstallmentScalarFieldEnum = (typeof PaymentInstallmentScalarFieldEnum)[keyof typeof PaymentInstallmentScalarFieldEnum]
 
 
+  export const ReceivableRetentionScalarFieldEnum: {
+    id: 'id',
+    payment_installment_id: 'payment_installment_id',
+    gross_settled: 'gross_settled',
+    irrf: 'irrf',
+    pis: 'pis',
+    cofins: 'cofins',
+    csll: 'csll',
+    inss: 'inss',
+    iss: 'iss',
+    other: 'other',
+    total_retentions: 'total_retentions',
+    created_at: 'created_at',
+    updated_at: 'updated_at'
+  };
+
+  export type ReceivableRetentionScalarFieldEnum = (typeof ReceivableRetentionScalarFieldEnum)[keyof typeof ReceivableRetentionScalarFieldEnum]
+
+
   export const PaymentPayableInstallmentScalarFieldEnum: {
     id: 'id',
     accounts_payable_id: 'accounts_payable_id',
@@ -23505,6 +24866,7 @@ export namespace Prisma {
     created_at?: DateTimeNullableFilter<"PaymentInstallment"> | Date | string | null
     updated_at?: DateTimeNullableFilter<"PaymentInstallment"> | Date | string | null
     accounts_receivable?: XOR<AccountsReceivableScalarRelationFilter, AccountsReceivableWhereInput>
+    retention?: XOR<ReceivableRetentionNullableScalarRelationFilter, ReceivableRetentionWhereInput> | null
   }
 
   export type PaymentInstallmentOrderByWithRelationInput = {
@@ -23519,6 +24881,7 @@ export namespace Prisma {
     created_at?: SortOrderInput | SortOrder
     updated_at?: SortOrderInput | SortOrder
     accounts_receivable?: AccountsReceivableOrderByWithRelationInput
+    retention?: ReceivableRetentionOrderByWithRelationInput
   }
 
   export type PaymentInstallmentWhereUniqueInput = Prisma.AtLeast<{
@@ -23536,6 +24899,7 @@ export namespace Prisma {
     created_at?: DateTimeNullableFilter<"PaymentInstallment"> | Date | string | null
     updated_at?: DateTimeNullableFilter<"PaymentInstallment"> | Date | string | null
     accounts_receivable?: XOR<AccountsReceivableScalarRelationFilter, AccountsReceivableWhereInput>
+    retention?: XOR<ReceivableRetentionNullableScalarRelationFilter, ReceivableRetentionWhereInput> | null
   }, "id">
 
   export type PaymentInstallmentOrderByWithAggregationInput = {
@@ -23570,6 +24934,103 @@ export namespace Prisma {
     updated_by?: StringNullableWithAggregatesFilter<"PaymentInstallment"> | string | null
     created_at?: DateTimeNullableWithAggregatesFilter<"PaymentInstallment"> | Date | string | null
     updated_at?: DateTimeNullableWithAggregatesFilter<"PaymentInstallment"> | Date | string | null
+  }
+
+  export type ReceivableRetentionWhereInput = {
+    AND?: ReceivableRetentionWhereInput | ReceivableRetentionWhereInput[]
+    OR?: ReceivableRetentionWhereInput[]
+    NOT?: ReceivableRetentionWhereInput | ReceivableRetentionWhereInput[]
+    id?: StringFilter<"ReceivableRetention"> | string
+    payment_installment_id?: StringFilter<"ReceivableRetention"> | string
+    gross_settled?: FloatFilter<"ReceivableRetention"> | number
+    irrf?: FloatFilter<"ReceivableRetention"> | number
+    pis?: FloatFilter<"ReceivableRetention"> | number
+    cofins?: FloatFilter<"ReceivableRetention"> | number
+    csll?: FloatFilter<"ReceivableRetention"> | number
+    inss?: FloatFilter<"ReceivableRetention"> | number
+    iss?: FloatFilter<"ReceivableRetention"> | number
+    other?: FloatFilter<"ReceivableRetention"> | number
+    total_retentions?: FloatFilter<"ReceivableRetention"> | number
+    created_at?: DateTimeNullableFilter<"ReceivableRetention"> | Date | string | null
+    updated_at?: DateTimeNullableFilter<"ReceivableRetention"> | Date | string | null
+    payment_installment?: XOR<PaymentInstallmentScalarRelationFilter, PaymentInstallmentWhereInput>
+  }
+
+  export type ReceivableRetentionOrderByWithRelationInput = {
+    id?: SortOrder
+    payment_installment_id?: SortOrder
+    gross_settled?: SortOrder
+    irrf?: SortOrder
+    pis?: SortOrder
+    cofins?: SortOrder
+    csll?: SortOrder
+    inss?: SortOrder
+    iss?: SortOrder
+    other?: SortOrder
+    total_retentions?: SortOrder
+    created_at?: SortOrderInput | SortOrder
+    updated_at?: SortOrderInput | SortOrder
+    payment_installment?: PaymentInstallmentOrderByWithRelationInput
+  }
+
+  export type ReceivableRetentionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    payment_installment_id?: string
+    AND?: ReceivableRetentionWhereInput | ReceivableRetentionWhereInput[]
+    OR?: ReceivableRetentionWhereInput[]
+    NOT?: ReceivableRetentionWhereInput | ReceivableRetentionWhereInput[]
+    gross_settled?: FloatFilter<"ReceivableRetention"> | number
+    irrf?: FloatFilter<"ReceivableRetention"> | number
+    pis?: FloatFilter<"ReceivableRetention"> | number
+    cofins?: FloatFilter<"ReceivableRetention"> | number
+    csll?: FloatFilter<"ReceivableRetention"> | number
+    inss?: FloatFilter<"ReceivableRetention"> | number
+    iss?: FloatFilter<"ReceivableRetention"> | number
+    other?: FloatFilter<"ReceivableRetention"> | number
+    total_retentions?: FloatFilter<"ReceivableRetention"> | number
+    created_at?: DateTimeNullableFilter<"ReceivableRetention"> | Date | string | null
+    updated_at?: DateTimeNullableFilter<"ReceivableRetention"> | Date | string | null
+    payment_installment?: XOR<PaymentInstallmentScalarRelationFilter, PaymentInstallmentWhereInput>
+  }, "id" | "payment_installment_id">
+
+  export type ReceivableRetentionOrderByWithAggregationInput = {
+    id?: SortOrder
+    payment_installment_id?: SortOrder
+    gross_settled?: SortOrder
+    irrf?: SortOrder
+    pis?: SortOrder
+    cofins?: SortOrder
+    csll?: SortOrder
+    inss?: SortOrder
+    iss?: SortOrder
+    other?: SortOrder
+    total_retentions?: SortOrder
+    created_at?: SortOrderInput | SortOrder
+    updated_at?: SortOrderInput | SortOrder
+    _count?: ReceivableRetentionCountOrderByAggregateInput
+    _avg?: ReceivableRetentionAvgOrderByAggregateInput
+    _max?: ReceivableRetentionMaxOrderByAggregateInput
+    _min?: ReceivableRetentionMinOrderByAggregateInput
+    _sum?: ReceivableRetentionSumOrderByAggregateInput
+  }
+
+  export type ReceivableRetentionScalarWhereWithAggregatesInput = {
+    AND?: ReceivableRetentionScalarWhereWithAggregatesInput | ReceivableRetentionScalarWhereWithAggregatesInput[]
+    OR?: ReceivableRetentionScalarWhereWithAggregatesInput[]
+    NOT?: ReceivableRetentionScalarWhereWithAggregatesInput | ReceivableRetentionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ReceivableRetention"> | string
+    payment_installment_id?: StringWithAggregatesFilter<"ReceivableRetention"> | string
+    gross_settled?: FloatWithAggregatesFilter<"ReceivableRetention"> | number
+    irrf?: FloatWithAggregatesFilter<"ReceivableRetention"> | number
+    pis?: FloatWithAggregatesFilter<"ReceivableRetention"> | number
+    cofins?: FloatWithAggregatesFilter<"ReceivableRetention"> | number
+    csll?: FloatWithAggregatesFilter<"ReceivableRetention"> | number
+    inss?: FloatWithAggregatesFilter<"ReceivableRetention"> | number
+    iss?: FloatWithAggregatesFilter<"ReceivableRetention"> | number
+    other?: FloatWithAggregatesFilter<"ReceivableRetention"> | number
+    total_retentions?: FloatWithAggregatesFilter<"ReceivableRetention"> | number
+    created_at?: DateTimeNullableWithAggregatesFilter<"ReceivableRetention"> | Date | string | null
+    updated_at?: DateTimeNullableWithAggregatesFilter<"ReceivableRetention"> | Date | string | null
   }
 
   export type PaymentPayableInstallmentWhereInput = {
@@ -25770,6 +27231,7 @@ export namespace Prisma {
     created_at?: Date | string | null
     updated_at?: Date | string | null
     accounts_receivable: AccountsReceivableCreateNestedOneWithoutInstallmentsInput
+    retention?: ReceivableRetentionCreateNestedOneWithoutPayment_installmentInput
   }
 
   export type PaymentInstallmentUncheckedCreateInput = {
@@ -25783,6 +27245,7 @@ export namespace Prisma {
     updated_by?: string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    retention?: ReceivableRetentionUncheckedCreateNestedOneWithoutPayment_installmentInput
   }
 
   export type PaymentInstallmentUpdateInput = {
@@ -25796,6 +27259,7 @@ export namespace Prisma {
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     accounts_receivable?: AccountsReceivableUpdateOneRequiredWithoutInstallmentsNestedInput
+    retention?: ReceivableRetentionUpdateOneWithoutPayment_installmentNestedInput
   }
 
   export type PaymentInstallmentUncheckedUpdateInput = {
@@ -25809,6 +27273,7 @@ export namespace Prisma {
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retention?: ReceivableRetentionUncheckedUpdateOneWithoutPayment_installmentNestedInput
   }
 
   export type PaymentInstallmentCreateManyInput = {
@@ -25845,6 +27310,117 @@ export namespace Prisma {
     observations?: NullableStringFieldUpdateOperationsInput | string | null
     created_by?: NullableStringFieldUpdateOperationsInput | string | null
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type ReceivableRetentionCreateInput = {
+    id?: string
+    gross_settled?: number
+    irrf?: number
+    pis?: number
+    cofins?: number
+    csll?: number
+    inss?: number
+    iss?: number
+    other?: number
+    total_retentions?: number
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+    payment_installment: PaymentInstallmentCreateNestedOneWithoutRetentionInput
+  }
+
+  export type ReceivableRetentionUncheckedCreateInput = {
+    id?: string
+    payment_installment_id: string
+    gross_settled?: number
+    irrf?: number
+    pis?: number
+    cofins?: number
+    csll?: number
+    inss?: number
+    iss?: number
+    other?: number
+    total_retentions?: number
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+  }
+
+  export type ReceivableRetentionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    gross_settled?: FloatFieldUpdateOperationsInput | number
+    irrf?: FloatFieldUpdateOperationsInput | number
+    pis?: FloatFieldUpdateOperationsInput | number
+    cofins?: FloatFieldUpdateOperationsInput | number
+    csll?: FloatFieldUpdateOperationsInput | number
+    inss?: FloatFieldUpdateOperationsInput | number
+    iss?: FloatFieldUpdateOperationsInput | number
+    other?: FloatFieldUpdateOperationsInput | number
+    total_retentions?: FloatFieldUpdateOperationsInput | number
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    payment_installment?: PaymentInstallmentUpdateOneRequiredWithoutRetentionNestedInput
+  }
+
+  export type ReceivableRetentionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    payment_installment_id?: StringFieldUpdateOperationsInput | string
+    gross_settled?: FloatFieldUpdateOperationsInput | number
+    irrf?: FloatFieldUpdateOperationsInput | number
+    pis?: FloatFieldUpdateOperationsInput | number
+    cofins?: FloatFieldUpdateOperationsInput | number
+    csll?: FloatFieldUpdateOperationsInput | number
+    inss?: FloatFieldUpdateOperationsInput | number
+    iss?: FloatFieldUpdateOperationsInput | number
+    other?: FloatFieldUpdateOperationsInput | number
+    total_retentions?: FloatFieldUpdateOperationsInput | number
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type ReceivableRetentionCreateManyInput = {
+    id?: string
+    payment_installment_id: string
+    gross_settled?: number
+    irrf?: number
+    pis?: number
+    cofins?: number
+    csll?: number
+    inss?: number
+    iss?: number
+    other?: number
+    total_retentions?: number
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+  }
+
+  export type ReceivableRetentionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    gross_settled?: FloatFieldUpdateOperationsInput | number
+    irrf?: FloatFieldUpdateOperationsInput | number
+    pis?: FloatFieldUpdateOperationsInput | number
+    cofins?: FloatFieldUpdateOperationsInput | number
+    csll?: FloatFieldUpdateOperationsInput | number
+    inss?: FloatFieldUpdateOperationsInput | number
+    iss?: FloatFieldUpdateOperationsInput | number
+    other?: FloatFieldUpdateOperationsInput | number
+    total_retentions?: FloatFieldUpdateOperationsInput | number
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type ReceivableRetentionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    payment_installment_id?: StringFieldUpdateOperationsInput | string
+    gross_settled?: FloatFieldUpdateOperationsInput | number
+    irrf?: FloatFieldUpdateOperationsInput | number
+    pis?: FloatFieldUpdateOperationsInput | number
+    cofins?: FloatFieldUpdateOperationsInput | number
+    csll?: FloatFieldUpdateOperationsInput | number
+    inss?: FloatFieldUpdateOperationsInput | number
+    iss?: FloatFieldUpdateOperationsInput | number
+    other?: FloatFieldUpdateOperationsInput | number
+    total_retentions?: FloatFieldUpdateOperationsInput | number
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -27829,6 +29405,11 @@ export namespace Prisma {
     isNot?: AccountsReceivableWhereInput
   }
 
+  export type ReceivableRetentionNullableScalarRelationFilter = {
+    is?: ReceivableRetentionWhereInput | null
+    isNot?: ReceivableRetentionWhereInput | null
+  }
+
   export type PaymentInstallmentCountOrderByAggregateInput = {
     id?: SortOrder
     accounts_receivable_id?: SortOrder
@@ -27876,6 +29457,83 @@ export namespace Prisma {
   export type PaymentInstallmentSumOrderByAggregateInput = {
     amount_paid?: SortOrder
     discount?: SortOrder
+  }
+
+  export type PaymentInstallmentScalarRelationFilter = {
+    is?: PaymentInstallmentWhereInput
+    isNot?: PaymentInstallmentWhereInput
+  }
+
+  export type ReceivableRetentionCountOrderByAggregateInput = {
+    id?: SortOrder
+    payment_installment_id?: SortOrder
+    gross_settled?: SortOrder
+    irrf?: SortOrder
+    pis?: SortOrder
+    cofins?: SortOrder
+    csll?: SortOrder
+    inss?: SortOrder
+    iss?: SortOrder
+    other?: SortOrder
+    total_retentions?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type ReceivableRetentionAvgOrderByAggregateInput = {
+    gross_settled?: SortOrder
+    irrf?: SortOrder
+    pis?: SortOrder
+    cofins?: SortOrder
+    csll?: SortOrder
+    inss?: SortOrder
+    iss?: SortOrder
+    other?: SortOrder
+    total_retentions?: SortOrder
+  }
+
+  export type ReceivableRetentionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    payment_installment_id?: SortOrder
+    gross_settled?: SortOrder
+    irrf?: SortOrder
+    pis?: SortOrder
+    cofins?: SortOrder
+    csll?: SortOrder
+    inss?: SortOrder
+    iss?: SortOrder
+    other?: SortOrder
+    total_retentions?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type ReceivableRetentionMinOrderByAggregateInput = {
+    id?: SortOrder
+    payment_installment_id?: SortOrder
+    gross_settled?: SortOrder
+    irrf?: SortOrder
+    pis?: SortOrder
+    cofins?: SortOrder
+    csll?: SortOrder
+    inss?: SortOrder
+    iss?: SortOrder
+    other?: SortOrder
+    total_retentions?: SortOrder
+    created_at?: SortOrder
+    updated_at?: SortOrder
+  }
+
+  export type ReceivableRetentionSumOrderByAggregateInput = {
+    gross_settled?: SortOrder
+    irrf?: SortOrder
+    pis?: SortOrder
+    cofins?: SortOrder
+    csll?: SortOrder
+    inss?: SortOrder
+    iss?: SortOrder
+    other?: SortOrder
+    total_retentions?: SortOrder
   }
 
   export type AccountsPayableScalarRelationFilter = {
@@ -29155,12 +30813,58 @@ export namespace Prisma {
     connect?: AccountsReceivableWhereUniqueInput
   }
 
+  export type ReceivableRetentionCreateNestedOneWithoutPayment_installmentInput = {
+    create?: XOR<ReceivableRetentionCreateWithoutPayment_installmentInput, ReceivableRetentionUncheckedCreateWithoutPayment_installmentInput>
+    connectOrCreate?: ReceivableRetentionCreateOrConnectWithoutPayment_installmentInput
+    connect?: ReceivableRetentionWhereUniqueInput
+  }
+
+  export type ReceivableRetentionUncheckedCreateNestedOneWithoutPayment_installmentInput = {
+    create?: XOR<ReceivableRetentionCreateWithoutPayment_installmentInput, ReceivableRetentionUncheckedCreateWithoutPayment_installmentInput>
+    connectOrCreate?: ReceivableRetentionCreateOrConnectWithoutPayment_installmentInput
+    connect?: ReceivableRetentionWhereUniqueInput
+  }
+
   export type AccountsReceivableUpdateOneRequiredWithoutInstallmentsNestedInput = {
     create?: XOR<AccountsReceivableCreateWithoutInstallmentsInput, AccountsReceivableUncheckedCreateWithoutInstallmentsInput>
     connectOrCreate?: AccountsReceivableCreateOrConnectWithoutInstallmentsInput
     upsert?: AccountsReceivableUpsertWithoutInstallmentsInput
     connect?: AccountsReceivableWhereUniqueInput
     update?: XOR<XOR<AccountsReceivableUpdateToOneWithWhereWithoutInstallmentsInput, AccountsReceivableUpdateWithoutInstallmentsInput>, AccountsReceivableUncheckedUpdateWithoutInstallmentsInput>
+  }
+
+  export type ReceivableRetentionUpdateOneWithoutPayment_installmentNestedInput = {
+    create?: XOR<ReceivableRetentionCreateWithoutPayment_installmentInput, ReceivableRetentionUncheckedCreateWithoutPayment_installmentInput>
+    connectOrCreate?: ReceivableRetentionCreateOrConnectWithoutPayment_installmentInput
+    upsert?: ReceivableRetentionUpsertWithoutPayment_installmentInput
+    disconnect?: ReceivableRetentionWhereInput | boolean
+    delete?: ReceivableRetentionWhereInput | boolean
+    connect?: ReceivableRetentionWhereUniqueInput
+    update?: XOR<XOR<ReceivableRetentionUpdateToOneWithWhereWithoutPayment_installmentInput, ReceivableRetentionUpdateWithoutPayment_installmentInput>, ReceivableRetentionUncheckedUpdateWithoutPayment_installmentInput>
+  }
+
+  export type ReceivableRetentionUncheckedUpdateOneWithoutPayment_installmentNestedInput = {
+    create?: XOR<ReceivableRetentionCreateWithoutPayment_installmentInput, ReceivableRetentionUncheckedCreateWithoutPayment_installmentInput>
+    connectOrCreate?: ReceivableRetentionCreateOrConnectWithoutPayment_installmentInput
+    upsert?: ReceivableRetentionUpsertWithoutPayment_installmentInput
+    disconnect?: ReceivableRetentionWhereInput | boolean
+    delete?: ReceivableRetentionWhereInput | boolean
+    connect?: ReceivableRetentionWhereUniqueInput
+    update?: XOR<XOR<ReceivableRetentionUpdateToOneWithWhereWithoutPayment_installmentInput, ReceivableRetentionUpdateWithoutPayment_installmentInput>, ReceivableRetentionUncheckedUpdateWithoutPayment_installmentInput>
+  }
+
+  export type PaymentInstallmentCreateNestedOneWithoutRetentionInput = {
+    create?: XOR<PaymentInstallmentCreateWithoutRetentionInput, PaymentInstallmentUncheckedCreateWithoutRetentionInput>
+    connectOrCreate?: PaymentInstallmentCreateOrConnectWithoutRetentionInput
+    connect?: PaymentInstallmentWhereUniqueInput
+  }
+
+  export type PaymentInstallmentUpdateOneRequiredWithoutRetentionNestedInput = {
+    create?: XOR<PaymentInstallmentCreateWithoutRetentionInput, PaymentInstallmentUncheckedCreateWithoutRetentionInput>
+    connectOrCreate?: PaymentInstallmentCreateOrConnectWithoutRetentionInput
+    upsert?: PaymentInstallmentUpsertWithoutRetentionInput
+    connect?: PaymentInstallmentWhereUniqueInput
+    update?: XOR<XOR<PaymentInstallmentUpdateToOneWithWhereWithoutRetentionInput, PaymentInstallmentUpdateWithoutRetentionInput>, PaymentInstallmentUncheckedUpdateWithoutRetentionInput>
   }
 
   export type AccountsPayableCreateNestedOneWithoutInstallmentsInput = {
@@ -33195,6 +34899,7 @@ export namespace Prisma {
     updated_by?: string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    retention?: ReceivableRetentionCreateNestedOneWithoutPayment_installmentInput
   }
 
   export type PaymentInstallmentUncheckedCreateWithoutAccounts_receivableInput = {
@@ -33207,6 +34912,7 @@ export namespace Prisma {
     updated_by?: string | null
     created_at?: Date | string | null
     updated_at?: Date | string | null
+    retention?: ReceivableRetentionUncheckedCreateNestedOneWithoutPayment_installmentInput
   }
 
   export type PaymentInstallmentCreateOrConnectWithoutAccounts_receivableInput = {
@@ -34253,6 +35959,41 @@ export namespace Prisma {
     create: XOR<AccountsReceivableCreateWithoutInstallmentsInput, AccountsReceivableUncheckedCreateWithoutInstallmentsInput>
   }
 
+  export type ReceivableRetentionCreateWithoutPayment_installmentInput = {
+    id?: string
+    gross_settled?: number
+    irrf?: number
+    pis?: number
+    cofins?: number
+    csll?: number
+    inss?: number
+    iss?: number
+    other?: number
+    total_retentions?: number
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+  }
+
+  export type ReceivableRetentionUncheckedCreateWithoutPayment_installmentInput = {
+    id?: string
+    gross_settled?: number
+    irrf?: number
+    pis?: number
+    cofins?: number
+    csll?: number
+    inss?: number
+    iss?: number
+    other?: number
+    total_retentions?: number
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+  }
+
+  export type ReceivableRetentionCreateOrConnectWithoutPayment_installmentInput = {
+    where: ReceivableRetentionWhereUniqueInput
+    create: XOR<ReceivableRetentionCreateWithoutPayment_installmentInput, ReceivableRetentionUncheckedCreateWithoutPayment_installmentInput>
+  }
+
   export type AccountsReceivableUpsertWithoutInstallmentsInput = {
     update: XOR<AccountsReceivableUpdateWithoutInstallmentsInput, AccountsReceivableUncheckedUpdateWithoutInstallmentsInput>
     create: XOR<AccountsReceivableCreateWithoutInstallmentsInput, AccountsReceivableUncheckedCreateWithoutInstallmentsInput>
@@ -34292,6 +36033,115 @@ export namespace Prisma {
     status?: EnumAccountsReceivableStatusFieldUpdateOperationsInput | $Enums.AccountsReceivableStatus
     discount?: NullableFloatFieldUpdateOperationsInput | number | null
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type ReceivableRetentionUpsertWithoutPayment_installmentInput = {
+    update: XOR<ReceivableRetentionUpdateWithoutPayment_installmentInput, ReceivableRetentionUncheckedUpdateWithoutPayment_installmentInput>
+    create: XOR<ReceivableRetentionCreateWithoutPayment_installmentInput, ReceivableRetentionUncheckedCreateWithoutPayment_installmentInput>
+    where?: ReceivableRetentionWhereInput
+  }
+
+  export type ReceivableRetentionUpdateToOneWithWhereWithoutPayment_installmentInput = {
+    where?: ReceivableRetentionWhereInput
+    data: XOR<ReceivableRetentionUpdateWithoutPayment_installmentInput, ReceivableRetentionUncheckedUpdateWithoutPayment_installmentInput>
+  }
+
+  export type ReceivableRetentionUpdateWithoutPayment_installmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    gross_settled?: FloatFieldUpdateOperationsInput | number
+    irrf?: FloatFieldUpdateOperationsInput | number
+    pis?: FloatFieldUpdateOperationsInput | number
+    cofins?: FloatFieldUpdateOperationsInput | number
+    csll?: FloatFieldUpdateOperationsInput | number
+    inss?: FloatFieldUpdateOperationsInput | number
+    iss?: FloatFieldUpdateOperationsInput | number
+    other?: FloatFieldUpdateOperationsInput | number
+    total_retentions?: FloatFieldUpdateOperationsInput | number
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type ReceivableRetentionUncheckedUpdateWithoutPayment_installmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    gross_settled?: FloatFieldUpdateOperationsInput | number
+    irrf?: FloatFieldUpdateOperationsInput | number
+    pis?: FloatFieldUpdateOperationsInput | number
+    cofins?: FloatFieldUpdateOperationsInput | number
+    csll?: FloatFieldUpdateOperationsInput | number
+    inss?: FloatFieldUpdateOperationsInput | number
+    iss?: FloatFieldUpdateOperationsInput | number
+    other?: FloatFieldUpdateOperationsInput | number
+    total_retentions?: FloatFieldUpdateOperationsInput | number
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type PaymentInstallmentCreateWithoutRetentionInput = {
+    id?: string
+    payment_date: Date | string
+    amount_paid: number
+    discount?: number | null
+    observations?: string | null
+    created_by?: string | null
+    updated_by?: string | null
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+    accounts_receivable: AccountsReceivableCreateNestedOneWithoutInstallmentsInput
+  }
+
+  export type PaymentInstallmentUncheckedCreateWithoutRetentionInput = {
+    id?: string
+    accounts_receivable_id: string
+    payment_date: Date | string
+    amount_paid: number
+    discount?: number | null
+    observations?: string | null
+    created_by?: string | null
+    updated_by?: string | null
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+  }
+
+  export type PaymentInstallmentCreateOrConnectWithoutRetentionInput = {
+    where: PaymentInstallmentWhereUniqueInput
+    create: XOR<PaymentInstallmentCreateWithoutRetentionInput, PaymentInstallmentUncheckedCreateWithoutRetentionInput>
+  }
+
+  export type PaymentInstallmentUpsertWithoutRetentionInput = {
+    update: XOR<PaymentInstallmentUpdateWithoutRetentionInput, PaymentInstallmentUncheckedUpdateWithoutRetentionInput>
+    create: XOR<PaymentInstallmentCreateWithoutRetentionInput, PaymentInstallmentUncheckedCreateWithoutRetentionInput>
+    where?: PaymentInstallmentWhereInput
+  }
+
+  export type PaymentInstallmentUpdateToOneWithWhereWithoutRetentionInput = {
+    where?: PaymentInstallmentWhereInput
+    data: XOR<PaymentInstallmentUpdateWithoutRetentionInput, PaymentInstallmentUncheckedUpdateWithoutRetentionInput>
+  }
+
+  export type PaymentInstallmentUpdateWithoutRetentionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    payment_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount_paid?: FloatFieldUpdateOperationsInput | number
+    discount?: NullableFloatFieldUpdateOperationsInput | number | null
+    observations?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    accounts_receivable?: AccountsReceivableUpdateOneRequiredWithoutInstallmentsNestedInput
+  }
+
+  export type PaymentInstallmentUncheckedUpdateWithoutRetentionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    accounts_receivable_id?: StringFieldUpdateOperationsInput | string
+    payment_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    amount_paid?: FloatFieldUpdateOperationsInput | number
+    discount?: NullableFloatFieldUpdateOperationsInput | number | null
+    observations?: NullableStringFieldUpdateOperationsInput | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type AccountsPayableCreateWithoutInstallmentsInput = {
@@ -35726,6 +37576,7 @@ export namespace Prisma {
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retention?: ReceivableRetentionUpdateOneWithoutPayment_installmentNestedInput
   }
 
   export type PaymentInstallmentUncheckedUpdateWithoutAccounts_receivableInput = {
@@ -35738,6 +37589,7 @@ export namespace Prisma {
     updated_by?: NullableStringFieldUpdateOperationsInput | string | null
     created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retention?: ReceivableRetentionUncheckedUpdateOneWithoutPayment_installmentNestedInput
   }
 
   export type PaymentInstallmentUncheckedUpdateManyWithoutAccounts_receivableInput = {

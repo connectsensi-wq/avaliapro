@@ -25,7 +25,8 @@ import { format } from "date-fns";
 import { AccountsReceivable } from "@/src/types/payment";
 import { Client } from "@/src/types/client";
 import { AccountsReceivableStatus } from "@/src/types/enums";
-import { formatDate, toBRLDecimal } from "@/lib/utils";
+import { formatDate, round2, toBRLDecimal } from "@/lib/utils";
+import { getInstallmentGrossSettled, getReceivableSummary } from "@/lib/receivable-utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 
@@ -120,22 +121,28 @@ export default function AccountsReceivablePage() {
   };
 
   const handleSavePayment = async (paymentData: Omit<any, "id">) => {
-    const createdInstallment = await fetch(`/api/accountsreceivable`, {
+    const res = await fetch(`/api/accountsreceivable`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(paymentData),
-    }).then((r) => r.json());
+    });
+    const createdInstallment = await res.json();
+    if (!res.ok) {
+      throw new Error(createdInstallment?.error || "Erro ao registrar recebimento");
+    }
 
     setReceivable((prev) =>
       prev.map((r) => {
         if (r.id !== paymentData.accounts_receivable_id) return r;
 
         const updatedInstallments = [...(r.installments || []), createdInstallment];
-        const totalPaid = updatedInstallments.reduce((sum, i) => sum + i.amount_paid + (i.discount || 0), 0);
+        const totalGrossSettled = round2(
+          updatedInstallments.reduce((sum, i) => sum + getInstallmentGrossSettled(i), 0)
+        );
         let newStatus = r.status;
 
-        if (totalPaid === 0) newStatus = "pending";
-        else if (totalPaid < r.amount) newStatus = "partially_paid";
+        if (totalGrossSettled <= 0.009) newStatus = "pending";
+        else if (totalGrossSettled < round2(r.amount - 0.01)) newStatus = "partially_paid";
         else newStatus = "paid";
 
         return {
@@ -146,6 +153,7 @@ export default function AccountsReceivablePage() {
       })
     );
 
+    toast.success("Recebimento registrado com sucesso!");
     setShowPaymentForm(false);
     setSelectedReceivable(null);
   };
@@ -161,11 +169,13 @@ export default function AccountsReceivablePage() {
           if (!r.installments?.some((i) => i.id === installmentId)) return r;
 
           const updatedInstallments = r.installments.filter((i) => i.id !== installmentId);
-          const totalPaid = updatedInstallments.reduce((sum, i) => sum + i.amount_paid + (i.discount || 0), 0);
+          const totalGrossSettled = round2(
+            updatedInstallments.reduce((sum, i) => sum + getInstallmentGrossSettled(i), 0)
+          );
           let newStatus: AccountsReceivableStatus = "pending";
 
-          if (totalPaid === 0) newStatus = "pending";
-          else if (totalPaid < r.amount) newStatus = "partially_paid";
+          if (totalGrossSettled <= 0.009) newStatus = "pending";
+          else if (totalGrossSettled < round2(r.amount - 0.01)) newStatus = "partially_paid";
           else newStatus = "paid";
 
           return {
@@ -344,55 +354,108 @@ export default function AccountsReceivablePage() {
 
   const exportToCSV = () => {
     if (filteredAccounts.length === 0) {
-      alert("Não há registros para exportar.");
+      toast.error("Não há registros para exportar.");
       return;
     }
+
+    const fmtMoney = (v?: number | null) =>
+      toBRLDecimal(round2(Number(v || 0)).toFixed(2));
+    const sanitizeCsv = (v?: string | null) =>
+      String(v || "").replace(/[;\r\n]+/g, " ").trim();
 
     const headers = [
       "Cliente",
       "Documento (NFS-e)",
       "Data de Emissão",
       "Status da Conta",
-      "Parcela N",
-      "Data de Baixa (Parcela)",
-      "Valor Recebido (R$)",
+      "Valor Bruto NF (R$)",
+      "Retenções Destacadas NF (R$)",
+      "Líquido Previsto (R$)",
+      "Parcela Nº",
+      "Data de Baixa",
+      "Valor Recebido no Banco (R$)",
+      "IRRF Retido (R$)",
+      "PIS Retido (R$)",
+      "COFINS Retido (R$)",
+      "CSLL Retido (R$)",
+      "INSS Retido (R$)",
+      "ISS Retido (R$)",
+      "Outras Retenções (R$)",
+      "Total Retido Efetivo (R$)",
       "Desconto (R$)",
+      "Bruto Quitado (R$)",
+      "Saldo Bruto em Aberto (R$)",
+      "Divergência Retenção",
       "Observações",
     ];
 
     const rows = filteredAccounts.flatMap((acc) => {
+      const summary = getReceivableSummary(acc);
+      const statusLabel = statusConfig[acc.status]?.label || acc.status;
+      const divergenceLabel = summary.hasRetentionDivergence ? "Sim" : "Não";
+
       if (!acc.installments || acc.installments.length === 0) {
         return [
           [
-            acc.client_name,
-            acc.document,
+            sanitizeCsv(acc.client_name),
+            sanitizeCsv(acc.document),
             formatDate(acc.due_date),
-            acc.status,
+            statusLabel,
+            fmtMoney(summary.grossTotal),
+            fmtMoney(summary.highlightedRetentions.total),
+            fmtMoney(summary.expectedNet),
             "",
             "",
-            toBRLDecimal(acc.amount.toFixed(2)),
-            "",
+            fmtMoney(0),
+            fmtMoney(0),
+            fmtMoney(0),
+            fmtMoney(0),
+            fmtMoney(0),
+            fmtMoney(0),
+            fmtMoney(0),
+            fmtMoney(0),
+            fmtMoney(0),
+            fmtMoney(0),
+            fmtMoney(0),
+            fmtMoney(summary.remainingGross),
+            divergenceLabel,
             "",
           ].join(";"),
         ];
       }
 
       return acc.installments.map((inst, index) => {
+        const ret = inst.retention;
+        const grossSettled = getInstallmentGrossSettled(inst);
         return [
-          acc.client_name,
-          acc.document,
+          sanitizeCsv(acc.client_name),
+          sanitizeCsv(acc.document),
           formatDate(acc.due_date),
-          acc.status,
+          statusLabel,
+          fmtMoney(summary.grossTotal),
+          fmtMoney(summary.highlightedRetentions.total),
+          fmtMoney(summary.expectedNet),
           index + 1,
           formatDate(inst.payment_date),
-          toBRLDecimal(inst.amount_paid?.toFixed(2) || "0.00"),
-          toBRLDecimal((inst.discount || 0).toFixed(2)),
-          inst.observations || "",
+          fmtMoney(inst.amount_paid),
+          fmtMoney(ret?.irrf),
+          fmtMoney(ret?.pis),
+          fmtMoney(ret?.cofins),
+          fmtMoney(ret?.csll),
+          fmtMoney(ret?.inss),
+          fmtMoney(ret?.iss),
+          fmtMoney(ret?.other),
+          fmtMoney(ret?.total_retentions),
+          fmtMoney(inst.discount),
+          fmtMoney(grossSettled),
+          fmtMoney(summary.remainingGross),
+          divergenceLabel,
+          sanitizeCsv(inst.observations),
         ].join(";");
       });
     });
 
-    const csvContent = [headers.join(";"), ...rows].join("\n");
+    const csvContent = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
 
@@ -710,7 +773,7 @@ export default function AccountsReceivablePage() {
       {/* Payment Form Dialog */}
       {showPaymentForm && selectedReceivable && (
         <Dialog open={showPaymentForm} onOpenChange={() => setShowPaymentForm(false)}>
-          <DialogContent className="sm:max-w-xl max-h-[90vh] flex flex-col bg-card border-border text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
+          <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col bg-card border-border text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
             <DialogHeader className="border-b border-border pb-3 shrink-0">
               <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
                 <Wallet className="w-5 h-5 text-primary" />
@@ -720,13 +783,7 @@ export default function AccountsReceivablePage() {
             <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
               <ReceivableForm
                 receivable={selectedReceivable}
-                remainingAmount={
-                  selectedReceivable.amount -
-                  (selectedReceivable.installments?.reduce(
-                    (sum, i) => sum + i.amount_paid + (i.discount || 0),
-                    0
-                  ) || 0)
-                }
+                remainingAmount={getReceivableSummary(selectedReceivable).remainingGross}
                 onSave={handleSavePayment}
                 onCancel={() => setShowPaymentForm(false)}
               />

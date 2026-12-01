@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import db from "@/lib/db";
+import { getInstallmentGrossSettled } from "@/lib/receivable-utils";
+
+const round2 = (value: number): number =>
+  Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
 export async function DELETE(
   req: Request,
@@ -26,17 +30,19 @@ export async function DELETE(
         where: { id: installmentId },
       });
 
-      // 🔄 busca restantes ORDENADO
+      // 🔄 busca restantes ORDENADO (com retention para somar gross_settled)
       const remainingInstallments = await tx.paymentInstallment.findMany({
         where: { accounts_receivable_id: receivableId },
+        include: { retention: true },
         orderBy: { payment_date: "asc" },
       });
 
-      const totalPaid =
+      const totalGrossSettled = round2(
         remainingInstallments.reduce(
-          (sum, i) => sum + i.amount_paid + (i.discount || 0),
+          (sum, i) => sum + getInstallmentGrossSettled(i),
           0
-        ) || 0;
+        )
+      );
 
       // 📄 busca receivable
       const receivable = await tx.accountsReceivable.findUnique({
@@ -48,12 +54,12 @@ export async function DELETE(
         throw new Error("Receivable não encontrado");
       }
 
-      // 🔢 status
+      // 🔢 status baseado no bruto quitado
       let status: "pending" | "partially_paid" | "paid" = "pending";
 
-      if (totalPaid === 0) {
+      if (totalGrossSettled <= 0.009) {
         status = "pending";
-      } else if (totalPaid < receivable.amount) {
+      } else if (totalGrossSettled < round2(receivable.amount - 0.01)) {
         status = "partially_paid";
       } else {
         status = "paid";
@@ -87,7 +93,7 @@ export async function DELETE(
       return {
         message: "Installment deletado com sucesso",
         status,
-        totalPaid,
+        totalGrossSettled,
       };
     });
 

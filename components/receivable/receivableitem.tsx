@@ -5,8 +5,17 @@ import { AccountsReceivable } from "@/src/types/payment";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { Card, CardContent } from "../ui/card";
-import { DollarSign, History, Lock, Building2, Calendar, FileText, Trash2 } from "lucide-react";
+import {
+  DollarSign,
+  History,
+  Lock,
+  Building2,
+  Calendar,
+  FileText,
+  AlertTriangle,
+} from "lucide-react";
 import { formatDate, toBRLDecimal } from "@/lib/utils";
+import { getReceivableSummary } from "@/lib/receivable-utils";
 import { Checkbox } from "../ui/checkbox";
 
 interface Props {
@@ -26,10 +35,7 @@ function ReceivableItemComponent({
   isSelected = false,
   onToggleSelect,
 }: Props) {
-  const totalPaid = acc.installments?.reduce((sum, i) => sum + i.amount_paid, 0) || 0;
-  const totalDiscount = acc.installments?.reduce((sum, i) => sum + (i.discount || 0), 0) || 0;
-  const round = (v: number) => Number(v.toFixed(2));
-  const remainingAmount = round(round(acc.amount) - round(totalPaid) - round(totalDiscount));
+  const summary = getReceivableSummary(acc);
 
   return (
     <Card
@@ -61,9 +67,25 @@ function ReceivableItemComponent({
               </span>
             </div>
 
-            <Badge className={`${status.color} border px-3 py-0.5 rounded-full text-[11px] font-semibold`}>
-              {status.label}
-            </Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              {summary.hasRetentionDivergence && (
+                <Badge
+                  className="bg-amber-500/15 text-amber-600 border-amber-500/30 border px-2.5 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1"
+                  title={`Retenção destacada na NFS-e: R$ ${toBRLDecimal(
+                    summary.highlightedRetentions.total.toFixed(2)
+                  )} | Retenção efetiva nas baixas: R$ ${toBRLDecimal(
+                    summary.effectiveRetentions.total.toFixed(2)
+                  )}`}
+                >
+                  <AlertTriangle className="w-3 h-3" />
+                  Divergência Retenção
+                </Badge>
+              )}
+
+              <Badge className={`${status.color} border px-3 py-0.5 rounded-full text-[11px] font-semibold`}>
+                {status.label}
+              </Badge>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5 pt-1">
@@ -73,22 +95,48 @@ function ReceivableItemComponent({
             </h3>
           </div>
 
-          <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 font-mono">
+          <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 font-mono">
             <div>
-              Total Faturado: <strong className="text-foreground font-bold">R$ {toBRLDecimal(acc.amount.toFixed(2))}</strong>
+              Bruto NF:{" "}
+              <strong className="text-foreground font-bold">
+                R$ {toBRLDecimal(summary.grossTotal.toFixed(2))}
+              </strong>
             </div>
             <span className="text-border">|</span>
-            <div className="text-emerald-400">
-              Recebido: <strong>R$ {toBRLDecimal(totalPaid.toFixed(2))}</strong>
+            <div className="text-emerald-500">
+              Recebido (Banco):{" "}
+              <strong>R$ {toBRLDecimal(summary.totalPaidBank.toFixed(2))}</strong>
             </div>
             <span className="text-border">|</span>
-            <div className="text-sky-400">
-              Descontos: <strong>R$ {toBRLDecimal(totalDiscount.toFixed(2))}</strong>
+            <div className="text-orange-500">
+              Retenções Efetivas:{" "}
+              <strong>R$ {toBRLDecimal(summary.effectiveRetentions.total.toFixed(2))}</strong>
             </div>
+            {summary.totalDiscount > 0 && (
+              <>
+                <span className="text-border">|</span>
+                <div className="text-sky-400">
+                  Descontos:{" "}
+                  <strong>R$ {toBRLDecimal(summary.totalDiscount.toFixed(2))}</strong>
+                </div>
+              </>
+            )}
             <span className="text-border">|</span>
             <div className="text-rose-400">
-              Restante: <strong>R$ {toBRLDecimal(remainingAmount.toFixed(2))}</strong>
+              Saldo Bruto:{" "}
+              <strong>R$ {toBRLDecimal(summary.remainingGross.toFixed(2))}</strong>
             </div>
+            {summary.remainingGross > 0 && summary.highlightedRetentions.total > 0 && (
+              <>
+                <span className="text-border">|</span>
+                <div className="text-muted-foreground text-[11px]">
+                  Líq. Previsto:{" "}
+                  <strong className="text-foreground">
+                    R$ {toBRLDecimal(summary.expectedNet.toFixed(2))}
+                  </strong>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -127,15 +175,12 @@ function ReceivableItemComponent({
   );
 }
 
-const ReceivableItem = React.memo(
-  ReceivableItemComponent,
-  (prev, next) => {
-    return (
-      prev.acc === next.acc &&
-      prev.status === next.status &&
-      prev.isSelected === next.isSelected
-    );
-  }
-);
+const ReceivableItem = React.memo(ReceivableItemComponent, (prev, next) => {
+  return (
+    prev.acc === next.acc &&
+    prev.status === next.status &&
+    prev.isSelected === next.isSelected
+  );
+});
 
 export default ReceivableItem;

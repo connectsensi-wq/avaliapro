@@ -635,7 +635,8 @@ export async function POST(req: Request) {
                 client_id: clientId!,
                 document: nfseNum,
                 description: `Recebimento da NFS-e ${nfseNum}`,
-                amount: receivableAmount,
+                // Controlado pelo valor BRUTO da NFS-e; as retenções efetivas são registradas na baixa
+                amount: totalServiceValue,
                 due_date: issueDateObj,
                 status: "pending",
               },

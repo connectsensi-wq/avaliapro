@@ -23,6 +23,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { formatDate, toBRLDecimal } from "@/lib/utils";
+import { getReceivableSummary } from "@/lib/receivable-utils";
 import InvoicePrintMulti from "./invoiceprint";
 
 interface InvoiceItemProps {
@@ -107,6 +108,14 @@ function InvoiceItemComponent({
   );
 
   const badge = getStatusBadge(invoice);
+  const retentionSummary = invoice.accounts_receivable
+    ? getReceivableSummary({
+        amount: invoice.accounts_receivable.amount ?? invoice.total_amount ?? 0,
+        status: invoice.accounts_receivable.status,
+        invoice,
+        installments: invoice.accounts_receivable.installments,
+      })
+    : null;
 
   return (
     <Card className="bg-card py-0 border-none hover:shadow-2xl hover:-translate-y-1 transition-all duration-200 rounded-2xl shadow-xl overflow-hidden">
@@ -146,6 +155,19 @@ function InvoiceItemComponent({
             </div>
 
             <div className="flex items-center gap-2">
+              {retentionSummary?.hasRetentionDivergence && (
+                <Badge
+                  className="bg-amber-500/15 text-amber-600 border-amber-500/30 border px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1"
+                  title={`Divergência de retenção na baixa — Destacada: R$ ${toBRLDecimal(
+                    retentionSummary.highlightedRetentions.total.toFixed(2)
+                  )} | Efetiva: R$ ${toBRLDecimal(
+                    retentionSummary.effectiveRetentions.total.toFixed(2)
+                  )}`}
+                >
+                  <AlertTriangle className="w-3 h-3" /> Div. Retenção
+                </Badge>
+              )}
+
               {invoice.locked && (
                 <Badge className="bg-rose-500/10 text-rose-400 border-rose-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1">
                   <Lock className="w-3 h-3" /> Bloqueada

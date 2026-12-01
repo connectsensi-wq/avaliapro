@@ -116,11 +116,26 @@ export async function GET(req: Request) {
         accounts_receivable: {
           select: {
             id: true,
+            amount: true,
             status: true,
             installments: {
               select: {
                 id: true,
                 amount_paid: true,
+                discount: true,
+                retention: {
+                  select: {
+                    gross_settled: true,
+                    irrf: true,
+                    pis: true,
+                    cofins: true,
+                    csll: true,
+                    inss: true,
+                    iss: true,
+                    other: true,
+                    total_retentions: true,
+                  },
+                },
               },
             },
           },

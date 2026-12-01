@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import db from "@/lib/db";
+import { getReceivableSummary } from "@/lib/receivable-utils";
 
 function toDate(value: any): Date | null {
   if (!value) return null;
@@ -42,15 +43,18 @@ export async function GET(req: Request) {
         companyId,
         status: { not: "cancelled" },
       },
-      include: { 
-        installments: true,
+      include: {
+        installments: {
+          include: { retention: true },
+        },
         client: true,
         invoice: {
           include: {
-            client: true
-          }
-        }
-      }
+            client: true,
+            retentions: true,
+          },
+        },
+      },
     });
 
     const payables = await db.accountsPayable.findMany({
@@ -81,8 +85,8 @@ export async function GET(req: Request) {
 
     // --- cálculos
     const totalReceivable = receivables
-      .filter(r => r.status === "pending" || r.status === "overdue")
-      .reduce((sum, r) => sum + (r.amount || 0), 0);
+      .filter(r => r.status === "pending" || r.status === "overdue" || r.status === "partially_paid")
+      .reduce((sum, r) => sum + getReceivableSummary(r).remainingGross, 0);
 
     const totalPayable = payables
       .filter(p => p.status === "pending" || p.status === "overdue")

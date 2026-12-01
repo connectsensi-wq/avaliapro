@@ -398,7 +398,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
       total_retentions: round2(totalRetentions),
       accounts_receivable: {
         description: `Recebimento da NFS-e ${formData.invoice_number}`,
-        amount: round2(receivableAmount),
+        amount: round2(totalServiceValue),
         due_date: new Date(formData.issue_date).toISOString(),
         status: "pending",
         client_id: formData.client_id,

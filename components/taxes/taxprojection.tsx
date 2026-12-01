@@ -66,7 +66,8 @@ export default function TaxProjection({ invoices, installments = [], companyName
   }, [selectedQuarter]);
 
   // 1. REGIME DE CAIXA: Filtrar parcelas recebidas em PaymentInstallment no Mês Selecionado
-  // Relacionamento: PaymentInstallment -> accounts_receivable -> invoice -> total_amount (Valor Bruto da NFS)
+  // Usa ReceivableRetention (gross_settled + retenções efetivamente praticadas pelo tomador na baixa),
+  // evitando duplicação em recebimentos parcelados e refletindo divergências reais de retenção.
   const monthCashData = useMemo(() => {
     let grossCashReceived = 0;
     let pisRetained = 0;
@@ -84,27 +85,36 @@ export default function TaxProjection({ invoices, installments = [], companyName
       if (pYear === selectedYear && pMonth === selectedMonth) {
         const accRec = inst.accounts_receivable || {};
         const invoice = accRec.invoice || {};
-        const retentions = invoice.retentions || {};
+        const effRet = inst.retention;
+        const invRet = invoice.retentions || {};
 
-        // Valor Bruto da NFS recebida no período vem de Invoice.total_amount
-        const nfsTotalAmount = Number(invoice.total_amount || accRec.amount || inst.amount_paid || 0);
         const amountPaid = Number(inst.amount_paid || 0);
+        const grossSettled = effRet
+          ? Number(effRet.gross_settled || 0)
+          : Number(invoice.total_amount || accRec.amount || amountPaid || 0);
 
-        // Usar o Valor Bruto da NFS-e vinculada
-        grossCashReceived += nfsTotalAmount;
+        const pisVal = effRet ? Number(effRet.pis || 0) : Number(invRet.pis_pasep || 0);
+        const cofinsVal = effRet ? Number(effRet.cofins || 0) : Number(invRet.cofins || 0);
+        const irpjVal = effRet ? Number(effRet.irrf || 0) : Number(invRet.irpj || 0);
+        const csllVal = effRet ? Number(effRet.csll || 0) : Number(invRet.csll || 0);
+        const totalRetVal = effRet
+          ? Number(effRet.total_retentions || 0)
+          : pisVal + cofinsVal + irpjVal + csllVal;
 
-        pisRetained += Number(retentions.pis_pasep || 0);
-        cofinsRetained += Number(retentions.cofins || 0);
-        irpjRetained += Number(retentions.irpj || 0);
-        csllRetained += Number(retentions.csll || 0);
+        grossCashReceived += grossSettled;
+        pisRetained += pisVal;
+        cofinsRetained += cofinsVal;
+        irpjRetained += irpjVal;
+        csllRetained += csllVal;
 
         installmentsList.push({
           id: inst.id,
           client_name: accRec.client?.name || invoice.client?.name || "Cliente N/A",
           document: accRec.document || invoice.invoice_number || "NFS-e N/A",
           payment_date: inst.payment_date,
-          nfs_total_amount: nfsTotalAmount,
+          nfs_total_amount: grossSettled,
           amount_paid: amountPaid,
+          total_retentions: totalRetVal,
           discount: inst.discount || 0,
         });
       }
@@ -135,14 +145,17 @@ export default function TaxProjection({ invoices, installments = [], companyName
       if (pYear === selectedYear && quarterMonths.includes(pMonth)) {
         const accRec = inst.accounts_receivable || {};
         const invoice = accRec.invoice || {};
-        const retentions = invoice.retentions || {};
+        const effRet = inst.retention;
+        const invRet = invoice.retentions || {};
 
-        const nfsTotalAmount = Number(invoice.total_amount || accRec.amount || inst.amount_paid || 0);
+        const grossSettled = effRet
+          ? Number(effRet.gross_settled || 0)
+          : Number(invoice.total_amount || accRec.amount || inst.amount_paid || 0);
 
-        grossCashReceived += nfsTotalAmount;
+        grossCashReceived += grossSettled;
 
-        irpjRetained += Number(retentions.irpj || 0);
-        csllRetained += Number(retentions.csll || 0);
+        irpjRetained += effRet ? Number(effRet.irrf || 0) : Number(invRet.irpj || 0);
+        csllRetained += effRet ? Number(effRet.csll || 0) : Number(invRet.csll || 0);
       }
     });
 

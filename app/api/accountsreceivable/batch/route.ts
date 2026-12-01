@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import db from "@/lib/db";
 import { getClerkUserName, getBRTDate } from "@/lib/get-user-name";
+import { getInvoiceHighlightedRetentions } from "@/lib/receivable-utils";
+
+const round2 = (value: number): number =>
+  Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
 export async function POST(req: Request) {
   try {
@@ -21,10 +25,13 @@ export async function POST(req: Request) {
       const paymentDate = payment_date ? new Date(payment_date) : now;
 
       const result = await db.$transaction(async (tx) => {
-        // Busca as contas a receber
+        // Busca as contas a receber com NFS-e e retenções destacadas
         const receivables = await tx.accountsReceivable.findMany({
           where: { id: { in: ids } },
-          include: { installments: true },
+          include: {
+            installments: true,
+            invoice: { include: { retentions: true } },
+          },
         });
 
         if (receivables.length === 0) {
@@ -37,23 +44,42 @@ export async function POST(req: Request) {
         );
 
         if (hasInvalidForPay) {
-          throw new Error("Selecione a penas Contas em aberto.");
+          throw new Error("Selecione apenas Contas em aberto.");
         }
 
         const updatedAccounts = [];
 
         for (const receivable of receivables) {
-          // Cria parcela única com o valor completo da conta
-          const installment = await tx.paymentInstallment.create({
+          const highlighted = getInvoiceHighlightedRetentions(receivable.invoice);
+          const grossTotal = round2(receivable.amount);
+          const amountPaidNet = round2(Math.max(0, grossTotal - highlighted.total));
+
+          // Cria parcela única com líquido recebido + retenções efetivas iguais às da NFS-e
+          await tx.paymentInstallment.create({
             data: {
               accounts_receivable_id: receivable.id,
-              amount_paid: receivable.amount,
+              amount_paid: amountPaidNet,
               discount: 0,
               payment_date: paymentDate,
               observations: observations?.trim() || "Baixa completa em lote",
               created_at: now,
               updated_at: now,
               ...(userName ? { created_by: userName, updated_by: userName } : {}),
+              retention: {
+                create: {
+                  gross_settled: grossTotal,
+                  irrf: highlighted.irrf,
+                  pis: highlighted.pis,
+                  cofins: highlighted.cofins,
+                  csll: highlighted.csll,
+                  inss: highlighted.inss,
+                  iss: highlighted.iss,
+                  other: highlighted.other,
+                  total_retentions: highlighted.total,
+                  created_at: now,
+                  updated_at: now,
+                },
+              },
             },
           });
 
@@ -67,8 +93,8 @@ export async function POST(req: Request) {
             include: {
               client: true,
               company: true,
-              invoice: true,
-              installments: true,
+              invoice: { include: { retentions: true } },
+              installments: { include: { retention: true } },
             },
           });
 

@@ -747,7 +747,8 @@ async function executeEmitInvoiceNfse(
             client_id: invoice.client_id,
             document: officialNumber,
             description: `Recebimento da NFS-e ${officialNumber}`,
-            amount: receivableAmount,
+            // Controlado pelo valor BRUTO da NFS-e; as retenções efetivas são registradas na baixa
+            amount: totalServiceValue,
             due_date: invoice.issue_date,
             status: "pending",
           },
