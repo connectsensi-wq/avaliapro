@@ -9,7 +9,8 @@ const round2 = (value: number): number =>
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { action, ids, payment_date, observations } = body;
+    const { action, ids, payment_date, observations, ignore_retentions } = body;
+    const ignoreRetentions = Boolean(ignore_retentions);
 
     if (!Array.isArray(ids) || ids.length === 0) {
       return NextResponse.json(
@@ -52,30 +53,37 @@ export async function POST(req: Request) {
         for (const receivable of receivables) {
           const highlighted = getInvoiceHighlightedRetentions(receivable.invoice);
           const grossTotal = round2(receivable.amount);
-          const amountPaidNet = round2(Math.max(0, grossTotal - highlighted.total));
+          const appliedRet = ignoreRetentions
+            ? { irrf: 0, pis: 0, cofins: 0, csll: 0, inss: 0, iss: 0, other: 0, total: 0 }
+            : highlighted;
+          const amountPaidNet = round2(Math.max(0, grossTotal - appliedRet.total));
 
-          // Cria parcela única com líquido recebido + retenções efetivas iguais às da NFS-e
+          // Cria parcela única com líquido recebido + retenções efetivas (da NFS-e ou zeradas se ignoreRetentions)
           await tx.paymentInstallment.create({
             data: {
               accounts_receivable_id: receivable.id,
               amount_paid: amountPaidNet,
               discount: 0,
               payment_date: paymentDate,
-              observations: observations?.trim() || "Baixa completa em lote",
+              observations:
+                observations?.trim() ||
+                (ignoreRetentions
+                  ? "Baixa completa em lote (bruto integral sem retenções)"
+                  : "Baixa completa em lote"),
               created_at: now,
               updated_at: now,
               ...(userName ? { created_by: userName, updated_by: userName } : {}),
               retention: {
                 create: {
                   gross_settled: grossTotal,
-                  irrf: highlighted.irrf,
-                  pis: highlighted.pis,
-                  cofins: highlighted.cofins,
-                  csll: highlighted.csll,
-                  inss: highlighted.inss,
-                  iss: highlighted.iss,
-                  other: highlighted.other,
-                  total_retentions: highlighted.total,
+                  irrf: appliedRet.irrf,
+                  pis: appliedRet.pis,
+                  cofins: appliedRet.cofins,
+                  csll: appliedRet.csll,
+                  inss: appliedRet.inss,
+                  iss: appliedRet.iss,
+                  other: appliedRet.other,
+                  total_retentions: appliedRet.total,
                   created_at: now,
                   updated_at: now,
                 },

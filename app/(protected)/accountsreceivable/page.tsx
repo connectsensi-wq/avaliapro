@@ -50,6 +50,7 @@ export default function AccountsReceivablePage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [batchPaymentDate, setBatchPaymentDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [batchObservations, setBatchObservations] = useState("");
+  const [batchIgnoreRetentions, setBatchIgnoreRetentions] = useState(false);
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
 
   const statusConfig = useMemo(
@@ -245,9 +246,24 @@ export default function AccountsReceivablePage() {
   );
 
   const totalSelectedAmount = useMemo(
-    () => selectedReceivables.reduce((sum, r) => sum + r.amount, 0),
+    () => round2(selectedReceivables.reduce((sum, r) => sum + r.amount, 0)),
     [selectedReceivables]
   );
+
+  const batchSummary = useMemo(() => {
+    const gross = round2(
+      selectedReceivables.reduce((sum, r) => sum + getReceivableSummary(r).grossTotal, 0)
+    );
+    const highlightedRetentions = round2(
+      selectedReceivables.reduce(
+        (sum, r) => sum + getReceivableSummary(r).highlightedRetentions.total,
+        0
+      )
+    );
+    const appliedRetentions = batchIgnoreRetentions ? 0 : highlightedRetentions;
+    const netBank = round2(Math.max(0, gross - appliedRetentions));
+    return { gross, highlightedRetentions, appliedRetentions, netBank };
+  }, [selectedReceivables, batchIgnoreRetentions]);
 
   // Abertura e Validação de Ações em Lote
   const handleOpenBatchPay = () => {
@@ -256,9 +272,10 @@ export default function AccountsReceivablePage() {
       (r) => r.status !== "pending" || (r.installments && r.installments.length > 0)
     );
     if (hasInvalid) {
-      toast.error("Selecione a penas Contas em aberto.");
+      toast.error("Selecione apenas Contas em aberto.");
       return;
     }
+    setBatchIgnoreRetentions(false);
     setShowBatchPayDialog(true);
   };
 
@@ -296,6 +313,7 @@ export default function AccountsReceivablePage() {
           ids: selectedIds,
           payment_date: batchPaymentDate,
           observations: batchObservations,
+          ignore_retentions: batchIgnoreRetentions,
         }),
       });
 
@@ -656,17 +674,51 @@ export default function AccountsReceivablePage() {
           </DialogHeader>
 
           <div className="space-y-4 py-3">
-            <div className="p-3.5 rounded-xl bg-secondary/50 border border-border/50 text-xs space-y-1.5">
-              <div className="flex justify-between text-muted-foreground">
+            <div className="p-3.5 rounded-xl bg-secondary/50 border border-border/50 text-xs space-y-1.5 font-mono">
+              <div className="flex justify-between text-muted-foreground font-sans">
                 <span>Contas selecionadas:</span>
-                <strong className="text-foreground">{selectedIds.length}</strong>
+                <strong className="text-foreground font-mono">{selectedIds.length}</strong>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Valor total a receber:</span>
-                <strong className="text-emerald-400 font-bold text-sm">
-                  R$ {toBRLDecimal(totalSelectedAmount.toFixed(2))}
+                <span className="font-sans">Total Bruto (NFS-e):</span>
+                <strong className="text-foreground">
+                  R$ {toBRLDecimal(batchSummary.gross.toFixed(2))}
                 </strong>
               </div>
+              <div className="flex justify-between text-muted-foreground">
+                <span className="font-sans">Retenções Aplicadas:</span>
+                <strong className="text-orange-500">
+                  - R$ {toBRLDecimal(batchSummary.appliedRetentions.toFixed(2))}
+                </strong>
+              </div>
+              <div className="flex justify-between text-muted-foreground border-t border-border/60 pt-1.5">
+                <span className="font-sans font-semibold text-foreground">
+                  Líquido Previsto (Banco):
+                </span>
+                <strong className="text-emerald-500 font-extrabold text-sm">
+                  R$ {toBRLDecimal(batchSummary.netBank.toFixed(2))}
+                </strong>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-secondary/30 border border-border">
+              <Checkbox
+                id="batchIgnoreRetentions"
+                checked={batchIgnoreRetentions}
+                onCheckedChange={(checked) => setBatchIgnoreRetentions(Boolean(checked))}
+                className="mt-0.5 data-[state=checked]:bg-sidebar-primary data-[state=checked]:border-sidebar-primary"
+              />
+              <label
+                htmlFor="batchIgnoreRetentions"
+                className="text-xs leading-snug cursor-pointer select-none"
+              >
+                <span className="font-semibold text-foreground block">
+                  Sem retenções (tomador pagou o bruto integral)
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  Zera as retenções efetivas deste lote e registra o valor bruto integral como recebido no banco.
+                </span>
+              </label>
             </div>
 
             <div className="space-y-1.5">
