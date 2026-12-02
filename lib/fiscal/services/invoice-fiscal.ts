@@ -304,7 +304,10 @@ async function executeEmitInvoiceNfse(
   let clientMunCode = await resolveMunicipalityCode({
     explicitCode: client.municipality_code,
     city: client.city,
-    state: client.state?.toString(),
+    state:
+      client.state?.toString() ||
+      invoice.service_location ||
+      company.state?.toString(),
     cep: client.cep,
   });
 
@@ -511,10 +514,23 @@ async function executeEmitInvoiceNfse(
     "PE"
   ).toUpperCase();
 
-  // Regra E1521 (Anexo VII LC 214/2025): se o local da prestação diferir do município da empresa emissora,
-  // utiliza automaticamente cIndOp = 030102 (serviço prestado presencialmente no local da prestação).
+  // Regra E1521 (Anexo VII LC 214/2025):
+  // - 030101: serviço presencial no estabelecimento do prestador -> cLocalidadeIncid = município do prestador (companyMunCode)
+  // - 030102: serviço presencial no endereço do adquirente (tomador) -> cLocalidadeIncid = município do tomador (clientMunCode)
+  // - 030104: serviço presencial em local diverso (nem prestador nem tomador) -> cLocalidadeIncid = local da prestação (servicePrestMunCode)
   const effectiveCIndOp =
-    servicePrestMunCode !== companyMunCode ? "030102" : svcCodes.cIndOp;
+    servicePrestMunCode !== companyMunCode
+      ? servicePrestMunCode === clientMunCode
+        ? "030102"
+        : "030104"
+      : svcCodes.cIndOp;
+
+  const effectiveCLocalidadeIncid =
+    effectiveCIndOp === "030102"
+      ? clientMunCode
+      : effectiveCIndOp === "030101"
+        ? companyMunCode
+        : servicePrestMunCode;
 
   let signedPayloadXml = "";
 
@@ -588,7 +604,7 @@ async function executeEmitInvoiceNfse(
             indDest: "0",
             cst: svcCodes.cstIbsCbs,
             cClassTrib: svcCodes.cClassTrib,
-            cLocalidadeIncid: servicePrestMunCode,
+            cLocalidadeIncid: effectiveCLocalidadeIncid,
             xLocalidadeIncid: `${servicePrestMunName.toUpperCase()}/${servicePrestUf}`,
           }
         : undefined,

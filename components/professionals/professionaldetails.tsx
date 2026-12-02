@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import {
   UserCheck,
@@ -9,6 +9,12 @@ import {
   Loader2,
   ShieldCheck,
   Edit,
+  UserPlus,
+  Link2,
+  Copy,
+  Check,
+  RefreshCw,
+  AlertCircle,
 } from "lucide-react";
 import {
   Frame,
@@ -29,18 +35,83 @@ import {
 } from "@/lib/utils";
 import { toast } from "sonner";
 
+interface ClerkAccountStatus {
+  configured: boolean;
+  clerkUserId: string | null;
+  email: string | null;
+  username: string | null;
+  banned: boolean;
+  lastSignInAt: string | null;
+  createdAt: string | null;
+  role: string | null;
+  existingByEmail: boolean;
+}
+
+interface GeneratedCredentials {
+  email: string;
+  password: string;
+  origin: "created" | "reset";
+}
+
 interface ProfessionalDetailsProps {
   professional: Professional;
   specialties: Specialty[];
   onEdit?: () => void;
+  onClerkLinked?: (professionalId: string, clerkUserId: string) => void;
 }
 
 export default function ProfessionalDetails({
   professional,
   specialties,
   onEdit,
+  onClerkLinked,
 }: ProfessionalDetailsProps) {
-  const [isSendingReset, setIsSendingReset] = useState(false);
+  const [clerkStatus, setClerkStatus] = useState<ClerkAccountStatus | null>(
+    null
+  );
+  const [isLoadingClerk, setIsLoadingClerk] = useState(true);
+  const [isCreatingAccount, setIsCreatingAccount] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
+  const [generatedCreds, setGeneratedCreds] =
+    useState<GeneratedCredentials | null>(null);
+  const [copiedCreds, setCopiedCreds] = useState(false);
+
+  const loadClerkStatus = useCallback(async () => {
+    setIsLoadingClerk(true);
+    try {
+      const res = await fetch(
+        `/api/professionals/${professional.id}/clerk-account`,
+        { cache: "no-store" }
+      );
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Erro ao verificar status no Clerk");
+      }
+      const data: ClerkAccountStatus = await res.json();
+      setClerkStatus(data);
+    } catch (error: any) {
+      console.error("Erro ao consultar Clerk:", error);
+      setClerkStatus({
+        configured: Boolean(professional.clerkUserId),
+        clerkUserId: professional.clerkUserId || null,
+        email: professional.email || null,
+        username: null,
+        banned: false,
+        lastSignInAt: null,
+        createdAt: null,
+        role: null,
+        existingByEmail: false,
+      });
+    } finally {
+      setIsLoadingClerk(false);
+    }
+  }, [professional.id, professional.clerkUserId, professional.email]);
+
+  useEffect(() => {
+    setGeneratedCreds(null);
+    setCopiedCreds(false);
+    loadClerkStatus();
+  }, [loadClerkStatus]);
 
   const getSpecialtyName = (id?: string | null) => {
     if (!id) return "Não informada";
@@ -71,33 +142,92 @@ export default function ProfessionalDetails({
     return parts || "Endereço não informado";
   };
 
-  const handleSendPasswordReset = async () => {
+  const handleCreateOrLinkClerkAccount = async () => {
     if (!professional.email) {
-      toast.error("O profissional não possui e-mail cadastrado.");
+      toast.error(
+        "Cadastre um e-mail no profissional antes de criar a conta no Clerk."
+      );
       return;
     }
 
-    setIsSendingReset(true);
+    setIsCreatingAccount(true);
     try {
-      const res = await fetch("/api/clerk/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: professional.email }),
-      });
+      const res = await fetch(
+        `/api/professionals/${professional.id}/clerk-account`,
+        {
+          method: "POST",
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Erro ao solicitar redefinição de senha");
+        throw new Error(data.error || "Erro ao configurar conta no Clerk");
       }
 
-      toast.success(
-        `E-mail de redefinição de senha enviado para ${professional.email}`
-      );
+      if (data.clerkUserId) {
+        onClerkLinked?.(professional.id, data.clerkUserId);
+      }
+
+      if (data.temporaryPassword) {
+        setGeneratedCreds({
+          email: data.email || professional.email,
+          password: data.temporaryPassword,
+          origin: "created",
+        });
+      }
+
+      toast.success(data.message || "Conta configurada no Clerk com sucesso!");
+      await loadClerkStatus();
     } catch (error: any) {
       console.error(error);
-      toast.error(error.message || "Falha ao enviar e-mail de redefinição.");
+      toast.error(error.message || "Falha ao criar conta no Clerk.");
     } finally {
-      setIsSendingReset(false);
+      setIsCreatingAccount(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    setIsResettingPassword(true);
+    try {
+      const res = await fetch(
+        `/api/professionals/${professional.id}/clerk-account`,
+        {
+          method: "PATCH",
+        }
+      );
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Erro ao redefinir senha no Clerk");
+      }
+
+      if (data.temporaryPassword) {
+        setGeneratedCreds({
+          email: data.email || clerkStatus?.email || professional.email || "",
+          password: data.temporaryPassword,
+          origin: "reset",
+        });
+      }
+
+      toast.success("Nova senha temporária gerada com sucesso!");
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error.message || "Falha ao redefinir senha no Clerk.");
+    } finally {
+      setIsResettingPassword(false);
+    }
+  };
+
+  const handleCopyCredentials = async () => {
+    if (!generatedCreds) return;
+    const text = `Acesso ao Portal VisionMED\nE-mail: ${generatedCreds.email}\nSenha temporária: ${generatedCreds.password}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedCreds(true);
+      toast.success("Credenciais copiadas para a área de transferência.");
+      setTimeout(() => setCopiedCreds(false), 2500);
+    } catch {
+      toast.error("Não foi possível copiar automaticamente.");
     }
   };
 
@@ -113,6 +243,8 @@ export default function ProfessionalDetails({
       pixKeyTypes.find((p) => p.value === professional.pix_key_type)?.label) ||
     professional.pix_key_type ||
     "Chave";
+
+  const isConfigured = Boolean(clerkStatus?.configured);
 
   return (
     <div className="space-y-5">
@@ -139,8 +271,9 @@ export default function ProfessionalDetails({
                 {getSpecialtyName(professional.specialtyId)}
               </p>
               <p className="text-xs text-muted-foreground tabular-nums">
-                Código: <strong className="text-foreground">#{professional.code}</strong> ·
-                CRM/Reg:{" "}
+                Código:{" "}
+                <strong className="text-foreground">#{professional.code}</strong>{" "}
+                · CRM/Reg:{" "}
                 <strong className="text-foreground">
                   {professional.registration_number || "N/A"}
                 </strong>
@@ -159,6 +292,257 @@ export default function ProfessionalDetails({
               <Edit className="size-3.5 mr-1.5 text-primary" />
               Editar
             </Button>
+          )}
+        </FramePanel>
+      </Frame>
+
+      {/* Integração & Acesso ao Portal (Clerk) */}
+      <Frame>
+        <FrameHeader className="py-2.5 !flex-row items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <KeyRound className="size-3.5 text-primary shrink-0" />
+            <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground truncate">
+              Acesso ao Portal (Clerk)
+            </FrameTitle>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {isLoadingClerk ? (
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Loader2 className="size-3 animate-spin" />
+                Verificando...
+              </span>
+            ) : isConfigured ? (
+              clerkStatus?.banned ? (
+                <StatusBadge tone="rose" dot>
+                  Bloqueado
+                </StatusBadge>
+              ) : (
+                <StatusBadge tone="emerald" dot>
+                  Configurado
+                </StatusBadge>
+              )
+            ) : clerkStatus?.existingByEmail ? (
+              <StatusBadge tone="amber" dot>
+                Conta encontrada
+              </StatusBadge>
+            ) : (
+              <StatusBadge tone="slate" dot>
+                Não configurado
+              </StatusBadge>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={loadClerkStatus}
+              disabled={isLoadingClerk}
+              className="size-6 rounded-md text-muted-foreground hover:text-foreground"
+              title="Atualizar status no Clerk"
+              aria-label="Atualizar status no Clerk"
+            >
+              <RefreshCw
+                className={`size-3 ${isLoadingClerk ? "animate-spin" : ""}`}
+              />
+            </Button>
+          </div>
+        </FrameHeader>
+
+        <FramePanel className="overflow-hidden">
+          {isConfigured && clerkStatus ? (
+            <>
+              <LinearList>
+                <LinearRow interactive={false} className="!flex-row py-2.5">
+                  <span className="text-xs text-muted-foreground">
+                    E-mail de acesso
+                  </span>
+                  <span
+                    className="text-xs font-medium text-foreground truncate max-w-[240px]"
+                    title={clerkStatus.email || undefined}
+                  >
+                    {clerkStatus.email || professional.email || "N/A"}
+                  </span>
+                </LinearRow>
+                {clerkStatus.username && (
+                  <LinearRow interactive={false} className="!flex-row py-2.5">
+                    <span className="text-xs text-muted-foreground">
+                      Usuário
+                    </span>
+                    <span className="text-xs font-medium text-foreground tabular-nums">
+                      {clerkStatus.username}
+                    </span>
+                  </LinearRow>
+                )}
+                <LinearRow interactive={false} className="!flex-row py-2.5">
+                  <span className="text-xs text-muted-foreground">
+                    Último acesso
+                  </span>
+                  <span className="text-xs font-medium text-foreground tabular-nums">
+                    {clerkStatus.lastSignInAt
+                      ? new Date(clerkStatus.lastSignInAt).toLocaleString(
+                          "pt-BR",
+                          {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          }
+                        )
+                      : "Nunca acessou"}
+                  </span>
+                </LinearRow>
+              </LinearList>
+
+              <div className="p-3.5 border-t border-border/70 bg-muted/20 space-y-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleResetPassword}
+                  disabled={isResettingPassword}
+                  className="w-full h-9 rounded-lg text-xs font-medium bg-background hover:bg-muted"
+                >
+                  {isResettingPassword ? (
+                    <>
+                      <Loader2 className="size-3.5 mr-2 animate-spin text-primary" />
+                      Gerando nova senha...
+                    </>
+                  ) : (
+                    <>
+                      <KeyRound className="size-3.5 mr-2 text-primary" />
+                      Redefinir Senha de Acesso
+                    </>
+                  )}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="p-4 space-y-3">
+              {!professional.email ? (
+                <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+                  <AlertCircle className="size-4 shrink-0 mt-0.5" />
+                  <div className="space-y-2 flex-1">
+                    <p className="leading-relaxed">
+                      Este profissional ainda não possui e-mail cadastrado.
+                      Informe um e-mail no cadastro para habilitar a criação da
+                      conta no Clerk.
+                    </p>
+                    {onEdit && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={onEdit}
+                        className="h-7 px-2.5 text-xs rounded-md bg-background"
+                      >
+                        <Edit className="size-3 mr-1.5" />
+                        Cadastrar E-mail
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {clerkStatus?.existingByEmail ? (
+                      <>
+                        Já existe uma conta no Clerk para{" "}
+                        <strong className="text-foreground">
+                          {professional.email}
+                        </strong>
+                        . Clique abaixo para vincular ao perfil deste
+                        profissional.
+                      </>
+                    ) : (
+                      <>
+                        Nenhuma conta vinculada ao portal. Crie o acesso do
+                        profissional usando o e-mail{" "}
+                        <strong className="text-foreground">
+                          {professional.email}
+                        </strong>
+                        .
+                      </>
+                    )}
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={handleCreateOrLinkClerkAccount}
+                    disabled={isCreatingAccount || isLoadingClerk}
+                    className="w-full h-9 rounded-lg text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
+                  >
+                    {isCreatingAccount ? (
+                      <>
+                        <Loader2 className="size-3.5 mr-2 animate-spin" />
+                        {clerkStatus?.existingByEmail
+                          ? "Vinculando conta..."
+                          : "Criando conta no Clerk..."}
+                      </>
+                    ) : clerkStatus?.existingByEmail ? (
+                      <>
+                        <Link2 className="size-3.5 mr-2" />
+                        Vincular Conta Existente no Clerk
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="size-3.5 mr-2" />
+                        Criar Conta no Clerk a partir do E-mail
+                      </>
+                    )}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Credenciais Temporárias Geradas */}
+          {generatedCreds && (
+            <div className="p-3.5 border-t border-emerald-500/30 bg-emerald-500/10 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                  {generatedCreds.origin === "created"
+                    ? "Conta criada — credenciais de acesso"
+                    : "Senha redefinida — nova senha temporária"}
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopyCredentials}
+                  className="h-7 px-2.5 rounded-md text-[11px] bg-background border-emerald-500/30"
+                >
+                  {copiedCreds ? (
+                    <>
+                      <Check className="size-3 mr-1 text-emerald-600" />
+                      Copiado
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="size-3 mr-1" />
+                      Copiar
+                    </>
+                  )}
+                </Button>
+              </div>
+              <div className="rounded-lg bg-background/85 border border-emerald-500/20 p-2.5 space-y-1 text-xs tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">E-mail:</span>
+                  <span className="font-medium text-foreground truncate">
+                    {generatedCreds.email}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Senha:</span>
+                  <span className="font-semibold text-foreground select-all">
+                    {generatedCreds.password}
+                  </span>
+                </div>
+              </div>
+              <p className="text-[11px] text-emerald-800/80 dark:text-emerald-300/80">
+                Envie esta senha ao profissional. Por segurança, ela não ficará
+                salva para consulta posterior.
+              </p>
+            </div>
           )}
         </FramePanel>
       </Frame>
@@ -363,37 +747,6 @@ export default function ProfessionalDetails({
               Nenhum certificado digital A1 ou A3 vinculado a este profissional.
             </p>
           )}
-        </FramePanel>
-      </Frame>
-
-      {/* Segurança de Acesso (Clerk) */}
-      <Frame>
-        <FrameHeader className="py-2.5">
-          <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
-            Segurança & Acesso ao Portal
-          </FrameTitle>
-        </FrameHeader>
-        <FramePanel className="p-4">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleSendPasswordReset}
-            disabled={isSendingReset}
-            className="w-full h-9 rounded-lg text-xs font-medium"
-          >
-            {isSendingReset ? (
-              <>
-                <Loader2 className="size-3.5 mr-2 animate-spin text-primary" />
-                Enviando e-mail de redefinição...
-              </>
-            ) : (
-              <>
-                <KeyRound className="size-3.5 mr-2 text-primary" />
-                Enviar E-mail de Redefinição de Senha (Clerk)
-              </>
-            )}
-          </Button>
         </FramePanel>
       </Frame>
     </div>

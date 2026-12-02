@@ -21,6 +21,7 @@ import {
   Percent,
   AlertTriangle,
   Building2,
+  KeyRound,
 } from "lucide-react";
 import {
   Frame,
@@ -224,6 +225,15 @@ export default function ProfessionalsPage() {
 
   const handleView = (professional: Professional) => {
     setSelectedProfessional(professional);
+  };
+
+  const handleClerkLinked = (professionalId: string, clerkUserId: string) => {
+    setProfessionals((prev) =>
+      prev.map((p) => (p.id === professionalId ? { ...p, clerkUserId } : p))
+    );
+    setSelectedProfessional((prev) =>
+      prev && prev.id === professionalId ? { ...prev, clerkUserId } : prev
+    );
   };
 
   const handleNew = async () => {
@@ -485,6 +495,18 @@ export default function ProfessionalsPage() {
                               : "Inativo"}
                           </StatusBadge>
 
+                          {professional.clerkUserId ? (
+                            <StatusBadge tone="emerald">
+                              <KeyRound className="size-3 mr-1" />
+                              Portal Clerk
+                            </StatusBadge>
+                          ) : (
+                            <StatusBadge tone="slate">
+                              <KeyRound className="size-3 mr-1" />
+                              Sem acesso
+                            </StatusBadge>
+                          )}
+
                           {cert.kind === "valid" && (
                             <StatusBadge tone="emerald">
                               <ShieldCheck className="size-3 mr-1" />
@@ -662,6 +684,7 @@ export default function ProfessionalsPage() {
                 professional={selectedProfessional}
                 specialties={specialties}
                 onEdit={() => handleEdit(selectedProfessional)}
+                onClerkLinked={handleClerkLinked}
               />
             )}
           </div>

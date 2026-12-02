@@ -145,7 +145,8 @@ export default function ProtectedLayout({
     }
   }, []);
 
-  const isProfessionalPortal = pathname.startsWith("/professional");
+  const isProfessionalPortal =
+    pathname === "/professional" || pathname.startsWith("/professional/");
 
   useEffect(() => {
     if (!isProfessionalPortal) {
