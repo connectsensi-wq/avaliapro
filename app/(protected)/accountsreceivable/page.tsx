@@ -174,6 +174,11 @@ export default function AccountsReceivablePage() {
         tone: "slate" as BadgeTone,
       };
 
+      const effectiveNet =
+        acc.status === "paid" && summary.totalPaidBank > 0
+          ? summary.totalPaidBank
+          : summary.expectedNet;
+
       return {
         acc,
         summary,
@@ -182,7 +187,10 @@ export default function AccountsReceivablePage() {
           .filter(Boolean)
           .join(" ")
           .toLowerCase(),
-        _amountStr: acc.amount.toFixed(2),
+        _netAmountStr:
+          effectiveNet !== summary.expectedNet
+            ? `${effectiveNet.toFixed(2)} ${summary.expectedNet.toFixed(2)}`
+            : effectiveNet.toFixed(2),
         _dateStr: dateStr,
       };
     });
@@ -212,7 +220,12 @@ export default function AccountsReceivablePage() {
 
   const filteredItems = useMemo(() => {
     const term = deferredSearch.toLowerCase().trim();
-    const normalizedAmountTerm = term.replace(",", ".");
+    const cleanedMoneyTerm = term
+      .replace(/^r\$\s*/i, "")
+      .replace(/\s+/g, "");
+    const normalizedAmountTerm = cleanedMoneyTerm.includes(",")
+      ? cleanedMoneyTerm.replace(/\./g, "").replace(",", ".")
+      : cleanedMoneyTerm;
 
     return processedAccounts.filter((item) => {
       if (
@@ -236,7 +249,8 @@ export default function AccountsReceivablePage() {
       const matchesSearch =
         !term ||
         item._search.includes(term) ||
-        item._amountStr.includes(normalizedAmountTerm);
+        (normalizedAmountTerm.length > 0 &&
+          item._netAmountStr.includes(normalizedAmountTerm));
 
       const matchesDate =
         (!startDate || item._dateStr >= startDate) &&
@@ -786,7 +800,7 @@ export default function AccountsReceivablePage() {
           <div className="relative flex-1 min-w-[220px] max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar por cliente, documento NFS-e, valor ou status..."
+              placeholder="Buscar por cliente, documento NFS-e, valor líquido ou status..."
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               className="pl-9 h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-xs"
