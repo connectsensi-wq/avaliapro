@@ -1,22 +1,54 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Plus, Building2, Search, Edit, Eye, Mail, Phone, MapPin } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  Plus,
+  Building2,
+  Search,
+  Edit,
+  Eye,
+  Mail,
+  Phone,
+  MapPin,
+  ShieldCheck,
+} from "lucide-react";
 import CompanyForm from "@/components/companies/companyform";
 import CompanyDetails from "@/components/companies/companydetails";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { Group, Toolbar, ToolbarGroup } from "@/components/coss/group";
+import { PageHeader } from "@/components/coss/page-header";
+import { StatusBadge } from "@/components/coss/status-badge";
+import {
+  EmptyState,
+  LinearList,
+  LinearRow,
+} from "@/components/coss/linear-list";
 import { Company } from "@/src/types/company";
 import { toast } from "sonner";
 import { formatDocument } from "@/lib/utils";
 
+type StatusFilter = "all" | "active" | "inactive";
+
 export default function Companies() {
   const [companies, setCompanies] = useState<Company[]>([]);
-  const [filteredCompanies, setFilteredCompanies] = useState<Company[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingCompany, setEditingCompany] = useState<Company | null>(null);
@@ -27,8 +59,7 @@ export default function Companies() {
     try {
       const res = await fetch("/api/companies");
       const data = await res.json();
-      setCompanies(data);
-      setFilteredCompanies(data);
+      setCompanies(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Erro ao carregar empresas:", error);
       toast.error("Falha ao carregar lista de empresas.");
@@ -41,47 +72,63 @@ export default function Companies() {
     loadCompanies();
   }, [loadCompanies]);
 
-  const filterCompanies = useCallback(() => {
-    const filtered = companies.filter((c) => {
-      const nameMatch = c.name?.toLowerCase().includes(searchTerm.toLowerCase());
-      const fantasyMatch = c.fantasy_name?.toLowerCase().includes(searchTerm.toLowerCase());
-      const docMatch = c.document?.includes(searchTerm.replace(/\D/g, ""));
-      return nameMatch || fantasyMatch || docMatch;
-    });
-    setFilteredCompanies(filtered);
-  }, [searchTerm, companies]);
+  const filteredCompanies = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    const digits = searchTerm.replace(/\D/g, "");
 
-  useEffect(() => {
-    filterCompanies();
-  }, [filterCompanies]);
+    return companies.filter((c) => {
+      if (statusFilter !== "all" && c.status !== statusFilter) return false;
+      if (!term) return true;
+      const nameMatch = c.name?.toLowerCase().includes(term);
+      const fantasyMatch = c.fantasy_name?.toLowerCase().includes(term);
+      const docMatch = digits.length > 0 && c.document?.includes(digits);
+      return Boolean(nameMatch || fantasyMatch || docMatch);
+    });
+  }, [companies, searchTerm, statusFilter]);
+
+  const stats = useMemo(() => {
+    const total = companies.length;
+    const active = companies.filter((c) => c.status === "active").length;
+    const producao = companies.filter(
+      (c) => c.fiscal_environment === "producao"
+    ).length;
+    const homologacao = total - producao;
+    return { total, active, producao, homologacao };
+  }, [companies]);
 
   const handleSave = async (companyData: Partial<Company>) => {
     try {
-      if (editingCompany?.id) {
-        await fetch(`/api/companies/${editingCompany.id}`, {
-          method: "PUT",
-          body: JSON.stringify(companyData),
-          headers: { "Content-Type": "application/json" },
-        });
-      } else {
-        await fetch("/api/companies", {
-          method: "POST",
-          body: JSON.stringify(companyData),
-          headers: { "Content-Type": "application/json" },
-        });
+      const res = editingCompany?.id
+        ? await fetch(`/api/companies/${editingCompany.id}`, {
+            method: "PUT",
+            body: JSON.stringify(companyData),
+            headers: { "Content-Type": "application/json" },
+          })
+        : await fetch("/api/companies", {
+            method: "POST",
+            body: JSON.stringify(companyData),
+            headers: { "Content-Type": "application/json" },
+          });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error || "Erro ao salvar dados da empresa.");
       }
 
-      toast.success(`Empresa ${editingCompany ? "atualizada" : "criada"} com sucesso!`);
+      toast.success(
+        `Empresa ${editingCompany ? "atualizada" : "criada"} com sucesso!`
+      );
       setShowForm(false);
       setEditingCompany(null);
       loadCompanies();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao salvar empresa:", error);
-      toast.error("Erro ao salvar dados da empresa.");
+      toast.error(error?.message || "Erro ao salvar dados da empresa.");
     }
   };
 
   const handleEdit = (company: Company) => {
+    setSelectedCompany(null);
     setEditingCompany(company);
     setShowForm(true);
   };
@@ -96,166 +143,289 @@ export default function Companies() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10 font-sans text-foreground">
-      {/* Banner Executivo */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#002B27] via-[#003833] to-[#002421] border border-[#004D46] px-6 py-5 rounded-2xl shadow-md">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sidebar-primary/10 border border-sidebar-primary/20 text-sidebar-primary text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-sidebar-primary animate-pulse" />
-              Gestão Corporativa
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              Empresas
-            </h1>
-            <p className="text-muted-foreground text-xs md:text-sm">
-              Gerencie a estrutura societária e empresas administradas
-            </p>
-          </div>
-
+    <div className="space-y-6 pb-10">
+      <PageHeader
+        eyebrow="Cadastros & Operacional"
+        title="Empresas"
+        description="Gerencie a estrutura societária, configurações fiscais de NFS-e e certificados digitais A1."
+        actions={
           <Button
             onClick={handleNew}
-            className="bg-sidebar-primary hover:bg-sidebar-primary/90 text-primary-foreground font-bold px-5 py-2.5 rounded-xl shadow-md transition-all duration-200 hover:scale-105 border-none text-xs"
+            size="sm"
+            className="h-9 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 text-xs shadow-2xs"
           >
-            <Plus className="w-4 h-4 mr-2 stroke-[3]" />
+            <Plus className="size-4 mr-1.5" />
             Nova Empresa
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Busca & Contador */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative w-full sm:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-sidebar-primary w-4 h-4" />
+      {/* Resumo Rápido em Frame Unificado */}
+      <Frame>
+        <FramePanel className="overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-border">
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Total de Empresas
+              </span>
+              <p className="text-2xl font-semibold text-foreground tabular-nums">
+                {stats.total}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">Ativas</span>
+              <p className="text-2xl font-semibold text-primary tabular-nums">
+                {stats.active}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                NFS-e em Produção
+              </span>
+              <p className="text-2xl font-semibold text-foreground tabular-nums">
+                {stats.producao}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                NFS-e em Homologação
+              </span>
+              <p className="text-2xl font-semibold text-muted-foreground tabular-nums">
+                {stats.homologacao}
+              </p>
+            </div>
+          </div>
+        </FramePanel>
+      </Frame>
+
+      {/* Toolbar de Busca e Filtro */}
+      <Toolbar className="justify-between">
+        <div className="relative flex-1 min-w-[220px] max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-4" />
           <Input
-            placeholder="Buscar por Razão Social, Fantasia ou CNPJ..."
+            placeholder="Buscar por razão social, fantasia ou CNPJ..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 bg-banner-via border-border text-white placeholder:text-muted-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm"
+            className="h-8 pl-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-xs"
           />
         </div>
-        <div className="text-xs font-semibold text-muted-foreground bg-banner-to border border-border px-4 py-2 rounded-xl">
-          Total: <span className="text-sidebar-primary font-bold">{filteredCompanies.length}</span> empresa(s)
-        </div>
-      </div>
 
-      {/* Grid de Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {isLoading ? (
-          Array(6).fill(0).map((_, i) => (
-            <div key={i} className="animate-pulse bg-card border border-card rounded-2xl h-48" />
-          ))
-        ) : filteredCompanies.length === 0 ? (
-          <div className="col-span-full p-12 text-center bg-card border border-border rounded-2xl text-muted-foreground space-y-2">
-            <Building2 className="w-8 h-8 text-primary mx-auto opacity-80" />
-            <p className="font-semibold text-foreground">Nenhuma empresa encontrada</p>
-            <p className="text-xs">Tente ajustar os termos de busca ou cadastre uma nova empresa.</p>
-          </div>
-        ) : (
-          filteredCompanies.map((company) => (
-            <Card
-              key={company.id}
-              className="bg-card border-none p-4 transition-all duration-300 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 hover:overflow-hidden flex flex-col justify-between"
+        <ToolbarGroup>
+          <Group>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "all" ? "default" : "outline"}
+              onClick={() => setStatusFilter("all")}
+              className="h-8 rounded-lg text-xs"
             >
-              <CardHeader className="pb-3 border-b border-slate-300">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 bg-secondary border border-border rounded-xl flex items-center justify-center text-primary shrink-0">
-                      <Building2 className="w-5.5 h-5.5 text-primary" />
-                    </div>
-                    <div className="overflow-hidden">
-                      <CardTitle className="text-base font-bold text-foreground truncate" title={company.name}>
-                        {company.name}
-                      </CardTitle>
-                      {company.fantasy_name && (
-                        <p className="text-xs text-muted-foreground truncate" title={company.fantasy_name}>
-                          {company.fantasy_name}
-                        </p>
-                      )}
-                      <p className="text-[11px] font-mono text-primary bg-secondary/80 px-2 py-0.5 rounded border border-border inline-block mt-1">
-                        CNPJ: {formatDocument(company.document, "CNPJ")}
-                      </p>
+              Todas ({stats.total})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "active" ? "default" : "outline"}
+              onClick={() => setStatusFilter("active")}
+              className="h-8 rounded-lg text-xs"
+            >
+              Ativas ({stats.active})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "inactive" ? "default" : "outline"}
+              onClick={() => setStatusFilter("inactive")}
+              className="h-8 rounded-lg text-xs"
+            >
+              Inativas ({stats.total - stats.active})
+            </Button>
+          </Group>
+        </ToolbarGroup>
+      </Toolbar>
+
+      {/* Lista em Linhas estilo Linear dentro de Frame */}
+      <Frame>
+        <FrameHeader>
+          <div>
+            <FrameTitle>Empresas Cadastradas</FrameTitle>
+            <FrameDescription>
+              Clique em Detalhes para visualizar o cadastro completo ou Editar para ajustar dados e certificado A1
+            </FrameDescription>
+          </div>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            Exibindo <strong className="text-foreground">{filteredCompanies.length}</strong>{" "}
+            empresa(s)
+          </span>
+        </FrameHeader>
+
+        <FramePanel className="overflow-hidden">
+          {isLoading ? (
+            <div className="divide-y divide-border">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="p-4 flex items-center justify-between gap-4 animate-pulse">
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="size-9 rounded-lg bg-muted" />
+                    <div className="space-y-2 flex-1 max-w-md">
+                      <div className="h-4 w-2/3 bg-muted rounded" />
+                      <div className="h-3 w-1/2 bg-muted rounded" />
                     </div>
                   </div>
-
-                  <Badge
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${company.status === "active"
-                      ? "bg-primary/10 text-primary border-primary/30"
-                      : "bg-secondary text-muted-foreground border-border"
-                      }`}
-                  >
-                    {company.status === "active" ? "Ativa" : "Inativa"}
-                  </Badge>
+                  <div className="h-8 w-28 bg-muted rounded-lg" />
                 </div>
-              </CardHeader>
+              ))}
+            </div>
+          ) : filteredCompanies.length === 0 ? (
+            <EmptyState
+              icon={<Building2 className="size-5" />}
+              title="Nenhuma empresa encontrada"
+              description="Ajuste os filtros de busca ou cadastre uma nova empresa para começar."
+              action={
+                <Button
+                  size="sm"
+                  onClick={handleNew}
+                  className="h-8 rounded-lg bg-primary text-primary-foreground text-xs"
+                >
+                  <Plus className="size-3.5 mr-1.5" />
+                  Nova Empresa
+                </Button>
+              }
+            />
+          ) : (
+            <LinearList>
+              {filteredCompanies.map((company) => {
+                const isProd = company.fiscal_environment === "producao";
+                const providerLabel =
+                  company.fiscal_provider === "SEFIN_NACIONAL"
+                    ? "Sefin Nacional"
+                    : "TINUS Olinda";
 
-              <CardContent className="pt-4 space-y-4 flex-1 flex flex-col justify-between">
-                <div className="space-y-2 text-xs text-muted-foreground">
-                  {company.email && (
-                    <div className="flex items-center gap-2 truncate">
-                      <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
-                      <span className="truncate text-foreground">{company.email}</span>
-                    </div>
-                  )}
-                  {company.ddd && company.phone && (
-                    <div className="flex items-center gap-2 font-mono">
-                      <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
-                      <span className="text-foreground">({company.ddd}) {company.phone}</span>
-                    </div>
-                  )}
-                  {company.city && company.state && (
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-                      <span className="text-foreground">{company.city} / {company.state}</span>
-                    </div>
-                  )}
-                </div>
+                return (
+                  <LinearRow key={company.id}>
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <div className="size-9 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                        <Building2 className="size-4" />
+                      </div>
 
-                <div className="flex gap-2.5 pt-2 border-t border-border">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleView(company)}
-                    className="flex-1 bg-secondary hover:bg-cyan-800 text-primary hover:text-white rounded-xl text-xs font-semibold"
-                  >
-                    <Eye className="w-3.5 h-3.5 mr-1.5" />
-                    Ver
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleEdit(company)}
-                    className="flex-1 bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold"
-                  >
-                    <Edit className="w-3.5 h-3.5 mr-1.5" />
-                    Editar
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))
-        )}
-      </div>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        {/* Linha 1: Nome + Fantasia + Badges */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className="text-sm font-semibold text-foreground truncate"
+                            title={company.name}
+                          >
+                            {company.name}
+                          </span>
+                          {company.fantasy_name &&
+                            company.fantasy_name !== company.name && (
+                              <span className="text-xs text-muted-foreground truncate">
+                                ({company.fantasy_name})
+                              </span>
+                            )}
+                          <StatusBadge
+                            tone={company.status === "active" ? "emerald" : "slate"}
+                            dot
+                          >
+                            {company.status === "active" ? "Ativa" : "Inativa"}
+                          </StatusBadge>
+                          <StatusBadge tone={isProd ? "sky" : "amber"}>
+                            {isProd ? "Produção" : "Homologação"}
+                          </StatusBadge>
+                        </div>
 
-      {/* Formulário Modal */}
-      <Dialog
+                        {/* Linha 2: CNPJ, Contato, Local e Provedor */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                          <span className="font-medium text-foreground/90">
+                            CNPJ: {formatDocument(company.document, "CNPJ")}
+                          </span>
+                          {company.city && company.state && (
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin className="size-3 text-muted-foreground" />
+                              {company.city}/{company.state}
+                            </span>
+                          )}
+                          {company.email && (
+                            <span className="inline-flex items-center gap-1 truncate max-w-[240px]">
+                              <Mail className="size-3 text-muted-foreground shrink-0" />
+                              <span className="truncate">{company.email}</span>
+                            </span>
+                          )}
+                          {company.ddd && company.phone && (
+                            <span className="inline-flex items-center gap-1">
+                              <Phone className="size-3 text-muted-foreground" />
+                              ({company.ddd}) {company.phone}
+                            </span>
+                          )}
+                          <span className="inline-flex items-center gap-1">
+                            <ShieldCheck className="size-3 text-primary" />
+                            {providerLabel}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Ações */}
+                    <div className="flex items-center justify-end gap-1.5 shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleView(company)}
+                        className="h-8 px-3 rounded-lg bg-card hover:bg-muted text-foreground border-border text-xs font-medium"
+                      >
+                        <Eye className="size-3.5 mr-1.5 text-muted-foreground" />
+                        Detalhes
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEdit(company)}
+                        className="h-8 px-3 rounded-lg bg-card hover:bg-accent hover:text-accent-foreground hover:border-primary/30 text-foreground border-border text-xs font-medium"
+                      >
+                        <Edit className="size-3.5 mr-1.5 text-primary" />
+                        Editar
+                      </Button>
+                    </div>
+                  </LinearRow>
+                );
+              })}
+            </LinearList>
+          )}
+        </FramePanel>
+
+        <FrameFooter>
+          <span>Estrutura societária e emissores de NFS-e</span>
+          <span className="tabular-nums">{stats.total} empresa(s) no total</span>
+        </FrameFooter>
+      </Frame>
+
+      {/* Sheet Lateral: Formulário de Empresa (estilo Linear) */}
+      <Sheet
         open={showForm}
-        onOpenChange={() => {
-          setShowForm(false);
-          setEditingCompany(null);
+        onOpenChange={(open) => {
+          if (!open) {
+            setShowForm(false);
+            setEditingCompany(null);
+          }
         }}
       >
-        <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col bg-card border-border text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
-          <DialogHeader className="border-b border-border pb-3 shrink-0">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-primary" />
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-2xl p-0 bg-background border-l border-border flex flex-col gap-0"
+        >
+          <SheetHeader className="px-6 py-4 border-b border-border bg-card shrink-0">
+            <SheetTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <Building2 className="size-4 text-primary" />
               {editingCompany ? "Editar Empresa" : "Nova Empresa"}
-            </DialogTitle>
-          </DialogHeader>
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              {editingCompany
+                ? `Editando cadastro e configurações fiscais de ${editingCompany.name}`
+                : "Preencha os dados cadastrais, endereço e configuração fiscal NFS-e."}
+            </SheetDescription>
+          </SheetHeader>
 
-          <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
+          <div className="flex-1 overflow-y-auto px-6 py-5">
             <CompanyForm
               company={editingCompany}
               onSave={handleSave}
@@ -265,27 +435,40 @@ export default function Companies() {
               }}
             />
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Detalhes Modal */}
-      <Dialog
+      {/* Sheet Lateral: Detalhes da Empresa */}
+      <Sheet
         open={!!selectedCompany}
-        onOpenChange={() => setSelectedCompany(null)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedCompany(null);
+        }}
       >
-        <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col bg-card border-border text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
-          <DialogHeader className="border-b border-border pb-3 shrink-0">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-primary" />
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-xl p-0 bg-background border-l border-border flex flex-col gap-0"
+        >
+          <SheetHeader className="px-6 py-4 border-b border-border bg-card shrink-0">
+            <SheetTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <Building2 className="size-4 text-primary" />
               Detalhes da Empresa
-            </DialogTitle>
-          </DialogHeader>
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              Visão consolidada do cadastro societário e fiscal
+            </SheetDescription>
+          </SheetHeader>
 
-          <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
-            {selectedCompany && <CompanyDetails company={selectedCompany} />}
+          <div className="flex-1 overflow-y-auto px-6 py-5">
+            {selectedCompany && (
+              <CompanyDetails
+                company={selectedCompany}
+                onEdit={() => handleEdit(selectedCompany)}
+              />
+            )}
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

@@ -1,26 +1,29 @@
 "use client";
 
 import React from "react";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Users, MapPin, Edit, CheckCircle2 } from "lucide-react";
 import {
-  Users,
-  Mail,
-  Phone,
-  MapPin,
-  CheckCircle2,
-} from "lucide-react";
+  Frame,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { StatusBadge } from "@/components/coss/status-badge";
+import { LinearList, LinearRow } from "@/components/coss/linear-list";
 import { Client } from "@/src/types/client";
 import { formatDocument, formatPhone } from "@/lib/utils";
 
 interface ClientDetailsProps {
   client: Client;
+  onEdit?: () => void;
 }
 
-export default function ClientDetails({ client }: ClientDetailsProps) {
+export default function ClientDetails({ client, onEdit }: ClientDetailsProps) {
   const getFullAddress = () => {
     const type = client.address_type ?? "";
     const parts = [
-      type.charAt(0).toUpperCase() + type.slice(1),
+      type ? type.charAt(0).toUpperCase() + type.slice(1) : "",
       client.street,
       client.number,
       client.complement,
@@ -34,100 +37,240 @@ export default function ClientDetails({ client }: ClientDetailsProps) {
     return parts || "Endereço não informado";
   };
 
-  return (
-    <div className="space-y-4 bg-card font-sans text-foreground py-2">
-      {/* Header Info */}
-      <div className="flex items-center gap-4 bg-banner-via border border-border p-4 rounded-xl">
-        <div className="w-12 h-12 bg-banner-via border border-border rounded-xl flex items-center justify-center text-primary shrink-0">
-          <Users className="w-6 h-6 text-sidebar-primary" />
-        </div>
-        <div className="overflow-hidden flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-white truncate">{client.name}</h2>
-            <Badge
-              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${client.status === "active"
-                ? "bg-sidebar-primary/10 text-sidebar-primary border-sidebar-primary/30"
-                : "bg-secondary text-muted-foreground border-border"
-                }`}
-            >
-              {client.status === "active" ? "Ativo" : "Inativo"}
-            </Badge>
-          </div>
-          {client.fantasy_name && (
-            <p className="text-xs text-muted-foreground truncate mt-0.5">{client.fantasy_name}</p>
-          )}
-          <p className="text-[11px] font-mono text-sidebar-primary mt-1">
-            {client.document_type?.toUpperCase()}: {formatDocument(client.document, client.document_type)}
-          </p>
-        </div>
-      </div>
+  const activeRetentions = [
+    client.iss_retained && {
+      label: "ISS Retido",
+      rate: `${client.iss_retained_rate ?? 5}%`,
+    },
+    client.retain_irrf && {
+      label: "IRRF / IRPJ",
+      rate: `${client.irrf_rate ?? 1.5}%`,
+    },
+    client.retain_csll && {
+      label: "CSLL",
+      rate: `${client.csll_rate ?? 1}%`,
+    },
+    client.retain_cofins && {
+      label: "COFINS",
+      rate: `${client.cofins_rate ?? 3}%`,
+    },
+    client.retain_pis && {
+      label: "PIS / PASEP",
+      rate: `${client.pis_rate ?? 0.65}%`,
+    },
+    client.retain_inss && {
+      label: "INSS",
+      rate: `${client.inss_rate ?? 0}%`,
+    },
+  ].filter(Boolean) as { label: string; rate: string }[];
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Informações Fiscais */}
-        <div className="bg-card border border-border rounded-xl p-4 space-y-2.5">
-          <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Informações Fiscais</h3>
-          <div className="text-xs space-y-2 text-muted-foreground">
-            {client.state_registration && (
-              <p className="font-mono flex items-center justify-between">
-                <span className="text-muted-foreground">Inscrição Estadual:</span>
-                <span className="text-foreground font-medium">{client.state_registration}</span>
+  return (
+    <div className="space-y-5">
+      {/* Cabeçalho */}
+      <Frame>
+        <FramePanel className="p-4 flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="size-10 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center shrink-0">
+              <Users className="size-5" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-semibold text-foreground truncate">
+                  {client.name}
+                </h3>
+                <StatusBadge
+                  tone={client.status === "active" ? "emerald" : "slate"}
+                  dot
+                >
+                  {client.status === "active" ? "Ativo" : "Inativo"}
+                </StatusBadge>
+              </div>
+              {client.fantasy_name && (
+                <p className="text-xs text-muted-foreground truncate">
+                  {client.fantasy_name}
+                </p>
+              )}
+              <p className="text-xs font-medium text-primary tabular-nums">
+                {(client.document_type || "cnpj").toUpperCase()}:{" "}
+                {formatDocument(client.document, client.document_type)}
               </p>
+            </div>
+          </div>
+
+          {onEdit && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onEdit}
+              className="h-8 px-2.5 rounded-lg text-xs shrink-0"
+            >
+              <Edit className="size-3.5 mr-1.5 text-primary" />
+              Editar
+            </Button>
+          )}
+        </FramePanel>
+      </Frame>
+
+      {/* Informações Fiscais */}
+      <Frame>
+        <FrameHeader className="py-2.5">
+          <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+            Informações Fiscais
+          </FrameTitle>
+          {client.is_simple_national_optant && (
+            <StatusBadge tone="emerald">
+              <CheckCircle2 className="size-3 mr-1" />
+              Simples Nacional
+            </StatusBadge>
+          )}
+        </FrameHeader>
+        <FramePanel className="overflow-hidden">
+          <LinearList>
+            <LinearRow interactive={false} className="py-2.5">
+              <span className="text-xs text-muted-foreground">Código</span>
+              <span className="text-xs font-semibold text-foreground tabular-nums">
+                #{client.code}
+              </span>
+            </LinearRow>
+            {client.state_registration && (
+              <LinearRow interactive={false} className="py-2.5">
+                <span className="text-xs text-muted-foreground">
+                  Inscrição Estadual
+                </span>
+                <span className="text-xs font-medium text-foreground tabular-nums">
+                  {client.state_registration}
+                </span>
+              </LinearRow>
             )}
             {client.municipal_registration && (
-              <p className="font-mono flex items-center justify-between">
-                <span className="text-muted-foreground">Inscrição Municipal:</span>
-                <span className="text-foreground font-medium">{client.municipal_registration}</span>
-              </p>
+              <LinearRow interactive={false} className="py-2.5">
+                <span className="text-xs text-muted-foreground">
+                  Inscrição Municipal
+                </span>
+                <span className="text-xs font-medium text-foreground tabular-nums">
+                  {client.municipal_registration}
+                </span>
+              </LinearRow>
             )}
-            {client.is_simple_national_optant && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-primary text-[11px] font-semibold mt-1">
-                <CheckCircle2 className="w-3.5 h-3.5 text-primary" /> Optante do Simples Nacional
-              </div>
+            {client.municipality_code && (
+              <LinearRow interactive={false} className="py-2.5">
+                <span className="text-xs text-muted-foreground">
+                  Código IBGE Município
+                </span>
+                <span className="text-xs font-medium text-foreground tabular-nums">
+                  {client.municipality_code}
+                </span>
+              </LinearRow>
             )}
-          </div>
-        </div>
+          </LinearList>
+        </FramePanel>
+      </Frame>
 
-        {/* Contato Principal */}
-        <div className="bg-card border border-border rounded-xl p-4 space-y-2.5">
-          <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Contato Principal</h3>
-          <div className="text-xs space-y-2 text-muted-foreground">
-            <p className="flex items-center gap-2 truncate" title={client.email || undefined}>
-              <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
-              <span className="truncate text-foreground">{client.email || "Sem e-mail cadastrado"}</span>
+      {/* Retenções Tributárias Configuradas */}
+      <Frame>
+        <FrameHeader className="py-2.5">
+          <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+            Retenções Tributárias do Tomador
+          </FrameTitle>
+        </FrameHeader>
+        <FramePanel className="p-4">
+          {activeRetentions.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {activeRetentions.map((ret) => (
+                <StatusBadge
+                  key={ret.label}
+                  tone="slate"
+                  className="tabular-nums"
+                >
+                  {ret.label}: {ret.rate}
+                </StatusBadge>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Nenhuma retenção tributária configurada para este tomador.
             </p>
-            {(client.ddd || client.phone) && (
-              <p className="flex items-center gap-2 font-mono">
-                <Phone className="w-3.5 h-3.5 text-primary shrink-0" /> ({client.ddd}) {client.phone}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
+          )}
+        </FramePanel>
+      </Frame>
+
+      {/* Contato Principal */}
+      <Frame>
+        <FrameHeader className="py-2.5">
+          <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+            Contato Principal
+          </FrameTitle>
+        </FrameHeader>
+        <FramePanel className="overflow-hidden">
+          <LinearList>
+            <LinearRow interactive={false} className="py-2.5">
+              <span className="text-xs text-muted-foreground">E-mail</span>
+              <span
+                className="text-xs font-medium text-foreground truncate max-w-[260px]"
+                title={client.email || undefined}
+              >
+                {client.email || "Sem e-mail cadastrado"}
+              </span>
+            </LinearRow>
+            <LinearRow interactive={false} className="py-2.5">
+              <span className="text-xs text-muted-foreground">Telefone</span>
+              <span className="text-xs font-medium text-foreground tabular-nums">
+                {client.ddd || client.phone
+                  ? `(${client.ddd || ""}) ${client.phone || ""}`.trim()
+                  : "Sem telefone cadastrado"}
+              </span>
+            </LinearRow>
+          </LinearList>
+        </FramePanel>
+      </Frame>
 
       {/* Contatos Adicionais */}
       {client.contacts && client.contacts.length > 0 && (
-        <div className="bg-card border border-border rounded-xl p-4 space-y-3">
-          <h3 className="text-xs font-bold text-primary uppercase tracking-wider">Contatos Adicionais</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {client.contacts.map((contact, index) => (
-              <div key={index} className="bg-secondary/60 border border-border p-3 rounded-lg text-xs space-y-1">
-                <p className="font-bold text-foreground">{contact.name}</p>
-                <p className="text-muted-foreground truncate">{contact.email}</p>
-                <p className="text-muted-foreground font-mono">{formatPhone(contact.phone)}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+        <Frame>
+          <FrameHeader className="py-2.5">
+            <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+              Contatos Adicionais ({client.contacts.length})
+            </FrameTitle>
+          </FrameHeader>
+          <FramePanel className="overflow-hidden">
+            <LinearList>
+              {client.contacts.map((contact, index) => (
+                <LinearRow key={index} interactive={false} className="py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-foreground truncate">
+                      {contact.name || "Sem nome"}
+                    </p>
+                    {contact.email && (
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {contact.email}
+                      </p>
+                    )}
+                  </div>
+                  <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+                    {contact.phone ? formatPhone(contact.phone) : "—"}
+                  </span>
+                </LinearRow>
+              ))}
+            </LinearList>
+          </FramePanel>
+        </Frame>
       )}
 
       {/* Endereço */}
-      <div className="bg-card border border-border rounded-xl p-4">
-        <h3 className="text-xs font-bold text-primary uppercase tracking-wider mb-2">Endereço</h3>
-        <div className="flex items-start gap-2.5 text-xs text-muted-foreground">
-          <MapPin className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
-          <p className="leading-relaxed text-foreground">{getFullAddress()}</p>
-        </div>
-      </div>
+      <Frame>
+        <FrameHeader className="py-2.5">
+          <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+            Endereço
+          </FrameTitle>
+        </FrameHeader>
+        <FramePanel className="p-4">
+          <div className="flex items-start gap-2.5 text-xs text-foreground">
+            <MapPin className="size-3.5 text-primary mt-0.5 shrink-0" />
+            <p className="leading-relaxed">{getFullAddress()}</p>
+          </div>
+        </FramePanel>
+      </Frame>
     </div>
   );
 }

@@ -1,26 +1,63 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Search, Edit, Trash2, Stethoscope } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Plus, Search, Edit, Trash2, Stethoscope, FileText } from "lucide-react";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { Group, Toolbar, ToolbarGroup } from "@/components/coss/group";
+import { PageHeader } from "@/components/coss/page-header";
+import {
+  EmptyState,
+  LinearList,
+  LinearRow,
+} from "@/components/coss/linear-list";
 import { Specialty } from "@/lib/generated/prisma";
 import { toast } from "sonner";
 
+type DescriptionFilter = "all" | "with" | "without";
+
 export default function Specialties() {
   const [specialties, setSpecialties] = useState<Specialty[]>([]);
-  const [filteredSpecialties, setFilteredSpecialties] = useState<Specialty[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [descriptionFilter, setDescriptionFilter] =
+    useState<DescriptionFilter>("all");
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [editingSpecialty, setEditingSpecialty] = useState<Specialty | null>(null);
-  const [deletingSpecialty, setDeletingSpecialty] = useState<Specialty | null>(null);
+  const [editingSpecialty, setEditingSpecialty] = useState<Specialty | null>(
+    null
+  );
+  const [deletingSpecialty, setDeletingSpecialty] = useState<Specialty | null>(
+    null
+  );
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -31,9 +68,9 @@ export default function Specialties() {
     setIsLoading(true);
     try {
       const res = await fetch("/api/specialties");
+      if (!res.ok) throw new Error("Falha ao carregar especialidades.");
       const data = await res.json();
-      setSpecialties(data);
-      setFilteredSpecialties(data);
+      setSpecialties(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Erro ao carregar especialidades:", error);
       toast.error("Erro ao carregar especialidades.");
@@ -46,18 +83,28 @@ export default function Specialties() {
     loadSpecialties();
   }, [loadSpecialties]);
 
-  const filterSpecialties = useCallback(() => {
-    const filtered = specialties.filter(
-      (s) =>
-        s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        s.description?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setFilteredSpecialties(filtered);
-  }, [searchTerm, specialties]);
+  const stats = useMemo(() => {
+    const total = specialties.length;
+    const withDesc = specialties.filter((s) =>
+      Boolean(s.description && s.description.trim())
+    ).length;
+    const withoutDesc = total - withDesc;
+    return { total, withDesc, withoutDesc };
+  }, [specialties]);
 
-  useEffect(() => {
-    filterSpecialties();
-  }, [filterSpecialties]);
+  const filteredSpecialties = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return specialties.filter((s) => {
+      const hasDesc = Boolean(s.description && s.description.trim());
+      if (descriptionFilter === "with" && !hasDesc) return false;
+      if (descriptionFilter === "without" && hasDesc) return false;
+      if (!term) return true;
+      return (
+        s.name.toLowerCase().includes(term) ||
+        Boolean(s.description?.toLowerCase().includes(term))
+      );
+    });
+  }, [specialties, searchTerm, descriptionFilter]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,43 +117,54 @@ export default function Specialties() {
 
     setIsSaving(true);
     try {
-      if (editingSpecialty) {
-        await fetch(`/api/specialties/${editingSpecialty.id}`, {
-          method: "PUT",
-          body: JSON.stringify(formData),
-          headers: { "Content-Type": "application/json" },
-        });
-      } else {
-        await fetch("/api/specialties", {
-          method: "POST",
-          body: JSON.stringify(formData),
-          headers: { "Content-Type": "application/json" },
-        });
+      const payload = {
+        name: formData.name.trim(),
+        description: formData.description.trim(),
+      };
+
+      const res = editingSpecialty
+        ? await fetch(`/api/specialties/${editingSpecialty.id}`, {
+            method: "PUT",
+            body: JSON.stringify(payload),
+            headers: { "Content-Type": "application/json" },
+          })
+        : await fetch("/api/specialties", {
+            method: "POST",
+            body: JSON.stringify(payload),
+            headers: { "Content-Type": "application/json" },
+          });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error || "Erro ao salvar especialidade.");
       }
 
-      toast.success(`Especialidade ${editingSpecialty ? "atualizada" : "criada"} com sucesso!`);
+      toast.success(
+        `Especialidade ${editingSpecialty ? "atualizada" : "criada"} com sucesso!`
+      );
       setShowForm(false);
       setEditingSpecialty(null);
       setFormData({ name: "", description: "" });
       loadSpecialties();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao salvar especialidade:", error);
-      toast.error("Erro ao salvar especialidade.");
+      toast.error(error?.message || "Erro ao salvar especialidade.");
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!deletingSpecialty) return;
+    if (!deletingSpecialty || isDeleting) return;
 
+    setIsDeleting(true);
     try {
       const res = await fetch(`/api/specialties/${deletingSpecialty.id}`, {
         method: "DELETE",
       });
 
       if (!res.ok) {
-        const error = await res.json();
+        const error = await res.json().catch(() => ({}));
         throw new Error(error.error || "Erro ao excluir especialidade");
       }
 
@@ -116,6 +174,8 @@ export default function Specialties() {
     } catch (error: any) {
       console.error("Erro ao excluir especialidade:", error);
       toast.error(error.message || "Erro ao excluir especialidade.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -134,197 +194,373 @@ export default function Specialties() {
     setShowForm(true);
   };
 
-  return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10 font-sans text-foreground">
-      {/* Executive Header Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#002B27] via-[#003833] to-[#002421] border border-[#004D46] px-6 py-5 rounded-2xl shadow-md">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
+  const handleCloseSheet = () => {
+    setShowForm(false);
+    setEditingSpecialty(null);
+    setFormData({ name: "", description: "" });
+  };
 
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sidebar-primary/10 border border-sidebar-primary/20 text-sidebar-primary text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-sidebar-primary animate-pulse" />
-              Cadastros & Categorização Médica
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              Especialidades Médicas
-            </h1>
-            <p className="text-muted-foreground text-xs md:text-sm">
-              Gerencie a qualificação técnica e especialidades cadastradas no sistema
-            </p>
-          </div>
+  return (
+    <div className="space-y-6 pb-10">
+      <PageHeader
+        eyebrow="Cadastros & Operacional"
+        title="Especialidades Médicas"
+        description="Gerencie a qualificação técnica e as especialidades vinculadas aos profissionais cadastrados."
+        actions={
           <Button
             onClick={handleNew}
-            className="bg-sidebar-primary hover:bg-sidebar-primary/90 text-primary-foreground font-bold px-5 py-2.5 rounded-xl shadow-md transition-all duration-200 hover:scale-105 border-none text-xs"
+            size="sm"
+            className="h-9 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 text-xs shadow-2xs"
           >
-            <Plus className="w-4 h-4 mr-2 stroke-[3]" />
+            <Plus className="size-4 mr-1.5" />
             Nova Especialidade
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Search & Counter Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative w-full sm:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-sidebar-primary w-4 h-4" />
+      {/* Resumo Rápido em Frame */}
+      <Frame>
+        <FramePanel className="overflow-hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Total de Especialidades
+              </span>
+              <p className="text-2xl font-semibold text-foreground tabular-nums">
+                {stats.total}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Com Descrição
+              </span>
+              <p className="text-2xl font-semibold text-primary tabular-nums">
+                {stats.withDesc}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Sem Descrição
+              </span>
+              <p className="text-2xl font-semibold text-muted-foreground tabular-nums">
+                {stats.withoutDesc}
+              </p>
+            </div>
+          </div>
+        </FramePanel>
+      </Frame>
+
+      {/* Toolbar de Busca e Filtros */}
+      <Toolbar className="justify-between">
+        <div className="relative flex-1 min-w-[220px] max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             placeholder="Buscar especialidade por nome ou descrição..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 bg-banner-via border-border text-white placeholder:text-muted-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm"
+            className="pl-9 h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-xs"
           />
         </div>
-        <div className="text-xs font-semibold text-muted-foreground bg-banner-to border border-border px-4 py-2 rounded-xl">
-          Total: <span className="text-sidebar-primary font-bold">{filteredSpecialties.length}</span> especialidade(s)
-        </div>
-      </div>
 
-      {/* Specialties Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {isLoading ? (
-          Array(6)
-            .fill(0)
-            .map((_, i) => (
-              <div key={i} className="animate-pulse h-36 bg-card border-none rounded-2xl"></div>
-            ))
-        ) : filteredSpecialties.length === 0 ? (
-          <div className="col-span-full text-center py-12 bg-card border border-border rounded-2xl p-6">
-            <Stethoscope className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-            <h3 className="text-base font-bold text-foreground">Nenhuma especialidade encontrada</h3>
-            <p className="text-xs text-muted-foreground mt-1">Tente pesquisar por outro termo ou cadastre uma nova especialidade.</p>
-          </div>
-        ) : (
-          filteredSpecialties.map((specialty) => (
-            <Card
-              key={specialty.id}
-              className="bg-card border-none transition-all duration-300 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 hover:overflow-hidden flex flex-col justify-between"
+        <ToolbarGroup>
+          <Group>
+            <Button
+              type="button"
+              size="sm"
+              variant={descriptionFilter === "all" ? "default" : "outline"}
+              onClick={() => setDescriptionFilter("all")}
+              className="h-8 text-xs font-medium tabular-nums"
             >
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-secondary border border-border rounded-xl flex items-center justify-center text-primary shrink-0">
-                      <Stethoscope className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-base font-bold text-foreground">{specialty.name}</CardTitle>
+              Todas ({stats.total})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={descriptionFilter === "with" ? "default" : "outline"}
+              onClick={() => setDescriptionFilter("with")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Com descrição ({stats.withDesc})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={descriptionFilter === "without" ? "default" : "outline"}
+              onClick={() => setDescriptionFilter("without")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Sem descrição ({stats.withoutDesc})
+            </Button>
+          </Group>
+        </ToolbarGroup>
+      </Toolbar>
+
+      {/* Lista Linear dentro de Frame */}
+      <Frame>
+        <FrameHeader>
+          <div>
+            <FrameTitle>Especialidades Cadastradas</FrameTitle>
+            <FrameDescription>
+              Lista alfabética de especialidades disponíveis para vinculação no cadastro de profissionais
+            </FrameDescription>
+          </div>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            Exibindo{" "}
+            <strong className="text-foreground">
+              {filteredSpecialties.length}
+            </strong>{" "}
+            especialidade(s)
+          </span>
+        </FrameHeader>
+
+        <FramePanel className="overflow-hidden">
+          {isLoading ? (
+            <div className="divide-y divide-border">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="p-4 flex items-center justify-between gap-4 animate-pulse"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="size-9 rounded-lg bg-muted" />
+                    <div className="space-y-2 flex-1 max-w-md">
+                      <div className="h-4 w-1/3 bg-muted rounded" />
+                      <div className="h-3 w-2/3 bg-muted rounded" />
                     </div>
                   </div>
-                  <div className="flex gap-1.5 shrink-0">
+                  <div className="h-8 w-24 bg-muted rounded-lg" />
+                </div>
+              ))}
+            </div>
+          ) : filteredSpecialties.length === 0 ? (
+            <EmptyState
+              icon={<Stethoscope className="size-5" />}
+              title="Nenhuma especialidade encontrada"
+              description="Tente ajustar o termo de busca ou cadastre uma nova especialidade."
+              action={
+                <Button
+                  size="sm"
+                  onClick={handleNew}
+                  className="h-8 rounded-lg bg-primary text-primary-foreground text-xs"
+                >
+                  <Plus className="size-3.5 mr-1.5" />
+                  Nova Especialidade
+                </Button>
+              }
+            />
+          ) : (
+            <LinearList>
+              {filteredSpecialties.map((specialty) => (
+                <LinearRow key={specialty.id}>
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div className="size-9 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                      <Stethoscope className="size-4" />
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className="text-sm font-semibold text-foreground truncate"
+                          title={specialty.name}
+                        >
+                          {specialty.name}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <FileText className="size-3 shrink-0 text-muted-foreground/70" />
+                        <span className="truncate">
+                          {specialty.description?.trim() ||
+                            "Sem descrição cadastrada."}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Ações */}
+                  <div className="flex items-center justify-end gap-1.5 shrink-0">
                     <Button
+                      type="button"
                       variant="outline"
                       size="sm"
                       onClick={() => handleEdit(specialty)}
-                      className="bg-secondary hover:bg-secondary/80 text-primary border-border h-8 w-8 p-0 rounded-lg"
-                      title="Editar"
+                      className="h-8 px-2.5 rounded-lg text-xs border-border bg-background hover:bg-muted text-foreground"
                     >
-                      <Edit className="w-3.5 h-3.5" />
+                      <Edit className="size-3.5 mr-1.5 text-primary" />
+                      Editar
                     </Button>
                     <Button
+                      type="button"
                       variant="outline"
                       size="sm"
                       onClick={() => setDeletingSpecialty(specialty)}
-                      className="bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-500 border-red-500/30  h-8 w-8 p-0 rounded-lg"
-                      title="Excluir"
+                      className="h-8 w-8 p-0 rounded-lg border-border bg-background hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 text-muted-foreground"
+                      title="Excluir especialidade"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="size-3.5" />
                     </Button>
                   </div>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <p className="text-xs text-muted-foreground line-clamp-2">
-                  {specialty.description || "Sem descrição cadastrada."}
-                </p>
-              </CardContent>
-            </Card>
-          ))
-        )}
-      </div>
+                </LinearRow>
+              ))}
+            </LinearList>
+          )}
+        </FramePanel>
 
-      {/* Form Dialog */}
-      <Dialog
+        {!isLoading && filteredSpecialties.length > 0 && (
+          <FrameFooter>
+            <span className="tabular-nums">
+              {filteredSpecialties.length} de {specialties.length}{" "}
+              especialidade(s) listadas
+            </span>
+            <span>Ordenadas alfabeticamente</span>
+          </FrameFooter>
+        )}
+      </Frame>
+
+      {/* Sheet Lateral de Criação / Edição */}
+      <Sheet
         open={showForm}
-        onOpenChange={() => {
-          setShowForm(false);
-          setEditingSpecialty(null);
+        onOpenChange={(open) => {
+          if (!open) handleCloseSheet();
         }}
       >
-        <DialogContent className="sm:max-w-md bg-card border-border text-popover-foreground shadow-2xl rounded-2xl p-6">
-          <DialogHeader className="border-b border-border pb-3">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Stethoscope className="w-5 h-5 text-primary" />
-              {editingSpecialty ? "Editar Especialidade" : "Nova Especialidade"}
-            </DialogTitle>
-          </DialogHeader>
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-lg p-0 flex flex-col bg-background border-l border-border"
+        >
+          <SheetHeader className="px-6 py-4 border-b border-border bg-muted/40 shrink-0">
+            <SheetTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <div className="size-7 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center">
+                <Stethoscope className="size-3.5" />
+              </div>
+              {editingSpecialty
+                ? "Editar Especialidade"
+                : "Nova Especialidade"}
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              {editingSpecialty
+                ? `Atualize o nome ou a descrição da especialidade ${editingSpecialty.name}.`
+                : "Cadastre uma nova especialidade médica para vincular aos profissionais."}
+            </SheetDescription>
+          </SheetHeader>
 
-          <form onSubmit={handleSave} className="space-y-4 pt-2">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Nome *</Label>
-              <Input
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="Ex: Cardiologia"
-                required
-                className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm"
-              />
+          <form
+            onSubmit={handleSave}
+            className="flex flex-col flex-1 min-h-0"
+          >
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+              <Frame>
+                <FrameHeader className="py-2.5">
+                  <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+                    Dados da Especialidade
+                  </FrameTitle>
+                </FrameHeader>
+                <FramePanel className="p-4 space-y-4">
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="specialty-name"
+                      className="text-xs font-medium text-foreground"
+                    >
+                      Nome <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="specialty-name"
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                      placeholder="Ex: Cardiologia, Oftalmologia, Anestesiologia..."
+                      required
+                      autoFocus
+                      className="h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="specialty-description"
+                      className="text-xs font-medium text-foreground"
+                    >
+                      Descrição
+                    </Label>
+                    <Textarea
+                      id="specialty-description"
+                      value={formData.description}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          description: e.target.value,
+                        })
+                      }
+                      placeholder="Descrição opcional sobre a área de atuação ou observações internas..."
+                      className="bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-sm min-h-[110px] resize-y"
+                    />
+                  </div>
+                </FramePanel>
+              </Frame>
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Descrição</Label>
-              <Textarea
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Descrição opcional..."
-                className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm min-h-[80px]"
-              />
-            </div>
-
-            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <div className="px-6 py-4 border-t border-border bg-muted/40 flex items-center justify-end gap-2 shrink-0">
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => {
-                  setShowForm(false);
-                  setEditingSpecialty(null);
-                }}
-                className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold"
+                size="sm"
+                onClick={handleCloseSheet}
+                disabled={isSaving}
+                className="h-9 px-4 rounded-lg text-xs font-medium"
               >
                 Cancelar
               </Button>
               <Button
                 type="submit"
+                size="sm"
                 disabled={isSaving}
-                className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none"
+                className="h-9 px-5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs"
               >
-                {isSaving ? "Salvando..." : editingSpecialty ? "Atualizar" : "Criar"}
+                {isSaving
+                  ? "Salvando..."
+                  : editingSpecialty
+                  ? "Salvar Alterações"
+                  : "Criar Especialidade"}
               </Button>
             </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Delete Confirmation Alert */}
+      {/* Confirmação de Exclusão */}
       <AlertDialog
         open={!!deletingSpecialty}
-        onOpenChange={() => setDeletingSpecialty(null)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingSpecialty(null);
+        }}
       >
-        <AlertDialogContent className="bg-popover border-none text-popover-foreground rounded-2xl">
+        <AlertDialogContent className="bg-card border-border text-foreground rounded-xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-base font-bold text-foreground">Excluir Especialidade</AlertDialogTitle>
+            <AlertDialogTitle className="text-base font-semibold text-foreground">
+              Excluir Especialidade
+            </AlertDialogTitle>
             <AlertDialogDescription className="text-xs text-muted-foreground">
               Tem certeza que deseja excluir a especialidade{" "}
-              <strong className="text-foreground">{deletingSpecialty?.name}</strong>? Esta ação não pode ser desfeita.
+              <strong className="text-foreground">
+                {deletingSpecialty?.name}
+              </strong>
+              ? Esta ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold">
+            <AlertDialogCancel
+              disabled={isDeleting}
+              className="h-9 rounded-lg text-xs font-medium"
+            >
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              className="bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold border-none"
+              disabled={isDeleting}
+              className="h-9 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-semibold"
             >
-              Excluir
+              {isDeleting ? "Excluindo..." : "Excluir"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

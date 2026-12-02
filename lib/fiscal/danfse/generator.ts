@@ -835,7 +835,15 @@ export async function generateDanfsePdfForInvoice(
   // Garante o texto da Lei 12.741/2012 no bloco "INFORMAÇÕES COMPLEMENTARES" da DANFSe
   const serviceNumericCode = Number(invoice.service_code.replace(/\D/g, ""));
   const serviceRow = Number.isFinite(serviceNumericCode)
-    ? await db.service.findFirst({ where: { code: serviceNumericCode } })
+    ? await db.service.findFirst({
+        where: {
+          OR: [
+            { code: serviceNumericCode },
+            { code: Number(`${serviceNumericCode}01`) },
+            { c_trib_nac: String(serviceNumericCode).padStart(4, "0") + "01" },
+          ],
+        },
+      })
     : null;
 
   if (serviceRow && serviceRow.tot_trib_mode !== 4) {

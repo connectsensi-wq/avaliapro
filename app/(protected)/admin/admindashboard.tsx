@@ -1,56 +1,118 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Clock, RefreshCw, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ArrowDownRight,
+  BarChart3,
+  RefreshCw,
+  Receipt,
+  TrendingUp,
+  TrendingDown,
+  Percent,
+  AlertTriangle,
+  FileWarning,
+  ShieldAlert,
+  CheckCircle2,
+  Users,
+  Stethoscope,
+  Clock,
+  FileText,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { Toolbar, ToolbarGroup, ToolbarSeparator } from "@/components/coss/group";
+import { PageHeader } from "@/components/coss/page-header";
+import { StatusBadge } from "@/components/coss/status-badge";
+import {
+  EmptyState,
+  LinearList,
+  LinearRow,
+} from "@/components/coss/linear-list";
+import { toBRLDecimal } from "@/lib/utils";
 
-import FinancialCards from "@/components/dashboard/financialcards";
-import MonthlyChart from "@/components/dashboard/monthlychart";
-import RevenueGoalCard from "@/components/dashboard/revenuegoalcard";
-import AgingReceivablesCard from "@/components/dashboard/agingreceivablescard";
-import { getClerkUserName } from "@/lib/get-user-name";
+interface DashboardResponse {
+  companies: Array<{ id: string; name: string; fantasy_name?: string | null }>;
+  financialData: {
+    totalReceivable: number;
+    totalPayable: number;
+    openPayablesCount: number;
+    monthlyRevenue: number;
+    previousMonthRevenue: number;
+    avgLast6MonthsRevenue: number;
+    revenueGrowthPercent: number;
+    adminFees: number;
+    overdueCount: number;
+    overdueAmount: number;
+    totalClients: number;
+    totalProfessionals: number;
+  };
+  alerts: {
+    draftInvoicesCount: number;
+    rejectedInvoicesCount: number;
+    retentionDivergenceCount: number;
+    expiringCompanyCerts: Array<{ id: string; name: string; validTo: string }>;
+    expiringProfCerts: Array<{ id: string; name: string; validTo: string }>;
+    topOverdue: Array<{
+      id: string;
+      document: string;
+      clientName: string;
+      dueDate: string;
+      daysOverdue: number;
+      amount: number;
+    }>;
+  };
+}
+
+const fmtCurrency = (v?: number) =>
+  `R$ ${toBRLDecimal(Number(v || 0).toFixed(2))}`;
+
+const formatUTCShortDate = (iso: string) => {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "-";
+  return `${String(d.getUTCDate()).padStart(2, "0")}/${String(
+    d.getUTCMonth() + 1
+  ).padStart(2, "0")}/${d.getUTCFullYear()}`;
+};
 
 export default function AdminDashboard() {
-  const [companies, setCompanies] = useState<any[]>([]);
-  const [selectedCompany, setSelectedCompany] = useState<any | null>(null);
-  const [receivablesData, setReceivablesData] = useState<any[]>([]);
-  const [invoicesData, setInvoicesData] = useState<any[]>([]);
-  const [financialData, setFinancialData] = useState({
-    totalReceivable: 0,
-    totalPayable: 0,
-    monthlyRevenue: 0,
-    adminFees: 0,
-    totalClients: 0,
-    totalProfessionals: 0,
-  });
+  const [data, setData] = useState<DashboardResponse | null>(null);
+  const [selectedCompanyName, setSelectedCompanyName] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<string>("");
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const savedCompanyId = localStorage.getItem("selectedCompanyId");
+      const savedCompanyId = localStorage.getItem("selectedCompanyId") || "";
+      const res = await fetch(`/api/dashboard?companyId=${savedCompanyId}`);
+      if (!res.ok) throw new Error("Falha ao carregar painel");
+      const payload = (await res.json()) as DashboardResponse;
 
-      const res = await fetch(`/api/dashboard?companyId=${savedCompanyId || ""}`);
-      const data = await res.json();
-
-      setCompanies(data.companies || []);
-
-      const currentCompany =
-        savedCompanyId && data.companies
-          ? data.companies.find((c: any) => c.id === savedCompanyId)
-          : data.companies?.[0];
-
-      if (currentCompany) {
-        setSelectedCompany(currentCompany);
-        setFinancialData(data.financialData || {});
-        setReceivablesData(data.receivables || []);
-        setInvoicesData(data.invoices || []);
-      }
+      setData(payload);
+      const current =
+        payload.companies?.find((c) => c.id === savedCompanyId) ??
+        payload.companies?.[0];
+      setSelectedCompanyName(
+        current?.fantasy_name || current?.name || "Empresa Ativa"
+      );
+      setLastUpdated(format(new Date(), "HH:mm", { locale: ptBR }));
     } catch (error) {
-      console.error("Erro ao carregar dados do Dashboard:", error);
+      console.error("Erro ao carregar dados do Painel:", error);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   }, []);
 
   useEffect(() => {
@@ -59,78 +121,478 @@ export default function AdminDashboard() {
 
   if (isLoading) {
     return (
-      <div className="p-4 sm:p-6 space-y-5 max-w-7xl mx-auto">
-        <div className="animate-pulse space-y-5">
-          <div className="h-30 bg-slate-200 border border-slate-200 rounded-2xl w-full"></div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {Array(4)
-              .fill(0)
-              .map((_, i) => (
-                <div key={i} className="h-24 bg-slate-200 border border-slate-200 rounded-xl"></div>
-              ))}
+      <div className="space-y-6 animate-pulse">
+        <div className="flex justify-between items-end">
+          <div className="space-y-2">
+            <div className="h-3 w-28 bg-muted rounded" />
+            <div className="h-7 w-64 bg-muted rounded" />
           </div>
-          <div className="h-72 bg-slate-200 border border-slate-200 rounded-2xl w-full"></div>
+          <div className="h-9 w-36 bg-muted rounded-lg" />
+        </div>
+        <div className="h-12 bg-muted/70 rounded-xl" />
+        <div className="h-32 bg-muted/70 rounded-2xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="h-80 bg-muted/70 rounded-2xl" />
+          <div className="h-80 bg-muted/70 rounded-2xl" />
         </div>
       </div>
     );
   }
 
+  const fin = data?.financialData;
+  const alerts = data?.alerts;
+  const growth = fin?.revenueGrowthPercent ?? 0;
+  const isGrowthPositive = growth >= 0;
+  const totalExpiringCerts =
+    (alerts?.expiringCompanyCerts?.length ?? 0) +
+    (alerts?.expiringProfCerts?.length ?? 0);
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10">
-      {/* Banner Executivo de Boas-Vindas */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#002B27] via-[#003833] to-[#002421] px-6 py-5 rounded-2xl shadow-md">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-[#00F5A0]/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#00F5A0]/10 border border-[#00F5A0]/20 text-[#00F5A0] text-[11px] font-semibold">
-              <Sparkles className="w-3 h-3" /> Visão Executiva & Financeira
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              Dashboard Geral
-            </h1>
-            <p className="text-muted-foreground text-xs md:text-sm">
-              Análise geral dos serviços médicos prestados pela empresa
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 self-end sm:self-auto">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-300 bg-[#001715]/80 border border-[#00453F] px-3 py-1.5 rounded-xl backdrop-blur-md">
-              <Clock className="w-3.5 h-3.5 text-[#00F5A0]" />
-              Atualizado: {format(new Date(), "HH:mm 'hs'", { locale: ptBR })}
-            </div>
-            <button
+    <div className="space-y-6 pb-8">
+      {/* Cabeçalho limpo estilo coss.com/ui */}
+      <PageHeader
+        eyebrow="Visão Executiva"
+        title={`Painel · ${selectedCompanyName}`}
+        description="Resumo financeiro do mês, atalhos operacionais e pendências que exigem ação imediata."
+        actions={
+          <>
+            {lastUpdated && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums px-2.5 py-1.5 rounded-lg bg-card border border-border">
+                <Clock className="size-3.5 text-primary" />
+                {lastUpdated}
+              </span>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
               onClick={loadData}
-              className="p-2 bg-[#003833] hover:bg-[#004841] text-[#00F5A0] border border-[#00F5A0]/30 rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-md"
-              title="Atualizar dados"
+              className="h-9 rounded-lg border-border bg-card hover:bg-muted text-xs font-medium"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
-            </button>
+              <RefreshCw className="size-3.5 mr-1.5" />
+              Atualizar
+            </Button>
+            <Button
+              asChild
+              size="sm"
+              className="h-9 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold shadow-2xs"
+            >
+              <Link href="/analytics">
+                <BarChart3 className="size-3.5 mr-1.5" />
+                Ver Analytics
+                <ArrowRight className="size-3.5 ml-1.5" />
+              </Link>
+            </Button>
+          </>
+        }
+      />
+
+      {/* Toolbar de Atalhos Rápidos */}
+      <Toolbar className="justify-between">
+        <ToolbarGroup>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-2">
+            Atalhos
+          </span>
+          <Button
+            asChild
+            size="sm"
+            variant="ghost"
+            className="h-8 rounded-lg text-xs font-medium text-foreground hover:bg-accent hover:text-accent-foreground"
+          >
+            <Link href="/invoices">
+              <Receipt className="size-3.5 mr-1.5 text-primary" />
+              Notas Fiscais
+            </Link>
+          </Button>
+          <Button
+            asChild
+            size="sm"
+            variant="ghost"
+            className="h-8 rounded-lg text-xs font-medium text-foreground hover:bg-accent hover:text-accent-foreground"
+          >
+            <Link href="/accountsreceivable">
+              <TrendingUp className="size-3.5 mr-1.5 text-primary" />
+              Contas a Receber
+            </Link>
+          </Button>
+          <Button
+            asChild
+            size="sm"
+            variant="ghost"
+            className="h-8 rounded-lg text-xs font-medium text-foreground hover:bg-accent hover:text-accent-foreground"
+          >
+            <Link href="/accountspayable">
+              <TrendingDown className="size-3.5 mr-1.5 text-primary" />
+              Contas a Pagar
+            </Link>
+          </Button>
+          <ToolbarSeparator />
+          <Button
+            asChild
+            size="sm"
+            variant="ghost"
+            className="h-8 rounded-lg text-xs font-medium text-foreground hover:bg-accent hover:text-accent-foreground"
+          >
+            <Link href="/taxes">
+              <Percent className="size-3.5 mr-1.5 text-primary" />
+              Projeção de Impostos
+            </Link>
+          </Button>
+        </ToolbarGroup>
+
+        <div className="hidden md:flex items-center gap-4 px-2 text-xs text-muted-foreground tabular-nums">
+          <Link
+            href="/clients"
+            className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+          >
+            <Users className="size-3.5 text-primary" />
+            <span>
+              <strong className="text-foreground">{fin?.totalClients ?? 0}</strong>{" "}
+              clientes
+            </span>
+          </Link>
+          <Link
+            href="/professionals"
+            className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+          >
+            <Stethoscope className="size-3.5 text-primary" />
+            <span>
+              <strong className="text-foreground">
+                {fin?.totalProfessionals ?? 0}
+              </strong>{" "}
+              profissionais
+            </span>
+          </Link>
+        </div>
+      </Toolbar>
+
+      {/* Frame Unificado: 4 Indicadores Financeiros Principais */}
+      <Frame>
+        <FramePanel className="overflow-hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
+            {/* KPI 1: Faturamento do Mês */}
+            <div className="p-5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Faturamento do Mês
+                </span>
+                <StatusBadge
+                  tone={isGrowthPositive ? "emerald" : "amber"}
+                  className="tabular-nums"
+                >
+                  {isGrowthPositive ? (
+                    <ArrowUpRight className="size-3" />
+                  ) : (
+                    <ArrowDownRight className="size-3" />
+                  )}
+                  {growth > 0 ? "+" : ""}
+                  {growth.toFixed(1)}%
+                </StatusBadge>
+              </div>
+              <p className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                {fmtCurrency(fin?.monthlyRevenue)}
+              </p>
+              <p className="text-xs text-muted-foreground tabular-nums">
+                Mês anterior: {fmtCurrency(fin?.previousMonthRevenue)}
+              </p>
+            </div>
+
+            {/* KPI 2: Contas a Receber em Aberto */}
+            <div className="p-5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  A Receber (Saldo Bruto)
+                </span>
+                {(fin?.overdueCount ?? 0) > 0 ? (
+                  <StatusBadge tone="rose" dot>
+                    {fin?.overdueCount} vencido(s)
+                  </StatusBadge>
+                ) : (
+                  <StatusBadge tone="emerald" dot>
+                    Em dia
+                  </StatusBadge>
+                )}
+              </div>
+              <p className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                {fmtCurrency(fin?.totalReceivable)}
+              </p>
+              <p className="text-xs text-muted-foreground tabular-nums">
+                Vencidos: {fmtCurrency(fin?.overdueAmount)}
+              </p>
+            </div>
+
+            {/* KPI 3: Contas a Pagar em Aberto */}
+            <div className="p-5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Repasses a Pagar
+                </span>
+                <StatusBadge tone="slate">
+                  {fin?.openPayablesCount ?? 0} em aberto
+                </StatusBadge>
+              </div>
+              <p className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                {fmtCurrency(fin?.totalPayable)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Líquido a repassar aos profissionais
+              </p>
+            </div>
+
+            {/* KPI 4: Taxa Administrativa do Mês */}
+            <div className="p-5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Taxa Administrativa (Mês)
+                </span>
+                <StatusBadge tone="emerald">Receita Líq.</StatusBadge>
+              </div>
+              <p className="text-2xl font-semibold tracking-tight text-primary tabular-nums">
+                {fmtCurrency(fin?.adminFees)}
+              </p>
+              <p className="text-xs text-muted-foreground tabular-nums">
+                Média fat. 6m: {fmtCurrency(fin?.avgLast6MonthsRevenue)}
+              </p>
+            </div>
           </div>
-        </div>
+        </FramePanel>
+      </Frame>
+
+      {/* Seção Principal em 2 Colunas: Atenção Financeira × Pendências Operacionais */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        {/* Coluna 1: Títulos Vencidos (Lista estilo Linear) */}
+        <Frame>
+          <FrameHeader>
+            <div>
+              <FrameTitle className="flex items-center gap-2">
+                <ShieldAlert className="size-4 text-rose-500" />
+                Títulos Vencidos (Prioridade)
+              </FrameTitle>
+              <FrameDescription>
+                Maiores atrasos em aberto no Contas a Receber
+              </FrameDescription>
+            </div>
+            <Link
+              href="/accountsreceivable"
+              className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
+            >
+              Abrir recebíveis <ArrowRight className="size-3" />
+            </Link>
+          </FrameHeader>
+
+          <FramePanel className="overflow-hidden">
+            {alerts?.topOverdue && alerts.topOverdue.length > 0 ? (
+              <LinearList>
+                {alerts.topOverdue.map((item) => {
+                  const tone =
+                    item.daysOverdue > 90
+                      ? "rose"
+                      : item.daysOverdue > 30
+                        ? "amber"
+                        : "sky";
+                  return (
+                    <LinearRow key={item.id}>
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-foreground truncate">
+                            {item.clientName}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                          <span>NFS-e #{item.document}</span>
+                          <span>·</span>
+                          <span>Emissão {formatUTCShortDate(item.dueDate)}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                        <StatusBadge tone={tone} className="tabular-nums">
+                          {item.daysOverdue}d atraso
+                        </StatusBadge>
+                        <span className="text-sm font-semibold text-foreground tabular-nums">
+                          {fmtCurrency(item.amount)}
+                        </span>
+                      </div>
+                    </LinearRow>
+                  );
+                })}
+              </LinearList>
+            ) : (
+              <EmptyState
+                icon={<CheckCircle2 className="size-5 text-emerald-500" />}
+                title="Nenhum título vencido"
+                description="Todos os recebíveis desta empresa estão em dia ou liquidados."
+              />
+            )}
+          </FramePanel>
+
+          <FrameFooter>
+            <span>
+              Total vencido:{" "}
+              <strong className="text-foreground tabular-nums">
+                {fmtCurrency(fin?.overdueAmount)}
+              </strong>{" "}
+              ({fin?.overdueCount ?? 0} títulos)
+            </span>
+            <Link
+              href="/analytics"
+              className="text-primary hover:underline font-medium"
+            >
+              Ver aging completo →
+            </Link>
+          </FrameFooter>
+        </Frame>
+
+        {/* Coluna 2: Pendências Operacionais & Fiscais (Lista estilo Linear) */}
+        <Frame>
+          <FrameHeader>
+            <div>
+              <FrameTitle className="flex items-center gap-2">
+                <AlertTriangle className="size-4 text-amber-500" />
+                Pendências Operacionais & Fiscais
+              </FrameTitle>
+              <FrameDescription>
+                Itens que precisam de conferência para manter a apuração limpa
+              </FrameDescription>
+            </div>
+          </FrameHeader>
+
+          <FramePanel className="overflow-hidden">
+            <LinearList>
+              {/* Notas Rejeitadas */}
+              <LinearRow>
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <FileWarning className="size-4 text-rose-500 shrink-0" />
+                    NFS-e rejeitadas pela Prefeitura
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Corrija e reenvie para gerar a nota e os títulos financeiros
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <StatusBadge
+                    tone={
+                      (alerts?.rejectedInvoicesCount ?? 0) > 0 ? "rose" : "emerald"
+                    }
+                    className="tabular-nums"
+                  >
+                    {alerts?.rejectedInvoicesCount ?? 0}
+                  </StatusBadge>
+                  <Link
+                    href="/invoices"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    Ver
+                  </Link>
+                </div>
+              </LinearRow>
+
+              {/* Notas em Rascunho */}
+              <LinearRow>
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <FileText className="size-4 text-muted-foreground shrink-0" />
+                    Rascunhos aguardando emissão
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Rascunhos não entram no faturamento nem nos impostos até autorizar
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <StatusBadge
+                    tone={
+                      (alerts?.draftInvoicesCount ?? 0) > 0 ? "slate" : "emerald"
+                    }
+                    className="tabular-nums"
+                  >
+                    {alerts?.draftInvoicesCount ?? 0}
+                  </StatusBadge>
+                  <Link
+                    href="/invoices"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    Ver
+                  </Link>
+                </div>
+              </LinearRow>
+
+              {/* Divergências de Retenção */}
+              <LinearRow>
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <Percent className="size-4 text-amber-500 shrink-0" />
+                    Divergências de retenção nas baixas
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Recebimentos onde o tomador reteve diferente do destacado na NFS-e
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <StatusBadge
+                    tone={
+                      (alerts?.retentionDivergenceCount ?? 0) > 0
+                        ? "amber"
+                        : "emerald"
+                    }
+                    className="tabular-nums"
+                  >
+                    {alerts?.retentionDivergenceCount ?? 0}
+                  </StatusBadge>
+                  <Link
+                    href="/accountsreceivable"
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    Conferir
+                  </Link>
+                </div>
+              </LinearRow>
+
+              {/* Certificados Digitais a Vencer */}
+              <LinearRow>
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-sm font-medium text-foreground flex items-center gap-2">
+                    <ShieldAlert className="size-4 text-sky-500 shrink-0" />
+                    Certificados digitais a vencer (30 dias)
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {alerts?.expiringCompanyCerts?.length ?? 0} da empresa (A1) ·{" "}
+                    {alerts?.expiringProfCerts?.length ?? 0} de profissionais
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <StatusBadge
+                    tone={totalExpiringCerts > 0 ? "amber" : "emerald"}
+                    className="tabular-nums"
+                  >
+                    {totalExpiringCerts}
+                  </StatusBadge>
+                  <Link
+                    href={
+                      (alerts?.expiringCompanyCerts?.length ?? 0) > 0
+                        ? "/companies"
+                        : "/professionals"
+                    }
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    Ver
+                  </Link>
+                </div>
+              </LinearRow>
+            </LinearList>
+          </FramePanel>
+
+          <FrameFooter>
+            <span>Gráficos, metas e rankings detalhados estão na página dedicada.</span>
+            <Link
+              href="/analytics"
+              className="text-primary hover:underline font-medium"
+            >
+              Ir para Analytics →
+            </Link>
+          </FrameFooter>
+        </Frame>
       </div>
-
-
-      {/* Cards Financeiros & Base Operacional */}
-      <FinancialCards data={financialData} />
-
-      {/* Seção de Gráficos de Desempenho e Meta */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Coluna Principal (2 terços): Gráfico Horizontal Único */}
-        <div className="lg:col-span-2 space-y-6">
-          <MonthlyChart companyId={selectedCompany?.id} />
-        </div>
-
-        {/* Coluna Lateral (1 terça): Meta de Receita & Retenções Impostos */}
-        <div className="flex flex-col gap-6">
-          <RevenueGoalCard invoices={invoicesData} />
-        </div>
-      </div>
-
-      {/* Faixas de Vencimento de Contas a Receber em Aberto (Aging Report) */}
-      <AgingReceivablesCard data={receivablesData} />
     </div>
   );
 }
-
-

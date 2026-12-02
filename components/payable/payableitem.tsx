@@ -1,24 +1,37 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DollarSign, History, Lock, UserCheck, Calendar, FileText, Trash2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { StatusBadge } from "@/components/coss/status-badge";
+import { LinearRow } from "@/components/coss/linear-list";
+import {
+  DollarSign,
+  History,
+  Lock,
+  Calendar,
+  Building2,
+  CheckCircle2,
+  Clock,
+} from "lucide-react";
 import { formatDate, toBRLDecimal } from "@/lib/utils";
 import { AccountsPayable } from "@/src/types/payment";
-import { Checkbox } from "@/components/ui/checkbox";
+
+type BadgeTone = "emerald" | "amber" | "rose" | "sky" | "slate";
+
+export interface PayableCalculated {
+  receivableStatus: "pending" | "partially_paid" | "paid";
+  isAuthorizedForPayout: boolean;
+  totalPaid: number;
+  totalDiscount: number;
+  remainingAmount: number;
+}
 
 interface PayableItemProps {
   acc: AccountsPayable;
-  calculated: {
-    receivableStatus: "pending" | "partially_paid" | "paid";
-    totalPaid: number;
-    totalDiscount: number;
-    remainingAmount: number;
-  };
+  calculated: PayableCalculated;
   role: string;
-  statusConfig: any;
+  status: { label: string; tone: BadgeTone };
   onOpenPayment: (acc: AccountsPayable) => void;
   onOpenHistory: (acc: AccountsPayable) => void;
   isSelected?: boolean;
@@ -28,134 +41,163 @@ interface PayableItemProps {
 function PayableItemComponent({
   acc,
   calculated,
-  statusConfig,
+  status,
   role,
   onOpenPayment,
   onOpenHistory,
   isSelected = false,
   onToggleSelect,
 }: PayableItemProps) {
-  const { receivableStatus, totalPaid, totalDiscount, remainingAmount } = calculated;
-
-  const receivable = acc.invoice?.accounts_receivable;
-  const status = statusConfig[acc.status] || {
-    label: "Desconhecido",
-    color: "bg-secondary text-muted-foreground border-border",
-  };
+  const {
+    receivableStatus,
+    isAuthorizedForPayout,
+    totalPaid,
+    totalDiscount,
+    remainingAmount,
+  } = calculated;
+  const hasReceivable = Boolean(acc.invoice?.accounts_receivable);
 
   return (
-    <Card
-      className={`bg-card py-0 border transition-all duration-200 rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl hover:-translate-y-0.5 ${isSelected ? "border-primary/60 ring-2 ring-primary/20 bg-card/95" : "border-border/40"
-        }`}
+    <LinearRow
+      interactive={false}
+      className={isSelected ? "bg-primary/5" : undefined}
     >
-      <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        {/* Checkbox de seleção */}
-        <div className="flex items-center self-start sm:self-center pt-1 sm:pt-0">
+      {/* Checkbox + Conteúdo em 2 linhas */}
+      <div className="flex items-start gap-3 min-w-0 flex-1">
+        <div className="pt-1 shrink-0">
           <Checkbox
             checked={isSelected}
             onCheckedChange={() => {
               if (acc.id) onToggleSelect?.(acc.id);
             }}
             aria-label={`Selecionar conta #${acc.document}`}
-            className="data-[state=checked]:bg-sidebar-primary data-[state=checked]:border-sidebar-primary border-muted-foreground/40 rounded-md h-5 w-5 cursor-pointer"
+            className="cursor-pointer"
           />
         </div>
 
-        <div className="flex-1 min-w-0 space-y-2 w-full">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-2.5">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground font-mono">
-              <span className="inline-flex items-center gap-1 font-bold text-primary bg-secondary px-2 py-0.5 rounded border border-border">
-                <FileText className="w-3.5 h-3.5" /> NFS-e #{acc.document}
-              </span>
-              <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-muted-foreground" /> Emissão: {formatDate(acc.due_date)}
-              </span>
-              {acc.client_name && (
-                <span className="truncate text-ellipsis text-foreground font-semibold">
-                  • {acc.client_name}
-                </span>
-              )}
-            </div>
-
-            <Badge className={`${status.color} border px-3 py-0.5 rounded-full text-[11px] font-semibold`}>
-              {status.label}
-            </Badge>
-          </div>
-
-          <div className="flex items-center gap-2.5 pt-1">
-            {receivable && (
-              <span
-                className={`w-2.5 h-2.5 rounded-full shrink-0 ${receivableStatus === "paid"
-                  ? "bg-emerald-500 shadow-sm shadow-emerald-500/50"
-                  : receivableStatus === "partially_paid"
-                    ? "bg-amber-500 shadow-sm shadow-amber-500/50"
-                    : "bg-rose-500 shadow-sm shadow-rose-500/50"
-                  }`}
-                title={`Status do Recebimento do Cliente: ${receivableStatus === "paid"
-                  ? "Recebido"
-                  : receivableStatus === "partially_paid"
-                    ? "Parcialmente Recebido"
-                    : "Pendente de Recebimento"
-                  }`}
-              />
-            )}
-            <h3 className="font-bold text-foreground text-sm sm:text-base flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-primary shrink-0" />
+        <div className="min-w-0 flex-1 space-y-1.5">
+          {/* Linha 1: NFS-e + Profissional + Badges */}
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge tone="slate" className="tabular-nums">
+              NFS-e #{acc.document}
+            </StatusBadge>
+            <span
+              className="text-sm font-semibold text-foreground truncate"
+              title={acc.professional_name}
+            >
               {acc.professional_name}
-            </h3>
-          </div>
+            </span>
+            <StatusBadge tone={status.tone} dot>
+              {status.label}
+            </StatusBadge>
 
-          <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 font-mono">
-            <div>
-              Total Repasse: <strong className="text-foreground font-bold">R$ {toBRLDecimal(acc.amount.toFixed(2))}</strong>
-            </div>
-            <span className="text-border">|</span>
-            <div className="text-emerald-400">
-              Pago: <strong>R$ {toBRLDecimal(totalPaid.toFixed(2))}</strong>
-            </div>
-            <span className="text-border">|</span>
-            <div className="text-sky-400">
-              Descontos: <strong>R$ {toBRLDecimal(totalDiscount.toFixed(2))}</strong>
-            </div>
-            <span className="text-border">|</span>
-            <div className="text-rose-400">
-              Restante: <strong>R$ {toBRLDecimal(remainingAmount.toFixed(2))}</strong>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-row sm:flex-col items-center sm:items-stretch gap-2.5 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
-          <Button
-            onClick={() => onOpenPayment(acc)}
-            disabled={acc.status === "paid" || role !== "admin"}
-            className={
-              acc.status === "paid"
-                ? "h-10 bg-secondary text-muted-foreground border border-border cursor-not-allowed rounded-xl text-xs sm:text-sm font-semibold flex-1 sm:w-28"
-                : "h-10 bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold rounded-xl text-xs sm:text-sm shadow-md border-none flex-1 sm:w-28"
-            }
-          >
-            {acc.status === "paid" ? (
-              <>
-                <Lock className="w-4 h-4 mr-1.5" /> Pago
-              </>
-            ) : (
-              <>
-                <DollarSign className="w-4 h-4 mr-1.5 stroke-[3]" /> Pagar
-              </>
+            {hasReceivable && isAuthorizedForPayout && (
+              <StatusBadge
+                tone="emerald"
+                title="Recebível do cliente já baixado — repasse autorizado para o profissional"
+              >
+                <CheckCircle2 className="size-3 mr-1" />
+                {receivableStatus === "paid"
+                  ? "Repasse Autorizado"
+                  : "Receb. Parcial"}
+              </StatusBadge>
             )}
-          </Button>
 
-          <Button
-            variant="outline"
-            onClick={() => onOpenHistory(acc)}
-            className="h-10 bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs sm:text-sm font-semibold flex-1 sm:w-28"
-          >
-            <History className="w-4 h-4 mr-1.5" />
-            Histórico
-          </Button>
+            {hasReceivable &&
+              !isAuthorizedForPayout &&
+              acc.status !== "paid" &&
+              acc.status !== "cancelled" && (
+                <StatusBadge
+                  tone="rose"
+                  title="Aguardando baixa do Contas a Receber do cliente"
+                >
+                  <Clock className="size-3 mr-1" />
+                  Aguard. Cliente
+                </StatusBadge>
+              )}
+          </div>
+
+          {/* Linha 2: Data + Tomador + Valores */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="size-3 text-muted-foreground" />
+              {formatDate(acc.due_date)}
+            </span>
+            {acc.client_name && (
+              <span
+                className="inline-flex items-center gap-1 truncate max-w-[220px]"
+                title={acc.client_name}
+              >
+                <Building2 className="size-3 text-muted-foreground shrink-0" />
+                <span className="truncate text-foreground/90 font-medium">
+                  {acc.client_name}
+                </span>
+              </span>
+            )}
+            <span>
+              Repasse:{" "}
+              <strong className="text-foreground">
+                R$ {toBRLDecimal(acc.amount.toFixed(2))}
+              </strong>
+            </span>
+            <span className="text-emerald-600 dark:text-emerald-400">
+              Pago: <strong>R$ {toBRLDecimal(totalPaid.toFixed(2))}</strong>
+            </span>
+            {totalDiscount > 0 && (
+              <span className="text-sky-600 dark:text-sky-400">
+                Desc:{" "}
+                <strong>R$ {toBRLDecimal(totalDiscount.toFixed(2))}</strong>
+              </span>
+            )}
+            <span
+              className={
+                remainingAmount > 0
+                  ? "text-rose-600 dark:text-rose-400"
+                  : "text-muted-foreground"
+              }
+            >
+              Restante:{" "}
+              <strong>R$ {toBRLDecimal(remainingAmount.toFixed(2))}</strong>
+            </span>
+          </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+
+      {/* Ações */}
+      <div className="flex items-center justify-end gap-1.5 shrink-0">
+        <Button
+          type="button"
+          size="sm"
+          variant={acc.status === "paid" ? "outline" : "default"}
+          onClick={() => onOpenPayment(acc)}
+          disabled={acc.status === "paid" || role !== "admin"}
+          className="h-8 px-2.5 rounded-lg text-xs font-medium"
+        >
+          {acc.status === "paid" ? (
+            <>
+              <Lock className="size-3.5 mr-1.5" />
+              Pago
+            </>
+          ) : (
+            <>
+              <DollarSign className="size-3.5 mr-1" />
+              Pagar
+            </>
+          )}
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onOpenHistory(acc)}
+          className="h-8 px-2.5 rounded-lg text-xs border-border bg-background hover:bg-muted text-foreground"
+        >
+          <History className="size-3.5 mr-1.5 text-muted-foreground" />
+          Histórico
+        </Button>
+      </div>
+    </LinearRow>
   );
 }
 
@@ -165,6 +207,7 @@ export const PayableItem = React.memo(
     return (
       prev.acc === next.acc &&
       prev.calculated === next.calculated &&
+      prev.status === next.status &&
       prev.isSelected === next.isSelected &&
       prev.role === next.role
     );

@@ -1,11 +1,16 @@
 "use client";
 
-import InvoiceDetails from "@/components/invoices/invoicedetails";
-import InvoiceFilters from "@/components/invoices/invoicefilters";
-import InvoiceForm from "@/components/invoices/invoiceform";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useDeferredValue,
+} from "react";
+import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import InvoiceItem from "@/components/invoices/invoiceitem";
 import XmlImportModal from "@/components/invoices/xmlimportmodal";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,31 +22,100 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDate } from "@/lib/utils";
-import { Client } from "@/src/types/client";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { Group, Toolbar, ToolbarGroup } from "@/components/coss/group";
+import { PageHeader } from "@/components/coss/page-header";
+import { EmptyState, LinearList } from "@/components/coss/linear-list";
+import { formatDate, round2, toBRLDecimal } from "@/lib/utils";
 import { Company } from "@/src/types/company";
-import { Service } from "@/src/types/entities";
 import { Invoice } from "@/src/types/invoice";
 import { Professional } from "@/src/types/professional";
-import { AlertTriangle, ArrowDownFromLine, FileCode2, FileText, Loader2, Plus, ReceiptText, XCircle } from "lucide-react";
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { createPortal } from "react-dom";
+import {
+  AlertTriangle,
+  ArrowDownFromLine,
+  Building2,
+  ChevronLeft,
+  ChevronRight,
+  FileCode2,
+  FileText,
+  Loader2,
+  Plus,
+  RotateCcw,
+  Search,
+  XCircle,
+} from "lucide-react";
 import { toast } from "sonner";
 
+type FiscalFilter = "all" | "authorized" | "draft" | "rejected" | "cancelled";
+
+function toIsoDate(d: Date) {
+  return d.toISOString().split("T")[0];
+}
+
+function toDateKey(dateString?: string | null) {
+  if (!dateString) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return dateString;
+  const d = new Date(dateString);
+  if (isNaN(d.getTime())) return "";
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 export default function InvoicesPage() {
+  const router = useRouter();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [professionals, setProfessionals] = useState<Professional[]>([]);
+  const [company, setCompany] = useState<Company | null>(null);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(
+    null
+  );
   const [isLoading, setIsLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
+
+  // Filtros & Paginação
+  const [inputValue, setInputValue] = useState("");
+  const deferredSearch = useDeferredValue(inputValue);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [showAllHistory, setShowAllHistory] = useState(false);
+  const [fiscalFilter, setFiscalFilter] = useState<FiscalFilter>("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
+
+  // Modais e estados fiscais
   const [showXmlImport, setShowXmlImport] = useState(false);
-  const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
   const [deletingInvoice, setDeletingInvoice] = useState<Invoice | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [emittingInvoiceId, setEmittingInvoiceId] = useState<string | null>(null);
-  const [cancellingInvoice, setCancellingInvoice] = useState<Invoice | null>(null);
+  const [emittingInvoiceId, setEmittingInvoiceId] = useState<string | null>(
+    null
+  );
+  const [cancellingInvoice, setCancellingInvoice] = useState<Invoice | null>(
+    null
+  );
   const [cancelReasonCode, setCancelReasonCode] = useState<string>("1");
   const [cancelReasonText, setCancelReasonText] = useState<string>("");
   const [isCancelling, setIsCancelling] = useState(false);
@@ -50,7 +124,9 @@ export default function InvoicesPage() {
     title: string;
     subtitle?: string;
   }>({ active: false, title: "" });
-  const isBlocking = busyOverlay.active || Boolean(emittingInvoiceId) || isCancelling;
+
+  const isBlocking =
+    busyOverlay.active || Boolean(emittingInvoiceId) || isCancelling;
 
   useEffect(() => {
     if (!isBlocking) return;
@@ -65,34 +141,55 @@ export default function InvoicesPage() {
       window.removeEventListener("keydown", blockEscape, { capture: true });
     };
   }, [isBlocking]);
-  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
-  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
-  const [clients, setClients] = useState<Client[]>([]);
-  const [professionals, setProfessionals] = useState<Professional[]>([]);
-  const [services, setServices] = useState<Service[]>([]);
-  const [activeFilters, setActiveFilters] = useState<any>(null);
-  const [company, setCompany] = useState<Company | null>(null);
-  const memoProfessionals = useMemo(() => professionals, [professionals]);
-  const memoCompany = useMemo(() => company, [company]);
 
-  const loadData = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const companyId = localStorage.getItem("selectedCompanyId");
+  // Carrega dados auxiliares (company + professionals) apenas 1 vez por empresa
+  useEffect(() => {
+    const companyId = localStorage.getItem("selectedCompanyId");
+    if (!companyId) return;
+    setSelectedCompanyId(companyId);
 
-      if (companyId) {
+    Promise.all([
+      fetch(`/api/invoice/professionals?companyId=${companyId}`).then((r) =>
+        r.json()
+      ),
+      fetch(`/api/companies`).then((r) => r.json()),
+    ])
+      .then(([profData, compData]) => {
+        setProfessionals(Array.isArray(profData) ? profData : []);
+        const found = (Array.isArray(compData) ? compData : []).find(
+          (c: Company) => c.id === companyId
+        );
+        setCompany(found || null);
+      })
+      .catch((err) => {
+        console.error("Erro ao carregar dados auxiliares de NFS-e:", err);
+      });
+  }, []);
+
+  const loadInvoices = useCallback(
+    async (start?: string, end?: string, all?: boolean) => {
+      setIsLoading(true);
+      try {
+        const companyId = localStorage.getItem("selectedCompanyId");
         setSelectedCompanyId(companyId);
 
-        const [professionalsData, servicesData, companyData, invoicesData, clientsData] =
-          await Promise.all([
-            fetch(`/api/invoice/professionals?companyId=${companyId}`).then((res) => res.json()),
-            fetch(`/api/services`).then((res) => res.json()),
-            fetch(`/api/companies`).then((res) => res.json()),
-            fetch(`/api/invoice?companyId=${companyId}`).then((res) => res.json()),
-            fetch(`/api/invoice/clients?companyId=${companyId}`).then((res) => res.json()),
-          ]);
+        if (!companyId) {
+          setInvoices([]);
+          setIsLoading(false);
+          return;
+        }
 
-        const companyFiltered = (companyData as Company[]).find((c) => c.id === companyId);
+        const params = new URLSearchParams({ companyId });
+        if (all) {
+          params.set("all", "true");
+        } else {
+          if (start) params.set("startDate", start);
+          if (end) params.set("endDate", end);
+        }
+
+        const res = await fetch(`/api/invoice?${params.toString()}`);
+        if (!res.ok) throw new Error("Erro ao carregar notas fiscais.");
+        const invoicesData: Invoice[] = await res.json();
 
         const parseInvoiceNumber = (num?: string | null): bigint | null => {
           const clean = (num || "").trim();
@@ -102,156 +199,168 @@ export default function InvoicesPage() {
           return null;
         };
 
-        const sortedInvoices = [...(invoicesData as Invoice[])].sort((a, b) => {
+        const sortedInvoices = [
+          ...(Array.isArray(invoicesData) ? invoicesData : []),
+        ].sort((a, b) => {
           const na = parseInvoiceNumber(a.invoice_number);
           const nb = parseInvoiceNumber(b.invoice_number);
 
           if (na !== null && nb !== null) {
             if (nb !== na) return nb > na ? 1 : -1;
           } else if (na === null && nb !== null) {
-            // Mantém rascunhos (sem número oficial ainda) no topo para fácil acesso
             return -1;
           } else if (na !== null && nb === null) {
             return 1;
           }
 
-          return new Date(b.issue_date).getTime() - new Date(a.issue_date).getTime();
+          return (
+            new Date(b.issue_date).getTime() - new Date(a.issue_date).getTime()
+          );
         });
 
         setInvoices(sortedInvoices);
-        setClients(clientsData as Client[]);
-        setProfessionals(professionalsData as Professional[]);
-        setServices(servicesData as Service[]);
-        setCompany(companyFiltered as Company);
-      } else {
+      } catch (error) {
+        console.error("Erro ao carregar notas fiscais:", error);
+        toast.error("Erro ao carregar notas fiscais.");
         setInvoices([]);
-        setClients([]);
-        setProfessionals([]);
-        setServices([]);
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      console.error("Error loading data:", error);
-    }
-    setIsLoading(false);
-  }, []);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  const applyFilter = useCallback((data: Invoice[], filters: any) => {
-    let filtered = [...data];
-
-    const toDateKey = (dateString: string) => {
-      if (!dateString) return "";
-      // Se já estiver no formato YYYY-MM-DD (input type="date"), usa direto sem deslocamento de fuso
-      if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return dateString;
-      const d = new Date(dateString);
-      if (isNaN(d.getTime())) return "";
-      const y = d.getUTCFullYear();
-      const m = String(d.getUTCMonth() + 1).padStart(2, "0");
-      const day = String(d.getUTCDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    };
-
-    if (filters.invoice_number) {
-      filtered = filtered.filter((invoice) =>
-        invoice.invoice_number?.toLowerCase().includes(filters.invoice_number.toLowerCase())
-      );
-    }
-
-    if (filters.client_name) {
-      filtered = filtered.filter((invoice) =>
-        invoice?.client?.name.toLowerCase().includes(filters.client_name.toLowerCase())
-      );
-    }
-
-    if (filters.start_date) {
-      const start = toDateKey(filters.start_date);
-      filtered = filtered.filter((invoice) => toDateKey(invoice.issue_date) >= start);
-    }
-
-    if (filters.end_date) {
-      const end = toDateKey(filters.end_date);
-      filtered = filtered.filter((invoice) => toDateKey(invoice.issue_date) <= end);
-    }
-
-    if (filters.status && filters.status !== "all") {
-      filtered = filtered.filter((invoice) => invoice.status === filters.status);
-    }
-
-    if (filters.total_amount) {
-      filtered = filtered.filter((invoice) => invoice.total_amount === filters.total_amount);
-    }
-
-    return filtered;
-  }, []);
-
-  const filteredInvoices = useMemo(() => {
-    if (!activeFilters) return invoices;
-    return applyFilter(invoices, activeFilters);
-  }, [invoices, activeFilters, applyFilter]);
-
-  const handleFilter = useCallback(
-    (filters: any) => {
-      setActiveFilters(filters);
     },
-    [setActiveFilters]
+    []
   );
 
-  const handleSave = async (invoiceData: Partial<Invoice>) => {
-    try {
-      const dataToSave = {
-        ...invoiceData,
-        companyId: selectedCompanyId,
+  useEffect(() => {
+    loadInvoices(startDate, endDate, showAllHistory);
+  }, [loadInvoices, startDate, endDate, showAllHistory]);
+
+  // Pré-processamento de busca
+  const processedInvoices = useMemo(() => {
+    return invoices.map((inv) => {
+      const profNames = (inv.service_items || [])
+        .map((s) => s.professional_name)
+        .filter(Boolean)
+        .join(" ");
+      return {
+        inv,
+        _search: [inv.invoice_number, inv.client?.name, profNames, inv.service_code]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase(),
+        _amountStr: (inv.total_amount ?? 0).toFixed(2),
+        _dateKey: toDateKey(inv.issue_date),
       };
+    });
+  }, [invoices]);
 
-      const res = editingInvoice
-        ? await fetch(`/api/invoice/${editingInvoice.id}`, {
-            method: "PUT",
-            body: JSON.stringify(dataToSave),
-            headers: { "Content-Type": "application/json" },
-          })
-        : await fetch(`/api/invoice`, {
-            method: "POST",
-            body: JSON.stringify(dataToSave),
-            headers: { "Content-Type": "application/json" },
-          });
+  // Contadores por categoria fiscal
+  const counts = useMemo(() => {
+    let authorized = 0;
+    let draft = 0;
+    let rejected = 0;
+    let cancelled = 0;
 
-      const payload = await res.json();
-      if (!res.ok) {
-        throw new Error(payload?.error || "Erro ao salvar nota fiscal");
-      }
-
-      await loadData();
-
-      const fiscalResult = payload?.fiscal_result;
-      if (fiscalResult) {
-        if (fiscalResult.fiscalStatus === "authorized") {
-          toast.success(
-            `NFS-e #${fiscalResult.nfseNumber} autorizada pela Prefeitura! Contas a Receber e Pagar geradas.`
-          );
-        } else if (fiscalResult.fiscalStatus === "rejected") {
-          toast.error(
-            `Nota salva como REJEITADA (sem gerar AR/AP): ${fiscalResult.rejectionMessage || "Verifique os dados e clique em Reenviar."}`,
-            { duration: 9000 }
-          );
-        } else if (fiscalResult.fiscalStatus === "draft") {
-          toast.success("Rascunho salvo com sucesso (sem gerar AR/AP).");
-        }
+    for (const { inv } of processedInvoices) {
+      if (inv.status === "cancelada" || inv.fiscal_status === "cancelled") {
+        cancelled += 1;
+      } else if (inv.fiscal_status === "draft") {
+        draft += 1;
+      } else if (inv.fiscal_status === "rejected") {
+        rejected += 1;
       } else {
-        toast.success(
-          `Nota Fiscal de serviço ${editingInvoice ? "atualizada" : "salva"} com sucesso!`
-        );
+        authorized += 1;
       }
-
-      setShowForm(false);
-      setEditingInvoice(null);
-    } catch (err: any) {
-      console.error(err);
-      toast.error(err?.message || "Erro ao salvar nota fiscal.");
     }
-  };
+
+    return {
+      all: processedInvoices.length,
+      authorized,
+      draft,
+      rejected,
+      cancelled,
+    };
+  }, [processedInvoices]);
+
+  const filteredInvoices = useMemo(() => {
+    const term = deferredSearch.trim().toLowerCase();
+    const normalizedAmount = term.replace(",", ".");
+
+    return processedInvoices
+      .filter(({ inv, _search, _amountStr, _dateKey }) => {
+        const isCancelled =
+          inv.status === "cancelada" || inv.fiscal_status === "cancelled";
+        const isDraft = inv.fiscal_status === "draft";
+        const isRejected = inv.fiscal_status === "rejected";
+        const isAuthorized = !isCancelled && !isDraft && !isRejected;
+
+        if (fiscalFilter === "authorized" && !isAuthorized) return false;
+        if (fiscalFilter === "draft" && !isDraft) return false;
+        if (fiscalFilter === "rejected" && !isRejected) return false;
+        if (fiscalFilter === "cancelled" && !isCancelled) return false;
+
+        if (term && !_search.includes(term) && !_amountStr.includes(normalizedAmount)) {
+          return false;
+        }
+
+        if (!showAllHistory) {
+          if (startDate && _dateKey < startDate) return false;
+          if (endDate && _dateKey > endDate) return false;
+        }
+
+        return true;
+      })
+      .map((item) => item.inv);
+  }, [
+    processedInvoices,
+    deferredSearch,
+    fiscalFilter,
+    startDate,
+    endDate,
+    showAllHistory,
+  ]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [deferredSearch, fiscalFilter, startDate, endDate, showAllHistory, pageSize]);
+
+  // KPIs
+  const kpis = useMemo(() => {
+    let validTotal = 0;
+    let validCount = 0;
+    let draftRejectedCount = 0;
+    let cancelledCount = 0;
+
+    for (const inv of filteredInvoices) {
+      const isCancelled =
+        inv.status === "cancelada" || inv.fiscal_status === "cancelled";
+      const isDraftOrRejected =
+        inv.fiscal_status === "draft" || inv.fiscal_status === "rejected";
+
+      if (isCancelled) {
+        cancelledCount += 1;
+      } else if (isDraftOrRejected) {
+        draftRejectedCount += 1;
+      } else {
+        validCount += 1;
+        validTotal += Number(inv.total_amount || 0);
+      }
+    }
+
+    return {
+      validTotal: round2(validTotal),
+      validCount,
+      draftRejectedCount,
+      cancelledCount,
+    };
+  }, [filteredInvoices]);
+
+  // Paginação
+  const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedInvoices = useMemo(() => {
+    const startIdx = (safePage - 1) * pageSize;
+    return filteredInvoices.slice(startIdx, startIdx + pageSize);
+  }, [filteredInvoices, safePage, pageSize]);
 
   const handleEmitInvoice = useCallback(
     async (invoice: Invoice) => {
@@ -268,10 +377,12 @@ export default function InvoicesPage() {
         });
         const data = await res.json();
         if (!res.ok) {
-          throw new Error(data?.error || "Erro ao transmitir NFS-e à Prefeitura.");
+          throw new Error(
+            data?.error || "Erro ao transmitir NFS-e à Prefeitura."
+          );
         }
 
-        await loadData();
+        await loadInvoices(startDate, endDate, showAllHistory);
 
         if (data.fiscalStatus === "authorized") {
           toast.success(
@@ -279,7 +390,9 @@ export default function InvoicesPage() {
           );
         } else {
           toast.error(
-            `Rejeitada pela Prefeitura: ${data.rejectionMessage || "Verifique os dados e tente novamente."}`,
+            `Rejeitada pela Prefeitura: ${
+              data.rejectionMessage || "Verifique os dados e tente novamente."
+            }`,
             { duration: 9000 }
           );
         }
@@ -291,7 +404,7 @@ export default function InvoicesPage() {
         setBusyOverlay({ active: false, title: "" });
       }
     },
-    [loadData]
+    [loadInvoices, startDate, endDate, showAllHistory]
   );
 
   const handleOpenCancelModal = useCallback((invoice: Invoice) => {
@@ -303,20 +416,25 @@ export default function InvoicesPage() {
   const handleConfirmCancel = async () => {
     if (!cancellingInvoice) return;
     if (cancelReasonText.trim().length < 5) {
-      toast.error("Informe uma justificativa de cancelamento (mínimo 5 caracteres).");
+      toast.error(
+        "Informe uma justificativa de cancelamento (mínimo 5 caracteres)."
+      );
       return;
     }
 
     setIsCancelling(true);
     try {
-      const res = await fetch(`/api/invoice/${cancellingInvoice.id}/cancel-nfse`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          reasonCode: cancelReasonCode,
-          reasonText: cancelReasonText.trim(),
-        }),
-      });
+      const res = await fetch(
+        `/api/invoice/${cancellingInvoice.id}/cancel-nfse`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            reasonCode: cancelReasonCode,
+            reasonText: cancelReasonText.trim(),
+          }),
+        }
+      );
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data?.error || "Erro ao cancelar NFS-e.");
@@ -325,7 +443,7 @@ export default function InvoicesPage() {
       toast.success(data.message || "NFS-e cancelada com sucesso!");
       setCancellingInvoice(null);
       setCancelReasonText("");
-      await loadData();
+      await loadInvoices(startDate, endDate, showAllHistory);
     } catch (err: any) {
       console.error("Erro ao cancelar NFS-e:", err);
       toast.error(err?.message || "Erro ao cancelar NFS-e.");
@@ -334,38 +452,12 @@ export default function InvoicesPage() {
     }
   };
 
-  const handleView = useCallback(async (id: string) => {
-    try {
-      const res = await fetch(`/api/invoice/${id}`);
-      if (!res.ok) throw new Error("Erro ao buscar invoice");
-      const data: Invoice = await res.json();
-      setSelectedInvoice(data);
-    } catch (err) {
-      console.error(err);
-    }
-  }, []);
-
-  const handleNew = () => {
-    setEditingInvoice(null);
-    setShowForm(true);
-  };
-
-  if (!selectedCompanyId && !isLoading) {
-    return (
-      <div className="p-8">
-        <Alert className="bg-card border-border text-foreground rounded-2xl">
-          <AlertDescription className="text-xs font-semibold text-muted-foreground">
-            Por favor, selecione uma empresa no menu lateral para gerenciar as notas fiscais.
-          </AlertDescription>
-        </Alert>
-      </div>
-    );
-  }
-
-  const handleEdit = useCallback((invoice: Invoice) => {
-    setEditingInvoice(invoice);
-    setShowForm(true);
-  }, []);
+  const handleEdit = useCallback(
+    (invoice: Invoice) => {
+      router.push(`/invoices/${invoice.id}/edit`);
+    },
+    [router]
+  );
 
   const handleDeleteInvoice = async () => {
     if (!deletingInvoice) return;
@@ -376,18 +468,39 @@ export default function InvoicesPage() {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erro ao excluir nota fiscal");
+      if (!res.ok)
+        throw new Error(data.error || "Erro ao excluir nota fiscal");
 
       toast.success("Nota fiscal e suas dependências excluídas com sucesso!");
-      setInvoices((prev) => prev.filter((inv) => inv.id !== deletingInvoice.id));
+      setInvoices((prev) =>
+        prev.filter((inv) => inv.id !== deletingInvoice.id)
+      );
       setDeletingInvoice(null);
-      await loadData();
+      await loadInvoices(startDate, endDate, showAllHistory);
     } catch (err: any) {
       console.error("Erro ao excluir nota fiscal:", err);
       toast.error(err.message || "Erro ao excluir nota fiscal.");
     } finally {
       setIsDeleting(false);
     }
+  };
+
+  const applyPeriodPreset = (monthsBack: number) => {
+    setShowAllHistory(false);
+    const now = new Date();
+    const start = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsBack, 1)
+    );
+    setStartDate(toIsoDate(start));
+    setEndDate(toIsoDate(now));
+  };
+
+  const handleClear = () => {
+    setInputValue("");
+    setStartDate("");
+    setEndDate("");
+    setShowAllHistory(false);
+    setFiscalFilter("all");
   };
 
   const exportToCSV = () => {
@@ -442,9 +555,14 @@ export default function InvoicesPage() {
       inv.service_location,
     ]);
 
-    const csvContent = [headers.join(";"), ...rows.map((r) => r.join(";"))].join("\n");
+    const csvContent = [
+      headers.join(";"),
+      ...rows.map((r) => r.join(";")),
+    ].join("\n");
 
-    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -452,262 +570,421 @@ export default function InvoicesPage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
+  if (!selectedCompanyId && !isLoading) {
+    return (
+      <div className="py-10">
+        <Frame>
+          <FramePanel>
+            <EmptyState
+              icon={<Building2 className="size-5" />}
+              title="Nenhuma empresa selecionada"
+              description="Selecione uma empresa na barra superior para gerenciar as notas fiscais."
+            />
+          </FramePanel>
+        </Frame>
+      </div>
+    );
+  }
+
+  const startIndex =
+    filteredInvoices.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const endIndex = Math.min(safePage * pageSize, filteredInvoices.length);
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10 font-sans text-foreground">
-      {/* Executive Header Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[var(--banner-from)] via-[var(--banner-via)] to-[var(--banner-to)] border border-[var(--banner-border)] px-6 py-5 rounded-2xl shadow-md">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sidebar-primary/10 border border-sidebar-primary/20 text-sidebar-primary text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-sidebar-primary animate-pulse" />
-              Faturamento & NFS-e Hospitalar
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              <FileText className="w-6 h-6 text-sidebar-primary" />
-              Notas Fiscais de Serviço (NFS-e)
-            </h1>
-            <p className="text-muted-foreground text-xs md:text-sm">
-              Gerencie a emissão, retenções tributárias e acompanhamento de NFS-e da empresa
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-6 pb-10">
+      <PageHeader
+        eyebrow="Cadastros & Operacional"
+        title="Notas Fiscais de Serviço (NFS-e)"
+        description="Emita, importe XML, acompanhe autorizações na Prefeitura e gerencie retenções tributárias e rateio por profissional."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
             <Button
+              type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setShowXmlImport(true)}
               disabled={!selectedCompanyId}
-              className="bg-emerald-700/90 hover:bg-emerald-700 text-white hover:scale-105 transition-all duration-200 border-border rounded-xl text-xs font-semibold"
+              className="h-9 rounded-lg text-xs font-medium"
             >
-              <FileCode2 className="w-4 h-4 mr-2" />
+              <FileCode2 className="size-4 mr-1.5 text-primary" />
               Importar XML
             </Button>
             <Button
+              type="button"
+              variant="outline"
+              size="sm"
               onClick={exportToCSV}
-              className="bg-cyan-800/80 hover:bg-cyan-800 text-white hover:scale-105 transition-all duration-200 border-border rounded-xl text-xs font-semibold"
+              className="h-9 rounded-lg text-xs font-medium"
             >
-              <ArrowDownFromLine className="w-4 h-4 mr-2" />
+              <ArrowDownFromLine className="size-4 mr-1.5 text-muted-foreground" />
               Exportar CSV
             </Button>
             <Button
-              onClick={handleNew}
+              type="button"
+              size="sm"
+              onClick={() => router.push("/invoices/new")}
               disabled={!selectedCompanyId}
-              className="bg-sidebar-primary hover:bg-sidebar-primary/90 text-primary-foreground font-bold px-5 py-2.5 rounded-xl shadow-md transition-all duration-200 hover:scale-105 border-none text-xs"
+              className="h-9 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 text-xs shadow-2xs"
             >
-              <Plus className="w-4 h-4 mr-2 stroke-[3]" />
+              <Plus className="size-4 mr-1.5" />
               Emitir NFS-e
             </Button>
+          </div>
+        }
+      />
+
+      {/* KPIs em Frame */}
+      <Frame>
+        <FramePanel className="overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-border">
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Faturamento Válido (Período)
+              </span>
+              <p className="text-xl sm:text-2xl font-semibold text-foreground tabular-nums">
+                R$ {toBRLDecimal(kpis.validTotal.toFixed(2))}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Autorizadas / Regulares
+              </span>
+              <p className="text-xl sm:text-2xl font-semibold text-primary tabular-nums">
+                {kpis.validCount}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Rascunhos / Rejeitadas
+              </span>
+              <p
+                className={`text-xl sm:text-2xl font-semibold tabular-nums ${
+                  kpis.draftRejectedCount > 0
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {kpis.draftRejectedCount}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">Canceladas</span>
+              <p className="text-xl sm:text-2xl font-semibold text-muted-foreground tabular-nums">
+                {kpis.cancelledCount}
+              </p>
+            </div>
+          </div>
+        </FramePanel>
+      </Frame>
+
+      {/* Toolbar de Busca, Período e Status */}
+      <div className="space-y-3">
+        <Toolbar className="justify-between">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nº NFS-e, cliente, profissional, serviço ou valor..."
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              className="pl-9 h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-xs"
+            />
+          </div>
+
+          <ToolbarGroup>
+            <div className="flex items-center gap-1.5">
+              <Input
+                type="date"
+                value={startDate}
+                onChange={(e) => {
+                  setShowAllHistory(false);
+                  setStartDate(e.target.value);
+                }}
+                className="w-36 h-8 bg-background border-border rounded-lg text-xs tabular-nums"
+              />
+              <span className="text-xs text-muted-foreground">até</span>
+              <Input
+                type="date"
+                value={endDate}
+                onChange={(e) => {
+                  setShowAllHistory(false);
+                  setEndDate(e.target.value);
+                }}
+                className="w-36 h-8 bg-background border-border rounded-lg text-xs tabular-nums"
+              />
+            </div>
+
+            <Group>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => applyPeriodPreset(0)}
+                className="h-8 text-xs"
+              >
+                Mês
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => applyPeriodPreset(2)}
+                className="h-8 text-xs"
+              >
+                3m
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => applyPeriodPreset(4)}
+                className="h-8 text-xs"
+              >
+                5m
+              </Button>
+              <Button
+                type="button"
+                variant={showAllHistory ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setStartDate("");
+                  setEndDate("");
+                  setShowAllHistory(true);
+                }}
+                className="h-8 text-xs"
+              >
+                Tudo
+              </Button>
+            </Group>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleClear}
+              className="h-8 text-xs"
+            >
+              <RotateCcw className="size-3.5 mr-1.5" />
+              Limpar
+            </Button>
+          </ToolbarGroup>
+        </Toolbar>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Group>
+            <Button
+              type="button"
+              size="sm"
+              variant={fiscalFilter === "all" ? "default" : "outline"}
+              onClick={() => setFiscalFilter("all")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Todas ({counts.all})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={fiscalFilter === "authorized" ? "default" : "outline"}
+              onClick={() => setFiscalFilter("authorized")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Autorizadas ({counts.authorized})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={fiscalFilter === "draft" ? "default" : "outline"}
+              onClick={() => setFiscalFilter("draft")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Rascunhos ({counts.draft})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={fiscalFilter === "rejected" ? "default" : "outline"}
+              onClick={() => setFiscalFilter("rejected")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Rejeitadas ({counts.rejected})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={fiscalFilter === "cancelled" ? "default" : "outline"}
+              onClick={() => setFiscalFilter("cancelled")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Canceladas ({counts.cancelled})
+            </Button>
+          </Group>
+
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Por página:</span>
+            <Group>
+              {[25, 50, 100].map((size) => (
+                <Button
+                  key={size}
+                  type="button"
+                  size="sm"
+                  variant={pageSize === size ? "default" : "outline"}
+                  onClick={() => setPageSize(size)}
+                  className="h-7 px-2.5 text-xs tabular-nums"
+                >
+                  {size}
+                </Button>
+              ))}
+            </Group>
           </div>
         </div>
       </div>
 
-      {/* Filtros */}
-      <InvoiceFilters onFilter={handleFilter} />
+      {/* Lista Paginada em Frame */}
+      <Frame>
+        <FrameHeader>
+          <div>
+            <FrameTitle>Histórico de Notas Fiscais</FrameTitle>
+            <FrameDescription>
+              Ordenadas por número de NFS-e (mais recentes no topo, com rascunhos priorizados)
+            </FrameDescription>
+          </div>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            Exibindo{" "}
+            <strong className="text-foreground">
+              {startIndex}–{endIndex}
+            </strong>{" "}
+            de{" "}
+            <strong className="text-foreground">
+              {filteredInvoices.length}
+            </strong>
+          </span>
+        </FrameHeader>
 
-      {/* Cabeçalho da Lista & Contador */}
-      <div className="flex items-center justify-between px-1 pt-1">
-        <h2 className="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2">
-          <FileText className="w-4 h-4 text-primary" /> Histórico de Notas Fiscais
-        </h2>
-        <span className="text-xs font-semibold text-muted-foreground bg-secondary border border-border px-3 py-1.5 rounded-xl font-mono flex justify-end">
-          Exibindo: <strong className="text-primary font-bold">{filteredInvoices.length}</strong> nota(s)
-        </span>
-      </div>
-
-      {/* Lista de Cards Individualizados de Notas Fiscais */}
-      <div className="space-y-4">
-        {isLoading ? (
-          <div className="p-12 text-center text-muted-foreground text-xs font-medium bg-card border border-none shadow-xl rounded-2xl">
-            <div className="animate-pulse flex flex-col items-center justify-center gap-2 text-sm font-semibold">
-              <ReceiptText className="w-15 h-15 text-primary" />
-              Carregando os movimentos de NFS-e...
+        <FramePanel className="overflow-hidden">
+          {isLoading ? (
+            <div className="divide-y divide-border">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="p-4 flex items-center justify-between gap-4 animate-pulse"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="size-8 rounded-lg bg-muted" />
+                    <div className="space-y-2 flex-1 max-w-lg">
+                      <div className="h-4 w-1/2 bg-muted rounded" />
+                      <div className="h-3 w-3/4 bg-muted rounded" />
+                    </div>
+                  </div>
+                  <div className="h-8 w-20 bg-muted rounded-lg" />
+                </div>
+              ))}
             </div>
-          </div>
-        ) : filteredInvoices.length > 0 ? (
-          filteredInvoices.map((invoice) => (
-            <InvoiceItem
-              key={invoice.id}
-              invoice={invoice}
-              professionals={memoProfessionals}
-              company={memoCompany}
-              isEmitting={emittingInvoiceId === invoice.id}
-              onEdit={handleEdit}
-              onEmit={handleEmitInvoice}
-              onCancel={handleOpenCancelModal}
-              onDelete={setDeletingInvoice}
+          ) : paginatedInvoices.length === 0 ? (
+            <EmptyState
+              icon={<FileText className="size-5" />}
+              title="Nenhuma nota fiscal encontrada"
+              description="Ajuste o período, os filtros de status ou clique em Emitir NFS-e para criar uma nova nota."
+              action={
+                <Button
+                  size="sm"
+                  onClick={() => router.push("/invoices/new")}
+                  className="h-8 rounded-lg bg-primary text-primary-foreground text-xs"
+                >
+                  <Plus className="size-3.5 mr-1.5" />
+                  Emitir NFS-e
+                </Button>
+              }
             />
-          ))
-        ) : (
-          <div className="p-12 text-center text-muted-foreground bg-card border border-border rounded-2xl p-6">
-            <FileText className="h-12 w-12 text-primary opacity-70 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-foreground">Nenhuma nota fiscal encontrada</h3>
-            <p className="text-xs text-muted-foreground mt-1">Ajuste os filtros ou emita uma nova nota fiscal.</p>
-          </div>
+          ) : (
+            <LinearList>
+              {paginatedInvoices.map((invoice) => (
+                <InvoiceItem
+                  key={invoice.id}
+                  invoice={invoice}
+                  professionals={professionals}
+                  company={company}
+                  isEmitting={emittingInvoiceId === invoice.id}
+                  onEdit={handleEdit}
+                  onEmit={handleEmitInvoice}
+                  onCancel={handleOpenCancelModal}
+                  onDelete={setDeletingInvoice}
+                />
+              ))}
+            </LinearList>
+          )}
+        </FramePanel>
+
+        {!isLoading && filteredInvoices.length > 0 && (
+          <FrameFooter className="flex-wrap gap-3">
+            <span className="tabular-nums">
+              Página <strong className="text-foreground">{safePage}</strong> de{" "}
+              <strong className="text-foreground">{totalPages}</strong> (
+              {filteredInvoices.length} nota(s))
+            </span>
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="h-7 px-2.5 rounded-lg text-xs"
+              >
+                <ChevronLeft className="size-3.5 mr-1" />
+                Anterior
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="h-7 px-2.5 rounded-lg text-xs"
+              >
+                Próxima
+                <ChevronRight className="size-3.5 ml-1" />
+              </Button>
+            </div>
+          </FrameFooter>
         )}
-      </div>
+      </Frame>
 
-      {/* Modal de Importação de XML */}
-      <XmlImportModal
-        open={showXmlImport}
-        onOpenChange={setShowXmlImport}
-        companyId={selectedCompanyId}
-        companyName={company?.name || company?.fantasy_name || undefined}
-        onImported={loadData}
-      />
-
-      {/* Form Dialog */}
-      <Dialog
-        open={showForm}
-        onOpenChange={(open) => {
-          if (isBlocking) return;
-          if (!open) {
-            setShowForm(false);
-            setEditingInvoice(null);
-          }
-        }}
-      >
-        <DialogContent
-          onEscapeKeyDown={(e) => {
-            if (isBlocking) e.preventDefault();
-          }}
-          onPointerDownOutside={(e) => {
-            if (isBlocking) e.preventDefault();
-          }}
-          onInteractOutside={(e) => {
-            if (isBlocking) e.preventDefault();
-          }}
-          className="sm:max-w-6xl max-h-[90vh] flex flex-col bg-card border-none text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6"
-        >
-          <DialogHeader className="border-b border-border pb-3 shrink-0">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <FileText className="w-5 h-5 text-primary" />
-              {editingInvoice ? "Editar Nota Fiscal" : "Nova Nota Fiscal"}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
-            <InvoiceForm
-              invoice={editingInvoice}
-              clients={clients}
-              professionals={professionals}
-              services={services}
-              onSave={handleSave}
-              onBusyChange={setBusyOverlay}
-              onCancel={() => {
-                if (isBlocking) return;
-                setShowForm(false);
-                setEditingInvoice(null);
-              }}
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Details Dialog */}
-      <Dialog open={!!selectedInvoice} onOpenChange={() => setSelectedInvoice(null)}>
-        <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col bg-card border-none shadow-xl text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
-          <DialogHeader className="border-b border-border pb-3 shrink-0">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <FileText className="w-5 h-5 text-primary" />
-              Detalhes da Nota Fiscal
-            </DialogTitle>
-          </DialogHeader>
-          <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
-            {selectedInvoice && (
-              <InvoiceDetails
-                invoice={selectedInvoice}
-                clients={clients}
-                professionals={professionals}
-                services={services}
-              />
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete Confirmation Alert */}
-      <AlertDialog
-        open={!!deletingInvoice}
-        onOpenChange={(open) => {
-          if (!open) setDeletingInvoice(null);
-        }}
-      >
-        <AlertDialogContent className="bg-card border-border text-foreground rounded-2xl max-w-md p-6 shadow-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-base font-bold text-destructive flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-destructive" />
-              Excluir Nota Fiscal
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-xs text-muted-foreground pt-1.5 leading-relaxed">
-              Tem certeza que deseja excluir o rascunho da NFS-e #
-              <strong className="text-foreground"> {deletingInvoice?.invoice_number}</strong>?
-              <br /><br />
-              Apenas rascunhos ou notas rejeitadas (sem envio autorizado) podem ser excluídos.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2 sm:justify-end pt-3">
-            <AlertDialogCancel
-              disabled={isDeleting}
-              onClick={() => setDeletingInvoice(null)}
-              className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold"
-            >
-              Voltar
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteInvoice}
-              disabled={isDeleting}
-              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl text-xs font-bold border-none"
-            >
-              {isDeleting ? "Excluindo..." : "Confirmar Exclusão"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Cancel NFS-e Modal */}
+      {/* Modal de Cancelamento de NFS-e */}
       <Dialog
         open={!!cancellingInvoice}
         onOpenChange={(open) => {
-          if (!open && !isBlocking) {
-            setCancellingInvoice(null);
-            setCancelReasonText("");
-          }
+          if (!open && !isCancelling) setCancellingInvoice(null);
         }}
       >
-        <DialogContent
-          onEscapeKeyDown={(e) => {
-            if (isBlocking) e.preventDefault();
-          }}
-          onPointerDownOutside={(e) => {
-            if (isBlocking) e.preventDefault();
-          }}
-          onInteractOutside={(e) => {
-            if (isBlocking) e.preventDefault();
-          }}
-          className="sm:max-w-lg bg-card border-border text-foreground rounded-2xl p-6 shadow-2xl"
-        >
+        <DialogContent className="sm:max-w-md bg-card border-border text-foreground rounded-xl p-6">
           <DialogHeader className="border-b border-border pb-3">
-            <DialogTitle className="text-base font-bold text-destructive flex items-center gap-2">
-              <XCircle className="w-5 h-5 text-destructive" />
+            <DialogTitle className="text-base font-semibold text-destructive flex items-center gap-2">
+              <XCircle className="size-4" />
               Cancelar NFS-e #{cancellingInvoice?.invoice_number}
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 pt-2">
-            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/30 text-xs text-destructive leading-relaxed">
-              <strong>Atenção:</strong>{" "}
-              {cancellingInvoice?.fiscal_status === "authorized"
-                ? "Esta ação transmitirá o cancelamento oficial da NFS-e à Prefeitura e excluirá automaticamente os títulos em aberto no Contas a Receber e Contas a Pagar."
-                : "Esta ação marcará a nota como cancelada e excluirá automaticamente os títulos em aberto no Contas a Receber e Contas a Pagar."}
+            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs">
+              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+              <span>
+                Esta ação cancelará a NFS-e (inclusive na Prefeitura se emitida
+                pelo sistema) e excluirá os lançamentos em aberto de Contas a
+                Receber e Contas a Pagar vinculados.
+              </span>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">
-                Motivo do Cancelamento *
+              <Label className="text-xs font-medium text-foreground">
+                Motivo do Cancelamento
               </Label>
-              <Select value={cancelReasonCode} onValueChange={setCancelReasonCode}>
-                <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-xs">
+              <Select
+                value={cancelReasonCode}
+                onValueChange={setCancelReasonCode}
+              >
+                <SelectTrigger className="h-9 bg-background border-border text-foreground rounded-lg text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-popover border-border text-foreground">
@@ -717,72 +994,123 @@ export default function InvoicesPage() {
                   <SelectItem value="2" className="text-xs">
                     2 — Serviço não prestado
                   </SelectItem>
-                  <SelectItem value="4" className="text-xs">
-                    4 — Duplicidade da nota
+                  <SelectItem value="9" className="text-xs">
+                    9 — Outros
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">
-                Justificativa *
+              <Label className="text-xs font-medium text-foreground">
+                Justificativa <span className="text-destructive">*</span>
               </Label>
               <Textarea
-                rows={3}
                 value={cancelReasonText}
                 onChange={(e) => setCancelReasonText(e.target.value)}
                 placeholder="Descreva o motivo do cancelamento (mínimo 5 caracteres)..."
-                className="bg-background border-border text-foreground rounded-xl text-xs"
+                className="bg-background border-border text-foreground rounded-lg text-xs min-h-[85px]"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-3 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
                 disabled={isCancelling}
-                onClick={() => {
-                  setCancellingInvoice(null);
-                  setCancelReasonText("");
-                }}
-                className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold"
+                onClick={() => setCancellingInvoice(null)}
+                className="h-9 rounded-lg text-xs"
               >
                 Voltar
               </Button>
               <Button
                 type="button"
+                variant="destructive"
+                size="sm"
                 disabled={isCancelling}
                 onClick={handleConfirmCancel}
-                className="bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-xl text-xs font-bold border-none"
+                className="h-9 rounded-lg text-xs font-semibold"
               >
-                {isCancelling ? "Cancelando NFS-e..." : "Confirmar Cancelamento"}
+                {isCancelling ? (
+                  <>
+                    <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                    Cancelando...
+                  </>
+                ) : (
+                  "Confirmar Cancelamento"
+                )}
               </Button>
             </div>
           </div>
         </DialogContent>
       </Dialog>
-      {/* Overlay Bloqueante Full-Screen via Portal no document.body (sempre acima de qualquer Dialog/Modal) */}
+
+      {/* Modal de Importação de XML */}
+      {selectedCompanyId && (
+        <XmlImportModal
+          open={showXmlImport}
+          onOpenChange={setShowXmlImport}
+          companyId={selectedCompanyId}
+          companyName={company?.name}
+          onImported={() => loadInvoices(startDate, endDate, showAllHistory)}
+        />
+      )}
+
+      {/* Confirmação de Exclusão de Rascunho / Rejeitada */}
+      <AlertDialog
+        open={!!deletingInvoice}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) setDeletingInvoice(null);
+        }}
+      >
+        <AlertDialogContent className="bg-card border-border text-foreground rounded-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-base font-semibold text-destructive">
+              Excluir Nota Fiscal #{deletingInvoice?.invoice_number}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-xs text-muted-foreground">
+              Tem certeza que deseja excluir esta nota fiscal? Todos os itens de
+              serviço, retenções e vínculos serão removidos permanentemente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel
+              disabled={isDeleting}
+              className="h-9 rounded-lg text-xs"
+            >
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteInvoice}
+              disabled={isDeleting}
+              className="h-9 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-semibold"
+            >
+              {isDeleting ? "Excluindo..." : "Confirmar Exclusão"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Portal Blocking Overlay durante transmissão/cancelamento */}
       {isBlocking &&
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-[99999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 select-none pointer-events-auto"
+            className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
             role="alertdialog"
             aria-modal="true"
-            aria-busy="true"
           >
-            <div className="bg-slate-950/90 border border-emerald-500/30 rounded-2xl px-8 py-6 shadow-2xl flex flex-col items-center text-center gap-3 max-w-md">
-              <Loader2 className="w-10 h-10 text-emerald-400 animate-spin" />
-              <p className="text-sm sm:text-base font-bold text-white">
-                {busyOverlay.title ||
-                  (isCancelling
-                    ? "Cancelando NFS-e na Prefeitura..."
-                    : "Processando operação...")}
-              </p>
-              <p className="text-xs text-slate-300 leading-relaxed">
+            <div className="bg-card border border-border rounded-2xl p-6 max-w-md w-full shadow-2xl text-center space-y-3">
+              <div className="mx-auto size-12 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <Loader2 className="size-6 text-primary animate-spin" />
+              </div>
+              <h3 className="text-base font-semibold text-foreground">
+                {busyOverlay.title || "Comunicando com a Prefeitura..."}
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 {busyOverlay.subtitle ||
-                  "Aguarde a conclusão. Não feche ou recarregue esta tela."}
+                  "Aguarde a conclusão da operação. Não feche ou recarregue esta página."}
               </p>
             </div>
           </div>,

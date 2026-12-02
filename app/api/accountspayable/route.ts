@@ -40,73 +40,96 @@ export async function GET(req: Request) {
       }
     }
 
-    // 1️⃣ contas pendentes onde o cliente já pagou
-    const paidClientAccounts = await db.accountsPayable.findMany({
+    // Query única com select enxuto (sem nfse_xml, sem company repetida, sem campos pesados)
+    const rawAccounts = await db.accountsPayable.findMany({
       where: {
         companyId,
         due_date: dueDateFilter,
-        status: "pending",
-        invoice: {
-          accounts_receivable: {
-            installments: {
-              some: {}
-            }
-          }
-        }
       },
-      include: {
-        company: true,
-        invoice: {
-          include: {
-            client: true,
-            accounts_receivable: {
-              include: {
-                installments: true
-              }
-            }
-          }
+      select: {
+        id: true,
+        companyId: true,
+        professional_id: true,
+        invoice_id: true,
+        document: true,
+        due_date: true,
+        gross_amount: true,
+        admin_fee_percentage: true,
+        admin_fee_amount: true,
+        amount: true,
+        description: true,
+        status: true,
+        professional: {
+          select: {
+            id: true,
+            name: true,
+            bank: true,
+            agency: true,
+            account: true,
+            pix_key_type: true,
+            pix_key: true,
+          },
         },
-        installments: true,
-        professional: true,
+        invoice: {
+          select: {
+            id: true,
+            invoice_number: true,
+            client: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+            accounts_receivable: {
+              select: {
+                id: true,
+                status: true,
+                amount: true,
+                installments: {
+                  select: {
+                    id: true,
+                    amount_paid: true,
+                    discount: true,
+                    payment_date: true,
+                    retention: {
+                      select: {
+                        gross_settled: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        installments: {
+          select: {
+            id: true,
+            accounts_payable_id: true,
+            amount_paid: true,
+            payment_date: true,
+            discount: true,
+            observations: true,
+          },
+          orderBy: { payment_date: "asc" },
+        },
       },
       orderBy: {
-        due_date: "desc"
-      }
+        due_date: "desc",
+      },
     });
 
-    // 2️⃣ restante das contas
-    const otherAccounts = await db.accountsPayable.findMany({
-      where: {
-        companyId,
-        due_date: dueDateFilter,
-        id: {
-          notIn: paidClientAccounts.map(acc => acc.id)
-        }
-      },
-      include: {
-        company: true,
-        invoice: {
-          include: {
-            client: true,
-            accounts_receivable: {
-              include: {
-                installments: true
-              }
-            }
-          }
-        },
-        installments: true,
-        professional: true,
-      },
-      orderBy: {
-        due_date: "desc"
-      }
-    });
+    // Prioriza repasses pendentes/parciais cujo recebível já foi baixado
+    const isAuthorized = (acc: (typeof rawAccounts)[number]) =>
+      acc.status !== "paid" &&
+      acc.status !== "cancelled" &&
+      ((acc.invoice?.accounts_receivable?.installments?.length ?? 0) > 0 ||
+        acc.invoice?.accounts_receivable?.status === "paid" ||
+        acc.invoice?.accounts_receivable?.status === "partially_paid");
 
-    // 3️⃣ juntar os dois resultados
     const accounts = [
-      ...paidClientAccounts,
-      ...otherAccounts
+      ...rawAccounts.filter(isAuthorized),
+      ...rawAccounts.filter((acc) => !isAuthorized(acc)),
     ];
 
     return NextResponse.json({ accounts }, { status: 200 });

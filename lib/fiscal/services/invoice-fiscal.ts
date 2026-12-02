@@ -111,9 +111,14 @@ function formatServiceCodes(
 ) {
   const digits = rawCode.replace(/\D/g, "");
   let cTribNac = (service?.c_trib_nac || "").replace(/\D/g, "");
+  if (cTribNac.length === 9 && cTribNac.endsWith("000")) {
+    cTribNac = cTribNac.slice(0, 6);
+  }
   if (cTribNac.length !== 6) {
     if (digits.length === 6) {
       cTribNac = digits;
+    } else if (digits.length === 5) {
+      cTribNac = digits.padStart(6, "0");
     } else if (digits.length === 3) {
       cTribNac = `0${digits}01`;
     } else if (digits.length === 4) {
@@ -319,7 +324,15 @@ async function executeEmitInvoiceNfse(
 
   const serviceNumericCode = Number(invoice.service_code.replace(/\D/g, ""));
   const serviceRow = Number.isFinite(serviceNumericCode)
-    ? await db.service.findFirst({ where: { code: serviceNumericCode } })
+    ? await db.service.findFirst({
+        where: {
+          OR: [
+            { code: serviceNumericCode },
+            { code: Number(`${serviceNumericCode}01`) },
+            { c_trib_nac: String(serviceNumericCode).padStart(4, "0") + "01" },
+          ],
+        },
+      })
     : null;
 
   const svcCodes = formatServiceCodes(

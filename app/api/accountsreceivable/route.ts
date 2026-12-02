@@ -56,17 +56,61 @@ export async function GET(req: Request) {
         companyId,
         due_date: dueDateFilter,
       },
-      include: {
-        client: true,
-        company: true,
+      select: {
+        id: true,
+        companyId: true,
+        client_id: true,
+        invoice_id: true,
+        document: true,
+        due_date: true,
+        amount: true,
+        status: true,
+        client: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         invoice: {
-          include: {
-            retentions: true,
+          select: {
+            id: true,
+            invoice_number: true,
+            issue_date: true,
+            total_amount: true,
+            tax_retained: true,
+            retentions: {
+              select: {
+                irpj: true,
+                pis_pasep: true,
+                cofins: true,
+                csll: true,
+                inss: true,
+              },
+            },
           },
         },
         installments: {
-          include: {
-            retention: true,
+          select: {
+            id: true,
+            accounts_receivable_id: true,
+            amount_paid: true,
+            payment_date: true,
+            discount: true,
+            observations: true,
+            retention: {
+              select: {
+                id: true,
+                gross_settled: true,
+                irrf: true,
+                pis: true,
+                cofins: true,
+                csll: true,
+                inss: true,
+                iss: true,
+                other: true,
+                total_retentions: true,
+              },
+            },
           },
           orderBy: { payment_date: "asc" },
         },

@@ -8,8 +8,8 @@
   --color-brand-bg: var(--background);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -30,6 +30,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -43,170 +44,168 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
+  --color-surface-tint: var(--surface-tint);
+  --color-frame: var(--frame);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
+  /* Compatibilidade com telas legadas ainda em migração */
   --color-banner-from: var(--banner-from);
   --color-banner-via: var(--banner-via);
   --color-banner-to: var(--banner-to);
   --color-banner-border: var(--banner-border);
 }
 
-/* Light Mode (Padrao / navegador em modo claro) - Baseado no Design Siohioma Verde Floresta */
+/* ============================================================================
+   PALETA EDITÁVEL — VISIONMED (Base Neutra Esverdeada + Acento Esmeralda)
+   Para testar novas tonalidades, ajuste apenas as variáveis abaixo.
+   ============================================================================ */
+
 :root {
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 
-  --background: #F1F5F9;
-  --foreground: #1A2F32;
+  /* --- 1. Base Verde Neutro (Light Mode) --- */
+  --neutral-bg: #f6f8f7;          /* Fundo da página */
+  --neutral-frame: #eef2f0;       /* Fundo externo do coss Frame */
+  --neutral-surface: #ffffff;     /* Cards, painéis internos, popovers */
+  --neutral-subtle: #eff3f1;      /* Secondary / muted / hover suave */
+  --neutral-border: #dfe6e2;      /* Bordas hairline 1px */
+  --neutral-fg: #111c18;          /* Texto principal */
+  --neutral-fg-muted: #5a6b64;    /* Texto secundário / labels */
 
-  --card: #F1F5F9;
-  --card-foreground: #122023;
-  --card-border: #1E3737;
+  /* --- 2. Acento Esmeralda (Light Mode) --- */
+  --emerald-main: #059669;        /* Cor primária da marca */
+  --emerald-main-fg: #ffffff;     /* Texto sobre primária */
+  --emerald-soft: #ecfdf5;        /* Fundo suave de destaque */
+  --emerald-soft-fg: #065f46;     /* Texto sobre destaque suave */
+  --emerald-ring: #10b981;        /* Foco / anel */
 
-  --popover: #B9F8CF;
-  --popover-foreground: #F8FAFC;
+  /* --- Mapeamento Semântico --- */
+  --background: var(--neutral-bg);
+  --foreground: var(--neutral-fg);
+  --frame: var(--neutral-frame);
+  --surface-tint: var(--emerald-soft);
 
-  --primary: #018866;
-  --primary-foreground: #091214;
+  --card: var(--neutral-surface);
+  --card-foreground: var(--neutral-fg);
 
-  --secondary: #E2E8F0;
-  --secondary-foreground: #1A2F32;
+  --popover: var(--neutral-surface);
+  --popover-foreground: var(--neutral-fg);
 
-  --muted: #152528;
-  --muted-foreground: #94A3B8;
+  --primary: var(--emerald-main);
+  --primary-foreground: var(--emerald-main-fg);
 
-  --accent: #1A2F32;
-  --accent-foreground: #00D09C;
+  --secondary: var(--neutral-subtle);
+  --secondary-foreground: var(--neutral-fg);
 
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: #8aaca3;
-  --input: #0D181A;
-  --ring: #00D09C;
+  --muted: var(--neutral-subtle);
+  --muted-foreground: var(--neutral-fg-muted);
 
-  --chart-1: #00D09C;
-  --chart-2: #00A887;
-  --chart-3: #38BDF8;
-  --chart-4: #C084FC;
-  --chart-5: #F43F5E;
+  --accent: var(--emerald-soft);
+  --accent-foreground: var(--emerald-soft-fg);
 
-  --sidebar: #0E1A1C;
-  --sidebar-foreground: #E2E8F0;
-  --sidebar-primary: #00D09C;
-  --sidebar-primary-foreground: #091214;
-  --sidebar-accent: #172B2E;
-  --sidebar-accent-foreground: #00D09C;
-  --sidebar-border: #1B3336;
-  --sidebar-ring: #00D09C;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
 
-  /* Banner Gradient Tokens no Light Mode (Estilo Card Verde Floresta Escuro) */
-  --banner-from: #0F2424;
-  --banner-via: #142F2E;
-  --banner-to: #0C1D1C;
-  --banner-border: #1D4240;
+  --border: var(--neutral-border);
+  --input: var(--neutral-border);
+  --ring: var(--emerald-ring);
+
+  /* Gráficos (Light) */
+  --chart-1: #059669;
+  --chart-2: #0ea5e9;
+  --chart-3: #0d9488;
+  --chart-4: #8b5cf6;
+  --chart-5: #f59e0b;
+
+  /* Compatibilidade com telas ainda em migração */
+  --sidebar: var(--neutral-surface);
+  --sidebar-foreground: var(--neutral-fg);
+  --sidebar-primary: var(--emerald-main);
+  --sidebar-primary-foreground: var(--emerald-main-fg);
+  --sidebar-accent: var(--emerald-soft);
+  --sidebar-accent-foreground: var(--emerald-soft-fg);
+  --sidebar-border: var(--neutral-border);
+  --sidebar-ring: var(--emerald-ring);
+
+  --banner-from: #0f2420;
+  --banner-via: #14302b;
+  --banner-to: #0c1d1a;
+  --banner-border: #1e423b;
 }
 
-/* Reconhecimento automatico do sistema/navegador em Dark Mode */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0B1315;
-    --foreground: #F1F5F9;
-
-    --card: #122023;
-    --card-foreground: #122023;
-    --card-border: #1E3737;
-
-    --popover: #122023;
-    --popover-foreground: #F8FAFC;
-
-    --primary: #00654c;
-    --primary-foreground: #091214;
-
-    --secondary: #1A2F32;
-    --secondary-foreground: #E2E8F0;
-
-    --muted: #152528;
-    --muted-foreground: #94A3B8;
-
-    --accent: #1A2F32;
-    --accent-foreground: #00D09C;
-
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: #8aaca3;
-    --input: #0D181A;
-    --ring: #00D09C;
-
-    --chart-1: #00D09C;
-    --chart-2: #00A887;
-    --chart-3: #38BDF8;
-    --chart-4: #C084FC;
-    --chart-5: #F43F5E;
-
-    --sidebar: #0E1A1C;
-    --sidebar-foreground: #E2E8F0;
-    --sidebar-primary: #00D09C;
-    --sidebar-primary-foreground: #091214;
-    --sidebar-accent: #172B2E;
-    --sidebar-accent-foreground: #00D09C;
-    --sidebar-border: #1B3336;
-    --sidebar-ring: #00D09C;
-
-    --banner-from: #0F2424;
-    --banner-via: #142F2E;
-    --banner-to: #0C1D1C;
-    --banner-border: #1D4240;
-  }
-}
-
-/* Suporte manual a classe .dark */
 .dark {
-  --background: #0B1315;
-  --foreground: #F1F5F9;
+  /* --- 1. Base Verde Neutro (Dark Mode) --- */
+  --neutral-bg: #0b110f;          /* Fundo da página */
+  --neutral-frame: #101916;       /* Fundo externo do coss Frame */
+  --neutral-surface: #141f1c;     /* Cards, painéis internos, popovers */
+  --neutral-subtle: #1a2723;      /* Secondary / muted / hover suave */
+  --neutral-border: #23342e;      /* Bordas hairline 1px */
+  --neutral-fg: #eef3f1;          /* Texto principal */
+  --neutral-fg-muted: #8ea199;    /* Texto secundário / labels */
 
-  --card: #122023;
-  --card-foreground: #F8FAFC;
-  --card-border: #1E3737;
+  /* --- 2. Acento Esmeralda (Dark Mode) --- */
+  --emerald-main: #10b981;        /* Cor primária da marca no escuro */
+  --emerald-main-fg: #052e16;     /* Texto sobre primária */
+  --emerald-soft: #0d2b22;        /* Fundo suave de destaque */
+  --emerald-soft-fg: #6ee7b7;     /* Texto sobre destaque suave */
+  --emerald-ring: #34d399;        /* Foco / anel */
 
-  --popover: #122023;
-  --popover-foreground: #F8FAFC;
+  /* --- Mapeamento Semântico --- */
+  --background: var(--neutral-bg);
+  --foreground: var(--neutral-fg);
+  --frame: var(--neutral-frame);
+  --surface-tint: var(--emerald-soft);
 
-  --primary: #00D09C;
-  --primary-foreground: #091214;
+  --card: var(--neutral-surface);
+  --card-foreground: var(--neutral-fg);
 
-  --secondary: #1A2F32;
-  --secondary-foreground: #E2E8F0;
+  --popover: var(--neutral-surface);
+  --popover-foreground: var(--neutral-fg);
 
-  --muted: #152528;
-  --muted-foreground: #94A3B8;
+  --primary: var(--emerald-main);
+  --primary-foreground: var(--emerald-main-fg);
 
-  --accent: #1A2F32;
-  --accent-foreground: #00D09C;
+  --secondary: var(--neutral-subtle);
+  --secondary-foreground: var(--neutral-fg);
 
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: #1E3737;
-  --input: #0D181A;
-  --ring: #00D09C;
+  --muted: var(--neutral-subtle);
+  --muted-foreground: var(--neutral-fg-muted);
 
-  --chart-1: #00D09C;
-  --chart-2: #00A887;
-  --chart-3: #38BDF8;
-  --chart-4: #C084FC;
-  --chart-5: #F43F5E;
+  --accent: var(--emerald-soft);
+  --accent-foreground: var(--emerald-soft-fg);
 
-  --sidebar: #0E1A1C;
-  --sidebar-foreground: #E2E8F0;
-  --sidebar-primary: #00D09C;
-  --sidebar-primary-foreground: #091214;
-  --sidebar-accent: #172B2E;
-  --sidebar-accent-foreground: #00D09C;
-  --sidebar-border: #1B3336;
-  --sidebar-ring: #00D09C;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
 
-  --banner-from: #0F2424;
-  --banner-via: #142F2E;
-  --banner-to: #0C1D1C;
-  --banner-border: #1D4240;
+  --border: var(--neutral-border);
+  --input: var(--neutral-border);
+  --ring: var(--emerald-ring);
+
+  /* Gráficos (Dark) */
+  --chart-1: #10b981;
+  --chart-2: #38bdf8;
+  --chart-3: #2dd4bf;
+  --chart-4: #a78bfa;
+  --chart-5: #fbbf24;
+
+  /* Compatibilidade */
+  --sidebar: var(--neutral-surface);
+  --sidebar-foreground: var(--neutral-fg);
+  --sidebar-primary: var(--emerald-main);
+  --sidebar-primary-foreground: var(--emerald-main-fg);
+  --sidebar-accent: var(--emerald-soft);
+  --sidebar-accent-foreground: var(--emerald-soft-fg);
+  --sidebar-border: var(--neutral-border);
+  --sidebar-ring: var(--emerald-ring);
+
+  --banner-from: #0f2420;
+  --banner-via: #14302b;
+  --banner-to: #0c1d1a;
+  --banner-border: #1e423b;
 }
 
 @layer base {
@@ -216,27 +215,21 @@
 
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  /* Datepicker icon styling */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
   .dark input[type="date"]::-webkit-calendar-picker-indicator {
     filter: invert(1);
     opacity: 0.7;
     cursor: pointer;
-    transition: opacity 0.2s ease;
-  }
-
-  .dark input[type="date"]::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
   }
 
   input[type="date"]::-webkit-calendar-picker-indicator {
-    opacity: 0.7;
+    opacity: 0.65;
     cursor: pointer;
-    transition: opacity 0.2s ease;
-  }
-
-  input[type="date"]::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
   }
 }

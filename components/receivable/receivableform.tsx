@@ -4,11 +4,16 @@ import React, { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Frame,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
 import { AccountsReceivable, PaymentInstallment } from "@/src/types/payment";
 import { round2, toBRLDecimal } from "@/lib/utils";
 import { getReceivableSummary } from "@/lib/receivable-utils";
-import { Wallet, AlertTriangle, RotateCcw, Ban } from "lucide-react";
+import { AlertTriangle, RotateCcw, Ban } from "lucide-react";
 
 interface PaymentFormProps {
   receivable: AccountsReceivable;
@@ -16,6 +21,12 @@ interface PaymentFormProps {
   onSave: (data: Omit<PaymentInstallment, "id">) => Promise<void> | void;
   onCancel: () => void;
 }
+
+const inputClass =
+  "h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-sm tabular-nums";
+const taxInputClass =
+  "h-8 bg-background border-border text-foreground rounded-lg text-xs tabular-nums text-right";
+const labelClass = "text-xs font-medium text-foreground";
 
 export default function ReceivableForm({
   receivable,
@@ -69,10 +80,25 @@ export default function ReceivableForm({
       Math.abs(iss - suggested.iss) > 0.01 ||
       Math.abs(other - suggested.other) > 0.01
     );
-  }, [receivable.invoice, irrf, pis, cofins, csll, inss, iss, other, suggested]);
+  }, [
+    receivable.invoice,
+    irrf,
+    pis,
+    cofins,
+    csll,
+    inss,
+    iss,
+    other,
+    suggested,
+  ]);
 
-  const syncAmountToFullRemaining = (nextRetTotal: number, nextDiscount: number) => {
-    const nextNet = round2(Math.max(0, remainingGross - nextRetTotal - nextDiscount));
+  const syncAmountToFullRemaining = (
+    nextRetTotal: number,
+    nextDiscount: number
+  ) => {
+    const nextNet = round2(
+      Math.max(0, remainingGross - nextRetTotal - nextDiscount)
+    );
     setAmount(nextNet);
   };
 
@@ -106,7 +132,6 @@ export default function ReceivableForm({
     const nextVal = round2(Math.max(0, parseFloat(rawInput) || 0));
     setter(nextVal);
     const nextTotalRet = round2(totalRetentions - currentVal + nextVal);
-    // Se estava quitando o saldo cheio, ajusta automaticamente o valor recebido no banco
     if (Math.abs(grossSettled - remainingGross) <= 0.02) {
       syncAmountToFullRemaining(nextTotalRet, discount);
     }
@@ -167,7 +192,8 @@ export default function ReceivableForm({
     } catch (err: any) {
       console.error(err);
       setError(
-        err?.message || "Ocorreu um erro ao registrar o recebimento. Tente novamente."
+        err?.message ||
+          "Ocorreu um erro ao registrar o recebimento. Tente novamente."
       );
     } finally {
       setIsSaving(false);
@@ -175,294 +201,353 @@ export default function ReceivableForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 font-sans text-foreground pt-2">
-      {error && (
-        <Alert
-          variant="destructive"
-          className="bg-rose-500/10 border-rose-500/30 text-rose-500 rounded-xl"
-        >
-          <AlertDescription className="text-xs font-semibold">{error}</AlertDescription>
-        </Alert>
-      )}
-
-      {/* Resumo do Título (Bruto vs Saldo em Aberto) */}
-      <div className="p-4 bg-secondary/40 border border-border rounded-xl space-y-2 text-xs">
-        <h4 className="font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
-          <Wallet className="w-4 h-4 text-primary" /> Resumo do Faturamento (Controle pelo Bruto)
-        </h4>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono">
-          <div>
-            <span className="text-[10px] uppercase text-muted-foreground block">
-              Bruto da NFS-e
-            </span>
-            <strong className="text-sm text-foreground">
-              R$ {toBRLDecimal(summary.grossTotal.toFixed(2))}
-            </strong>
+    <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+      <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+        {error && (
+          <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-xs font-medium">
+            {error}
           </div>
-          <div>
-            <span className="text-[10px] uppercase text-muted-foreground block">
-              Retenções Destacadas NF
-            </span>
-            <strong className="text-sm text-orange-500">
-              R$ {toBRLDecimal(summary.highlightedRetentions.total.toFixed(2))}
-            </strong>
-          </div>
-          <div>
-            <span className="text-[10px] uppercase text-muted-foreground block">
-              Saldo Bruto em Aberto
-            </span>
-            <strong className="text-sm font-extrabold text-primary">
-              R$ {toBRLDecimal(remainingGross.toFixed(2))}
-            </strong>
-          </div>
-        </div>
-      </div>
-
-      {/* Data, Valor Recebido no Banco e Desconto */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="paymentDate" className="text-xs font-medium text-muted-foreground">
-            Data do Recebimento *
-          </Label>
-          <Input
-            id="paymentDate"
-            type="date"
-            value={paymentDate}
-            onChange={(e) => setPaymentDate(e.target.value)}
-            required
-            className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="amount" className="text-xs font-medium text-muted-foreground">
-            Recebido no Banco (R$) *
-          </Label>
-          <Input
-            id="amount"
-            type="number"
-            step="0.01"
-            min="0"
-            value={amount}
-            onChange={(e) => setAmount(round2(Math.max(0, parseFloat(e.target.value) || 0)))}
-            required
-            className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono text-right font-bold"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="discount" className="text-xs font-medium text-muted-foreground">
-            Desconto / Glosa (R$)
-          </Label>
-          <Input
-            id="discount"
-            type="number"
-            step="0.01"
-            min="0"
-            value={discount}
-            onChange={(e) => handleDiscountChange(e.target.value)}
-            className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono text-right"
-          />
-        </div>
-      </div>
-
-      {/* Retenções Efetivas Praticadas pelo Tomador */}
-      <div className="p-4 bg-secondary/30 border border-border rounded-xl space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
-              Retenções Efetivas Praticadas pelo Tomador
-            </h4>
-            <p className="text-[11px] text-muted-foreground">
-              Sugeridas conforme a NFS-e. Ajuste caso o tomador tenha pago o bruto ou alterado alíquotas.
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleZeroRetentions}
-              className="h-7 px-2.5 text-[11px] rounded-lg bg-background hover:bg-secondary border-border"
-              title="Zerar todas as retenções (tomador pagou o valor bruto integral)"
-            >
-              <Ban className="w-3 h-3 mr-1" />
-              Pagou Bruto (Zerar)
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleRestoreSuggested}
-              className="h-7 px-2.5 text-[11px] rounded-lg bg-background hover:bg-secondary border-border"
-              title="Restaurar valores destacados na NFS-e"
-            >
-              <RotateCcw className="w-3 h-3 mr-1" />
-              Restaurar NF
-            </Button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-          <div className="space-y-1">
-            <Label className="text-[11px] text-muted-foreground">IRRF (R$)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={irrf}
-              onChange={(e) => handleTaxChange(setIrrf, irrf, e.target.value)}
-              className="h-8 bg-background border-border text-foreground rounded-lg text-xs font-mono text-right"
-            />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-[11px] text-muted-foreground">PIS (R$)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={pis}
-              onChange={(e) => handleTaxChange(setPis, pis, e.target.value)}
-              className="h-8 bg-background border-border text-foreground rounded-lg text-xs font-mono text-right"
-            />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-[11px] text-muted-foreground">COFINS (R$)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={cofins}
-              onChange={(e) => handleTaxChange(setCofins, cofins, e.target.value)}
-              className="h-8 bg-background border-border text-foreground rounded-lg text-xs font-mono text-right"
-            />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-[11px] text-muted-foreground">CSLL (R$)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={csll}
-              onChange={(e) => handleTaxChange(setCsll, csll, e.target.value)}
-              className="h-8 bg-background border-border text-foreground rounded-lg text-xs font-mono text-right"
-            />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-[11px] text-muted-foreground">INSS (R$)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={inss}
-              onChange={(e) => handleTaxChange(setInss, inss, e.target.value)}
-              className="h-8 bg-background border-border text-foreground rounded-lg text-xs font-mono text-right"
-            />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-[11px] text-muted-foreground">ISS Retido (R$)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={iss}
-              onChange={(e) => handleTaxChange(setIss, iss, e.target.value)}
-              className="h-8 bg-background border-border text-foreground rounded-lg text-xs font-mono text-right"
-            />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-[11px] text-muted-foreground">Outras (R$)</Label>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
-              value={other}
-              onChange={(e) => handleTaxChange(setOther, other, e.target.value)}
-              className="h-8 bg-background border-border text-foreground rounded-lg text-xs font-mono text-right"
-            />
-          </div>
-          <div className="space-y-1">
-            <Label className="text-[11px] text-muted-foreground">Total Retido (R$)</Label>
-            <div className="h-8 px-2.5 rounded-lg bg-secondary border border-border flex items-center justify-end font-mono font-bold text-orange-500 text-xs">
-              R$ {toBRLDecimal(totalRetentions.toFixed(2))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Conferência da Equação de Quitação */}
-      <div
-        className={`p-3.5 rounded-xl border text-xs font-mono space-y-1 ${
-          exceedsRemaining
-            ? "bg-rose-500/10 border-rose-500/30"
-            : "bg-emerald-500/10 border-emerald-500/30"
-        }`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-muted-foreground">
-            Bruto Quitado (Banco + Retenções + Desconto):
-          </span>
-          <strong
-            className={`text-sm font-extrabold ${
-              exceedsRemaining ? "text-rose-600" : "text-emerald-600"
-            }`}
-          >
-            R$ {toBRLDecimal(grossSettled.toFixed(2))} / R$ {toBRLDecimal(remainingGross.toFixed(2))}
-          </strong>
-        </div>
-        {!exceedsRemaining && grossSettled < round2(remainingGross - 0.01) && (
-          <p className="text-[11px] text-sky-600 font-sans">
-            Recebimento parcial: restará{" "}
-            <strong className="font-mono">
-              R$ {toBRLDecimal(round2(remainingGross - grossSettled).toFixed(2))}
-            </strong>{" "}
-            de saldo bruto em aberto.
-          </p>
         )}
-      </div>
 
-      {isDivergentFromSuggested && (
-        <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>
-            <strong>Divergência detectada:</strong> as retenções efetivas informadas (R${" "}
-            {toBRLDecimal(totalRetentions.toFixed(2))}) diferem do saldo destacado na NFS-e (R${" "}
-            {toBRLDecimal(suggested.total.toFixed(2))}). A apuração de impostos usará os valores
-            efetivos registrados aqui.
-          </span>
+        {/* Resumo do Título (Controle pelo Bruto) */}
+        <Frame>
+          <FrameHeader className="py-2.5">
+            <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+              Resumo do Título (Controle pelo Bruto)
+            </FrameTitle>
+          </FrameHeader>
+          <FramePanel className="overflow-hidden">
+            <div className="grid grid-cols-3 divide-x divide-border">
+              <div className="p-3 space-y-0.5">
+                <span className="text-[11px] text-muted-foreground block">
+                  Bruto NFS-e
+                </span>
+                <strong className="text-sm font-semibold text-foreground tabular-nums">
+                  R$ {toBRLDecimal(summary.grossTotal.toFixed(2))}
+                </strong>
+              </div>
+              <div className="p-3 space-y-0.5">
+                <span className="text-[11px] text-muted-foreground block">
+                  Retenções NF
+                </span>
+                <strong className="text-sm font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+                  R${" "}
+                  {toBRLDecimal(summary.highlightedRetentions.total.toFixed(2))}
+                </strong>
+              </div>
+              <div className="p-3 space-y-0.5">
+                <span className="text-[11px] text-muted-foreground block">
+                  Saldo em Aberto
+                </span>
+                <strong className="text-sm font-semibold text-primary tabular-nums">
+                  R$ {toBRLDecimal(remainingGross.toFixed(2))}
+                </strong>
+              </div>
+            </div>
+          </FramePanel>
+        </Frame>
+
+        {/* Data, Valor Recebido no Banco e Desconto */}
+        <Frame>
+          <FrameHeader className="py-2.5">
+            <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+              Dados da Baixa
+            </FrameTitle>
+          </FrameHeader>
+          <FramePanel className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="paymentDate" className={labelClass}>
+                Data do Recebimento <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="paymentDate"
+                type="date"
+                value={paymentDate}
+                onChange={(e) => setPaymentDate(e.target.value)}
+                required
+                className={inputClass}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="amount" className={labelClass}>
+                Recebido no Banco (R$){" "}
+                <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="amount"
+                type="number"
+                step="0.01"
+                min="0"
+                value={amount}
+                onChange={(e) =>
+                  setAmount(round2(Math.max(0, parseFloat(e.target.value) || 0)))
+                }
+                required
+                className={`${inputClass} text-right font-semibold`}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="discount" className={labelClass}>
+                Desconto / Glosa (R$)
+              </Label>
+              <Input
+                id="discount"
+                type="number"
+                step="0.01"
+                min="0"
+                value={discount}
+                onChange={(e) => handleDiscountChange(e.target.value)}
+                className={`${inputClass} text-right`}
+              />
+            </div>
+          </FramePanel>
+        </Frame>
+
+        {/* Retenções Efetivas Praticadas pelo Tomador */}
+        <Frame>
+          <FrameHeader className="py-2.5">
+            <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+              Retenções Efetivas do Tomador
+            </FrameTitle>
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleZeroRetentions}
+                className="h-7 px-2 text-[11px] rounded-md"
+                title="Zerar todas as retenções (tomador pagou o valor bruto integral)"
+              >
+                <Ban className="size-3 mr-1" />
+                Pagou Bruto
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleRestoreSuggested}
+                className="h-7 px-2 text-[11px] rounded-md"
+                title="Restaurar valores destacados na NFS-e"
+              >
+                <RotateCcw className="size-3 mr-1" />
+                Restaurar NF
+              </Button>
+            </div>
+          </FrameHeader>
+
+          <FramePanel className="p-4 space-y-3">
+            <p className="text-[11px] text-muted-foreground">
+              Sugeridas conforme a NFS-e. Ajuste caso o tomador tenha pago o
+              bruto integral ou praticado alíquotas diferentes.
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  IRRF (R$)
+                </Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={irrf}
+                  onChange={(e) =>
+                    handleTaxChange(setIrrf, irrf, e.target.value)
+                  }
+                  className={taxInputClass}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  PIS (R$)
+                </Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={pis}
+                  onChange={(e) => handleTaxChange(setPis, pis, e.target.value)}
+                  className={taxInputClass}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  COFINS (R$)
+                </Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={cofins}
+                  onChange={(e) =>
+                    handleTaxChange(setCofins, cofins, e.target.value)
+                  }
+                  className={taxInputClass}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  CSLL (R$)
+                </Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={csll}
+                  onChange={(e) =>
+                    handleTaxChange(setCsll, csll, e.target.value)
+                  }
+                  className={taxInputClass}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  INSS (R$)
+                </Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={inss}
+                  onChange={(e) =>
+                    handleTaxChange(setInss, inss, e.target.value)
+                  }
+                  className={taxInputClass}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  ISS Retido (R$)
+                </Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={iss}
+                  onChange={(e) => handleTaxChange(setIss, iss, e.target.value)}
+                  className={taxInputClass}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  Outras (R$)
+                </Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={other}
+                  onChange={(e) =>
+                    handleTaxChange(setOther, other, e.target.value)
+                  }
+                  className={taxInputClass}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  Total Retido
+                </Label>
+                <div className="h-8 px-2.5 rounded-lg bg-muted border border-border flex items-center justify-end font-semibold text-amber-600 dark:text-amber-400 text-xs tabular-nums">
+                  R$ {toBRLDecimal(totalRetentions.toFixed(2))}
+                </div>
+              </div>
+            </div>
+          </FramePanel>
+        </Frame>
+
+        {/* Conferência da Equação de Quitação */}
+        <div
+          className={`p-3.5 rounded-xl border text-xs space-y-1 ${
+            exceedsRemaining
+              ? "bg-rose-500/10 border-rose-500/30"
+              : "bg-emerald-500/10 border-emerald-500/30"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-muted-foreground">
+              Bruto Quitado (Banco + Retenções + Desconto):
+            </span>
+            <strong
+              className={`text-sm font-semibold tabular-nums ${
+                exceedsRemaining
+                  ? "text-rose-600 dark:text-rose-400"
+                  : "text-emerald-600 dark:text-emerald-400"
+              }`}
+            >
+              R$ {toBRLDecimal(grossSettled.toFixed(2))} / R${" "}
+              {toBRLDecimal(remainingGross.toFixed(2))}
+            </strong>
+          </div>
+          {!exceedsRemaining &&
+            grossSettled < round2(remainingGross - 0.01) && (
+              <p className="text-[11px] text-sky-600 dark:text-sky-400">
+                Recebimento parcial: restará{" "}
+                <strong className="tabular-nums">
+                  R${" "}
+                  {toBRLDecimal(
+                    round2(remainingGross - grossSettled).toFixed(2)
+                  )}
+                </strong>{" "}
+                de saldo bruto em aberto.
+              </p>
+            )}
         </div>
-      )}
 
-      <div className="space-y-1.5">
-        <Label htmlFor="observations" className="text-xs font-medium text-muted-foreground">
-          Observações
-        </Label>
-        <Input
-          id="observations"
-          type="text"
-          value={observations}
-          onChange={(e) => setObservations(e.target.value)}
-          placeholder="Ex: Tomador não reteve CSRF / pagou valor bruto..."
-          className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm"
-        />
+        {isDivergentFromSuggested && (
+          <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs">
+            <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+            <span>
+              <strong>Divergência detectada:</strong> as retenções efetivas
+              informadas (
+              <span className="tabular-nums">
+                R$ {toBRLDecimal(totalRetentions.toFixed(2))}
+              </span>
+              ) diferem do saldo destacado na NFS-e (
+              <span className="tabular-nums">
+                R$ {toBRLDecimal(suggested.total.toFixed(2))}
+              </span>
+              ). A apuração de impostos usará os valores efetivos registrados
+              aqui.
+            </span>
+          </div>
+        )}
+
+        <div className="space-y-1.5">
+          <Label htmlFor="observations" className={labelClass}>
+            Observações
+          </Label>
+          <Input
+            id="observations"
+            type="text"
+            value={observations}
+            onChange={(e) => setObservations(e.target.value)}
+            placeholder="Ex: Tomador não reteve CSRF / pagou valor bruto..."
+            className="h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-sm"
+          />
+        </div>
       </div>
 
-      <div className="flex justify-end gap-3 pt-4 border-t border-border">
+      {/* Rodapé Fixo do Sheet */}
+      <div className="px-6 py-4 border-t border-border bg-muted/40 flex items-center justify-end gap-2 shrink-0">
         <Button
           type="button"
           variant="outline"
+          size="sm"
           onClick={onCancel}
           disabled={isSaving}
-          className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold"
+          className="h-9 px-4 rounded-lg text-xs font-medium"
         >
           Cancelar
         </Button>
         <Button
           type="submit"
-          disabled={isSaving || exceedsRemaining || grossSettled <= 0}
-          className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none disabled:opacity-50"
+          size="sm"
+          disabled={isSaving || exceedsRemaining}
+          className="h-9 px-5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs"
         >
-          {isSaving ? "Registrando..." : "Registrar Recebimento"}
+          {isSaving ? "Registrando..." : "Confirmar Recebimento"}
         </Button>
       </div>
     </form>

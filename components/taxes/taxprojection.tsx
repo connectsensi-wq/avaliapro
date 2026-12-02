@@ -1,18 +1,32 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
 import {
-  Percent,
-  Calendar,
-  Layers,
-} from "lucide-react";
-import { toBRLDecimal } from "@/lib/utils";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Frame,
+  FrameDescription,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { PageHeader } from "@/components/coss/page-header";
+import { StatusBadge } from "@/components/coss/status-badge";
+import {
+  EmptyState,
+  LinearList,
+  LinearRow,
+} from "@/components/coss/linear-list";
+import { Calendar, Layers, FileText, Wallet } from "lucide-react";
+import { formatDate, toBRLDecimal } from "@/lib/utils";
 
 interface TaxProjectionProps {
   invoices: any[];
@@ -42,32 +56,38 @@ const QUARTERS = [
   { value: "4", label: "4º Trimestre (Out - Dez)", months: [10, 11, 12] },
 ];
 
-export default function TaxProjection({ invoices, installments = [], companyName }: TaxProjectionProps) {
-  const currentYear = new Date().getFullYear();
-  const currentMonth = new Date().getMonth() + 1; // 1-12
+const selectTriggerClass =
+  "h-9 w-full max-w-full min-w-0 overflow-hidden bg-background border-border text-foreground rounded-lg text-xs [&>span]:truncate [&>span]:block [&>span]:text-left";
+const inputClass =
+  "h-9 bg-background border-border text-foreground rounded-lg text-xs tabular-nums text-right";
+const labelClass = "text-xs font-medium text-foreground";
 
-  // Filtros de Período
+export default function TaxProjection({
+  invoices,
+  installments = [],
+  companyName,
+}: TaxProjectionProps) {
+  const currentYear = new Date().getFullYear();
+  const currentMonth = new Date().getMonth() + 1;
+
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
   const [selectedQuarter, setSelectedQuarter] = useState<string>(
     Math.ceil(currentMonth / 3).toString()
   );
 
-  // Saldos credores acumulados de períodos anteriores (Etapa 1 vs Etapa 2)
+  // Saldos credores acumulados de períodos anteriores
   const [prevPisCredit, setPrevPisCredit] = useState<number>(0);
   const [prevCofinsCredit, setPrevCofinsCredit] = useState<number>(0);
   const [prevIrpjCredit, setPrevIrpjCredit] = useState<number>(0);
   const [prevCsllCredit, setPrevCsllCredit] = useState<number>(0);
 
-  // Determinar meses do trimestre selecionado
   const quarterMonths = useMemo(() => {
     const q = QUARTERS.find((item) => item.value === selectedQuarter);
     return q ? q.months : [1, 2, 3];
   }, [selectedQuarter]);
 
-  // 1. REGIME DE CAIXA: Filtrar parcelas recebidas em PaymentInstallment no Mês Selecionado
-  // Usa ReceivableRetention (gross_settled + retenções efetivamente praticadas pelo tomador na baixa),
-  // evitando duplicação em recebimentos parcelados e refletindo divergências reais de retenção.
+  // 1. REGIME DE CAIXA (Mês Selecionado — PIS & COFINS)
   const monthCashData = useMemo(() => {
     let grossCashReceived = 0;
     let pisRetained = 0;
@@ -93,10 +113,18 @@ export default function TaxProjection({ invoices, installments = [], companyName
           ? Number(effRet.gross_settled || 0)
           : Number(invoice.total_amount || accRec.amount || amountPaid || 0);
 
-        const pisVal = effRet ? Number(effRet.pis || 0) : Number(invRet.pis_pasep || 0);
-        const cofinsVal = effRet ? Number(effRet.cofins || 0) : Number(invRet.cofins || 0);
-        const irpjVal = effRet ? Number(effRet.irrf || 0) : Number(invRet.irpj || 0);
-        const csllVal = effRet ? Number(effRet.csll || 0) : Number(invRet.csll || 0);
+        const pisVal = effRet
+          ? Number(effRet.pis || 0)
+          : Number(invRet.pis_pasep || 0);
+        const cofinsVal = effRet
+          ? Number(effRet.cofins || 0)
+          : Number(invRet.cofins || 0);
+        const irpjVal = effRet
+          ? Number(effRet.irrf || 0)
+          : Number(invRet.irpj || 0);
+        const csllVal = effRet
+          ? Number(effRet.csll || 0)
+          : Number(invRet.csll || 0);
         const totalRetVal = effRet
           ? Number(effRet.total_retentions || 0)
           : pisVal + cofinsVal + irpjVal + csllVal;
@@ -109,7 +137,8 @@ export default function TaxProjection({ invoices, installments = [], companyName
 
         installmentsList.push({
           id: inst.id,
-          client_name: accRec.client?.name || invoice.client?.name || "Cliente N/A",
+          client_name:
+            accRec.client?.name || invoice.client?.name || "Cliente N/A",
           document: accRec.document || invoice.invoice_number || "NFS-e N/A",
           payment_date: inst.payment_date,
           nfs_total_amount: grossSettled,
@@ -130,7 +159,7 @@ export default function TaxProjection({ invoices, installments = [], companyName
     };
   }, [installments, selectedYear, selectedMonth]);
 
-  // 2. REGIME DE CAIXA: Filtrar parcelas recebidas em PaymentInstallment no Trimestre Selecionado (para IRPJ e CSLL)
+  // 2. REGIME DE CAIXA (Trimestre Selecionado — IRPJ & CSLL)
   const quarterCashData = useMemo(() => {
     let grossCashReceived = 0;
     let irpjRetained = 0;
@@ -150,12 +179,17 @@ export default function TaxProjection({ invoices, installments = [], companyName
 
         const grossSettled = effRet
           ? Number(effRet.gross_settled || 0)
-          : Number(invoice.total_amount || accRec.amount || inst.amount_paid || 0);
+          : Number(
+              invoice.total_amount || accRec.amount || inst.amount_paid || 0
+            );
 
         grossCashReceived += grossSettled;
-
-        irpjRetained += effRet ? Number(effRet.irrf || 0) : Number(invRet.irpj || 0);
-        csllRetained += effRet ? Number(effRet.csll || 0) : Number(invRet.csll || 0);
+        irpjRetained += effRet
+          ? Number(effRet.irrf || 0)
+          : Number(invRet.irpj || 0);
+        csllRetained += effRet
+          ? Number(effRet.csll || 0)
+          : Number(invRet.csll || 0);
       }
     });
 
@@ -166,7 +200,7 @@ export default function TaxProjection({ invoices, installments = [], companyName
     };
   }, [installments, selectedYear, quarterMonths]);
 
-  // 3. REGIME DE COMPETÊNCIA: Filtrar NFS-e Emitidas (autorizadas/regulares) no Mês Selecionado (para ISS)
+  // 3. REGIME DE COMPETÊNCIA (Mês Selecionado — ISS)
   const monthCompetenceData = useMemo(() => {
     let baseIssAmount = 0;
     let totalIssGross = 0;
@@ -176,7 +210,6 @@ export default function TaxProjection({ invoices, installments = [], companyName
 
     invoices.forEach((inv) => {
       if (!inv.issue_date) return;
-      // Garantia defensiva no frontend: ignorar canceladas ou não autorizadas (draft/rejected/processing/cancelled)
       if (inv.status && inv.status !== "regular") return;
       if (inv.fiscal_status && inv.fiscal_status !== "authorized") return;
 
@@ -186,8 +219,10 @@ export default function TaxProjection({ invoices, installments = [], companyName
 
       if (iYear === selectedYear && iMonth === selectedMonth) {
         const base = Number(inv.base_amount || inv.total_amount || 0);
-        const rate = Number(inv.tax_rate || 2.0); // 2% padrão se não informado
-        const iss = inv.iss_amount ? Number(inv.iss_amount) : base * (rate / 100);
+        const rate = Number(inv.tax_rate || 2.0);
+        const iss = inv.iss_amount
+          ? Number(inv.iss_amount)
+          : base * (rate / 100);
         const isRetained = Boolean(inv.tax_retained);
 
         baseIssAmount += base;
@@ -220,9 +255,7 @@ export default function TaxProjection({ invoices, installments = [], companyName
     };
   }, [invoices, selectedYear, selectedMonth]);
 
-  // --- CÁLCULOS DOS IMPOSTOS ---
-
-  // PIS (Mensal - 0,65%)
+  // --- CÁLCULOS ---
   const pisCalculation = useMemo(() => {
     const base = monthCashData.grossCashReceived;
     const grossTax = base * 0.0065;
@@ -231,11 +264,9 @@ export default function TaxProjection({ invoices, installments = [], companyName
     const rawFinal = currentPeriodNet - prevPisCredit;
     const toPay = Math.max(0, rawFinal);
     const nextCredit = rawFinal < 0 ? Math.abs(rawFinal) : 0;
-
     return { base, grossTax, retained, currentPeriodNet, toPay, nextCredit };
   }, [monthCashData, prevPisCredit]);
 
-  // COFINS (Mensal - 3,00%)
   const cofinsCalculation = useMemo(() => {
     const base = monthCashData.grossCashReceived;
     const grossTax = base * 0.03;
@@ -244,28 +275,17 @@ export default function TaxProjection({ invoices, installments = [], companyName
     const rawFinal = currentPeriodNet - prevCofinsCredit;
     const toPay = Math.max(0, rawFinal);
     const nextCredit = rawFinal < 0 ? Math.abs(rawFinal) : 0;
-
     return { base, grossTax, retained, currentPeriodNet, toPay, nextCredit };
   }, [monthCashData, prevCofinsCredit]);
 
-  // IRPJ (Trimestral - Presunção 8% até 1,2M e 8,8% no excedente + Adicional IR 10% sobre presunção > 60k)
   const irpjCalculation = useMemo(() => {
     const base = quarterCashData.grossCashReceived;
-
-    // Alíquota de Presunção de Lucro
-    let presumption = 0;
-    let baseUpTo12M = Math.min(base, 1200000);
-    let baseExcess = Math.max(0, base - 1200000);
-
-    presumption = baseUpTo12M * 0.08 + baseExcess * 0.088;
-
-    // Alíquota IRPJ Normal (15%)
+    const baseUpTo12M = Math.min(base, 1200000);
+    const baseExcess = Math.max(0, base - 1200000);
+    const presumption = baseUpTo12M * 0.08 + baseExcess * 0.088;
     const basicTax = presumption * 0.15;
-
-    // Adicional do Imposto de Renda (10% sobre presunção > R$ 60.000 no trimestre)
     const additionalBase = Math.max(0, presumption - 60000);
     const additionalTax = additionalBase * 0.1;
-
     const totalGrossTax = basicTax + additionalTax;
     const retained = quarterCashData.irpjRetained;
     const currentPeriodNet = totalGrossTax - retained;
@@ -289,16 +309,11 @@ export default function TaxProjection({ invoices, installments = [], companyName
     };
   }, [quarterCashData, prevIrpjCredit]);
 
-  // CSLL (Trimestral - Presunção 12% até 1,2M e 13,2% no excedente + Alíquota CSLL 9%)
   const csllCalculation = useMemo(() => {
     const base = quarterCashData.grossCashReceived;
-
-    let presumption = 0;
-    let baseUpTo12M = Math.min(base, 1200000);
-    let baseExcess = Math.max(0, base - 1200000);
-
-    presumption = baseUpTo12M * 0.12 + baseExcess * 0.132;
-
+    const baseUpTo12M = Math.min(base, 1200000);
+    const baseExcess = Math.max(0, base - 1200000);
+    const presumption = baseUpTo12M * 0.12 + baseExcess * 0.132;
     const grossTax = presumption * 0.09;
     const retained = quarterCashData.csllRetained;
     const currentPeriodNet = grossTax - retained;
@@ -319,81 +334,88 @@ export default function TaxProjection({ invoices, installments = [], companyName
     };
   }, [quarterCashData, prevCsllCredit]);
 
-  // ISS (Mensal - Competência)
   const issCalculation = useMemo(() => {
     const base = monthCompetenceData.baseIssAmount;
     const grossTax = monthCompetenceData.totalIssGross;
     const retained = monthCompetenceData.issRetainedAmount;
     const toPay = monthCompetenceData.totalIssAmount;
-
     return { base, grossTax, retained, toPay };
   }, [monthCompetenceData]);
 
-  // Total Geral a Recolher
-  const grandTotalToPay = useMemo(() => {
-    return (
+  const grandTotalToPay = useMemo(
+    () =>
       pisCalculation.toPay +
       cofinsCalculation.toPay +
       irpjCalculation.toPay +
       csllCalculation.toPay +
-      issCalculation.toPay
-    );
-  }, [pisCalculation, cofinsCalculation, irpjCalculation, csllCalculation, issCalculation]);
+      issCalculation.toPay,
+    [
+      pisCalculation,
+      cofinsCalculation,
+      irpjCalculation,
+      csllCalculation,
+      issCalculation,
+    ]
+  );
 
   return (
-    <div className="space-y-6 font-sans text-foreground">
-      {/* Banner Executivo */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#002B27] via-[#003833] to-[#002421] border border-[#004D46] px-6 py-5 rounded-2xl shadow-md">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sidebar-primary/10 border border-sidebar-primary/20 text-sidebar-primary text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-sidebar-primary animate-pulse" />
-              Regime de Caixa & Competência (Lucro Presumido)
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              <Percent className="w-6 h-6 text-sidebar-primary" />
-              Projeção e Apuração Tributária
-            </h1>
-            <p className="text-muted-foreground text-xs md:text-sm">
-              Cálculo estimativo de PIS, COFINS, IRPJ, CSLL e ISS para a empresa ativada no sistema
-            </p>
-          </div>
-
-          <div className="bg-card/90 border border-border p-3.5 rounded-xl shadow-lg text-right shrink-0">
-            <span className="text-[10px] uppercase font-bold text-muted-foreground block tracking-wider">
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Lucro Presumido · Caixa & Competência"
+        title="Projeção de Impostos"
+        description="Apuração estimativa de PIS, COFINS, IRPJ, CSLL (regime de caixa com retenções efetivas) e ISS (competência)."
+        actions={
+          <div className="rounded-xl border border-border bg-card px-4 py-2.5 text-right shadow-2xs">
+            <span className="text-[11px] text-muted-foreground block">
               Total Impostos a Recolher
             </span>
-            <span className="text-2xl font-black text-primary font-mono">
+            <span className="text-xl font-semibold text-primary tabular-nums">
               R$ {toBRLDecimal(grandTotalToPay.toFixed(2))}
             </span>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Painel de Filtros de Período e Simulação de Saldo Credor */}
-      <Card className="bg-card border-none px-4 rounded-2xl shadow-xl">
-        <CardHeader className="pb-3 border-b border-slate-300">
-          <CardTitle className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-primary" /> Filtros de Apuração & Saldos Anteriores
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-5 space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            {/* Seletor de Ano */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Ano de Referência</Label>
+      {/* Filtros de Período & Saldos Credores Anteriores */}
+      <Frame>
+        <FrameHeader>
+          <div className="flex items-center gap-2">
+            <Calendar className="size-4 text-primary" />
+            <div>
+              <FrameTitle>Período de Apuração & Créditos Anteriores</FrameTitle>
+              <FrameDescription>
+                Selecione o mês/trimestre de referência e informe eventuais saldos credores acumulados
+              </FrameDescription>
+            </div>
+          </div>
+          <StatusBadge tone="emerald">
+            {companyName || "Empresa Ativa"} · Lucro Presumido
+          </StatusBadge>
+        </FrameHeader>
+
+        <FramePanel className="p-4 sm:p-5 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <Label className={labelClass}>Ano de Referência</Label>
               <Select
                 value={selectedYear.toString()}
-                onValueChange={(val) => setSelectedYear(parseInt(val))}
+                onValueChange={(val) => setSelectedYear(parseInt(val, 10))}
               >
-                <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
+                <SelectTrigger className={selectTriggerClass}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-popover border-border text-popover-foreground">
-                  {[currentYear - 2, currentYear - 1, currentYear, currentYear + 1].map((yr) => (
-                    <SelectItem key={yr} value={yr.toString()}>
+                  {[
+                    currentYear - 2,
+                    currentYear - 1,
+                    currentYear,
+                    currentYear + 1,
+                  ].map((yr) => (
+                    <SelectItem
+                      key={yr}
+                      value={yr.toString()}
+                      className="text-xs tabular-nums"
+                    >
                       {yr}
                     </SelectItem>
                   ))}
@@ -401,21 +423,22 @@ export default function TaxProjection({ invoices, installments = [], companyName
               </Select>
             </div>
 
-            {/* Seletor de Mês (PIS, COFINS, ISS) */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">
-                Mês (PIS, COFINS, ISS)
-              </Label>
+            <div className="space-y-1.5 min-w-0">
+              <Label className={labelClass}>Mês (PIS, COFINS, ISS)</Label>
               <Select
                 value={selectedMonth.toString()}
-                onValueChange={(val) => setSelectedMonth(parseInt(val))}
+                onValueChange={(val) => setSelectedMonth(parseInt(val, 10))}
               >
-                <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
+                <SelectTrigger className={selectTriggerClass}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-popover border-border text-popover-foreground">
                   {MONTH_NAMES.map((mName, idx) => (
-                    <SelectItem key={idx + 1} value={(idx + 1).toString()}>
+                    <SelectItem
+                      key={idx + 1}
+                      value={(idx + 1).toString()}
+                      className="text-xs"
+                    >
                       {mName}
                     </SelectItem>
                   ))}
@@ -423,511 +446,730 @@ export default function TaxProjection({ invoices, installments = [], companyName
               </Select>
             </div>
 
-            {/* Seletor de Trimestre (IRPJ e CSLL) */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">
-                Trimestre (IRPJ & CSLL)
-              </Label>
+            <div className="space-y-1.5 min-w-0">
+              <Label className={labelClass}>Trimestre (IRPJ & CSLL)</Label>
               <Select
                 value={selectedQuarter}
                 onValueChange={(val) => setSelectedQuarter(val)}
               >
-                <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
+                <SelectTrigger className={selectTriggerClass}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-popover border-border text-popover-foreground">
                   {QUARTERS.map((q) => (
-                    <SelectItem key={q.value} value={q.value}>
+                    <SelectItem key={q.value} value={q.value} className="text-xs">
                       {q.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-
-            {/* Resumo da Empresa Selecionada */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Empresa Ativa</Label>
-              <div className="h-10 px-3 bg-secondary/40 border border-border rounded-xl flex items-center justify-between text-xs font-bold text-primary truncate">
-                <span className="truncate">{companyName || "Empresa Ativa"}</span>
-                <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] shrink-0">
-                  Lucro Presumido
-                </Badge>
-              </div>
-            </div>
           </div>
 
-          {/* Etapa 1 & Etapa 2: Inserção de Saldo Credor Acumulado Anterior */}
-          <div className="p-4 bg-secondary/30 border border-border rounded-xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-primary" /> Etapa 1: Saldo Credor do Período Anterior (Abatimentos)
-              </h4>
-              <span className="text-[10px] text-muted-foreground italic">
-                Insira créditos fiscais acumulados do período anterior se houver
+          <div className="rounded-xl bg-muted/40 border border-border p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <Layers className="size-3.5 text-primary" />
+                Saldo Credor do Período Anterior (Abatimentos)
+              </span>
+              <span className="text-[11px] text-muted-foreground">
+                Informe créditos fiscais acumulados do período anterior, se houver
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">Crédito PIS (R$)</Label>
+                <Label className="text-[11px] text-muted-foreground">
+                  Crédito PIS (R$)
+                </Label>
                 <Input
                   type="number"
                   step="0.01"
                   value={prevPisCredit}
-                  onChange={(e) => setPrevPisCredit(parseFloat(e.target.value) || 0)}
-                  className="bg-background border-border text-foreground text-xs font-mono text-right"
+                  onChange={(e) =>
+                    setPrevPisCredit(parseFloat(e.target.value) || 0)
+                  }
+                  className={inputClass}
                 />
               </div>
-
               <div className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">Crédito COFINS (R$)</Label>
+                <Label className="text-[11px] text-muted-foreground">
+                  Crédito COFINS (R$)
+                </Label>
                 <Input
                   type="number"
                   step="0.01"
                   value={prevCofinsCredit}
-                  onChange={(e) => setPrevCofinsCredit(parseFloat(e.target.value) || 0)}
-                  className="bg-background border-border text-foreground text-xs font-mono text-right"
+                  onChange={(e) =>
+                    setPrevCofinsCredit(parseFloat(e.target.value) || 0)
+                  }
+                  className={inputClass}
                 />
               </div>
-
               <div className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">Crédito IRPJ (R$)</Label>
+                <Label className="text-[11px] text-muted-foreground">
+                  Crédito IRPJ (R$)
+                </Label>
                 <Input
                   type="number"
                   step="0.01"
                   value={prevIrpjCredit}
-                  onChange={(e) => setPrevIrpjCredit(parseFloat(e.target.value) || 0)}
-                  className="bg-background border-border text-foreground text-xs font-mono text-right"
+                  onChange={(e) =>
+                    setPrevIrpjCredit(parseFloat(e.target.value) || 0)
+                  }
+                  className={inputClass}
                 />
               </div>
-
               <div className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">Crédito CSLL (R$)</Label>
+                <Label className="text-[11px] text-muted-foreground">
+                  Crédito CSLL (R$)
+                </Label>
                 <Input
                   type="number"
                   step="0.01"
                   value={prevCsllCredit}
-                  onChange={(e) => setPrevCsllCredit(parseFloat(e.target.value) || 0)}
-                  className="bg-background border-border text-foreground text-xs font-mono text-right"
+                  onChange={(e) =>
+                    setPrevCsllCredit(parseFloat(e.target.value) || 0)
+                  }
+                  className={inputClass}
                 />
               </div>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </FramePanel>
+      </Frame>
 
-      {/* Grid de Cards de Impostos Calculados */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {/* PIS */}
-        <Card className="bg-card border-none shadow-xl hover:shadow-2xl hover:-translate-y-1 rounded-xl shadow-md p-4 space-y-2 transition-all duration-300">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-foreground uppercase tracking-wider">PIS</span>
-            <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[10px]">
-              0,65% • Caixa
-            </Badge>
-          </div>
-          <div className="text-xl font-extrabold text-primary font-mono pt-1">
-            R$ {toBRLDecimal(pisCalculation.toPay.toFixed(2))}
-          </div>
-          <div className="text-[11px] text-muted-foreground space-y-0.5 border-t border-border pt-2 font-mono">
-            <div>Faturamento Mês: R$ {toBRLDecimal(pisCalculation.base.toFixed(2))}</div>
-            <div>Retenções PIS: R$ {toBRLDecimal(pisCalculation.retained.toFixed(2))}</div>
-            {pisCalculation.nextCredit > 0 && (
-              <div className="text-amber-400 font-semibold">
-                Crédito Acumulado: R$ {toBRLDecimal(pisCalculation.nextCredit.toFixed(2))}
+      {/* Resumo Unificado dos 5 Impostos em Frame */}
+      <Frame>
+        <FramePanel className="overflow-hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 sm:divide-x divide-border">
+            {/* PIS */}
+            <div className="p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                  PIS
+                </span>
+                <StatusBadge tone="emerald">0,65% · Caixa</StatusBadge>
               </div>
-            )}
-          </div>
-        </Card>
-
-        {/* COFINS */}
-        <Card className="bg-card border-none shadow-xl hover:shadow-2xl hover:-translate-y-1 rounded-xl shadow-md p-4 space-y-2 transition-all duration-300">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-foreground uppercase tracking-wider">COFINS</span>
-            <Badge className="bg-sky-500/10 text-sky-400 border-sky-500/20 text-[10px]">
-              3,00% • Caixa
-            </Badge>
-          </div>
-          <div className="text-xl font-extrabold text-primary font-mono pt-1">
-            R$ {toBRLDecimal(cofinsCalculation.toPay.toFixed(2))}
-          </div>
-          <div className="text-[11px] text-muted-foreground space-y-0.5 border-t border-border pt-2 font-mono">
-            <div>Faturamento Mês: R$ {toBRLDecimal(cofinsCalculation.base.toFixed(2))}</div>
-            <div>Retenções COFINS: R$ {toBRLDecimal(cofinsCalculation.retained.toFixed(2))}</div>
-            {cofinsCalculation.nextCredit > 0 && (
-              <div className="text-amber-400 font-semibold">
-                Crédito Acumulado: R$ {toBRLDecimal(cofinsCalculation.nextCredit.toFixed(2))}
+              <p className="text-xl font-semibold text-primary tabular-nums">
+                R$ {toBRLDecimal(pisCalculation.toPay.toFixed(2))}
+              </p>
+              <div className="text-[11px] text-muted-foreground space-y-0.5 pt-1 border-t border-border tabular-nums">
+                <div>
+                  Base Mês: R$ {toBRLDecimal(pisCalculation.base.toFixed(2))}
+                </div>
+                <div>
+                  Retido: R$ {toBRLDecimal(pisCalculation.retained.toFixed(2))}
+                </div>
+                {pisCalculation.nextCredit > 0 && (
+                  <div className="text-amber-600 dark:text-amber-400 font-medium">
+                    Crédito: R${" "}
+                    {toBRLDecimal(pisCalculation.nextCredit.toFixed(2))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </Card>
+            </div>
 
-        {/* IRPJ */}
-        <Card className="bg-card border-none shadow-xl hover:shadow-2xl hover:-translate-y-1 rounded-xl shadow-md p-4 space-y-2 transition-all duration-300">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-foreground uppercase tracking-wider">IRPJ</span>
-            <Badge className="bg-purple-500/10 text-purple-400 border-purple-500/20 text-[10px]">
-              15% + Adic. 10%
-            </Badge>
-          </div>
-          <div className="text-xl font-extrabold text-primary font-mono pt-1">
-            R$ {toBRLDecimal(irpjCalculation.toPay.toFixed(2))}
-          </div>
-          <div className="text-[11px] text-muted-foreground space-y-0.5 border-t border-border pt-2 font-mono">
-            <div>Fat. Trimestre: R$ {toBRLDecimal(irpjCalculation.base.toFixed(2))}</div>
-            <div>Adicional IR: R$ {toBRLDecimal(irpjCalculation.additionalTax.toFixed(2))}</div>
-            {irpjCalculation.nextCredit > 0 && (
-              <div className="text-amber-400 font-semibold">
-                Crédito Acumulado: R$ {toBRLDecimal(irpjCalculation.nextCredit.toFixed(2))}
+            {/* COFINS */}
+            <div className="p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                  COFINS
+                </span>
+                <StatusBadge tone="sky">3,00% · Caixa</StatusBadge>
               </div>
-            )}
-          </div>
-        </Card>
-
-        {/* CSLL */}
-        <Card className="bg-card border-none shadow-xl hover:shadow-2xl hover:-translate-y-1 rounded-xl shadow-md p-4 space-y-2 transition-all duration-300">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-foreground uppercase tracking-wider">CSLL</span>
-            <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 text-[10px]">
-              9% • Trimestre
-            </Badge>
-          </div>
-          <div className="text-xl font-extrabold text-primary font-mono pt-1">
-            R$ {toBRLDecimal(csllCalculation.toPay.toFixed(2))}
-          </div>
-          <div className="text-[11px] text-muted-foreground space-y-0.5 border-t border-border pt-2 font-mono">
-            <div>Fat. Trimestre: R$ {toBRLDecimal(csllCalculation.base.toFixed(2))}</div>
-            <div>Retenções CSLL: R$ {toBRLDecimal(csllCalculation.retained.toFixed(2))}</div>
-            {csllCalculation.nextCredit > 0 && (
-              <div className="text-amber-400 font-semibold">
-                Crédito Acumulado: R$ {toBRLDecimal(csllCalculation.nextCredit.toFixed(2))}
+              <p className="text-xl font-semibold text-primary tabular-nums">
+                R$ {toBRLDecimal(cofinsCalculation.toPay.toFixed(2))}
+              </p>
+              <div className="text-[11px] text-muted-foreground space-y-0.5 pt-1 border-t border-border tabular-nums">
+                <div>
+                  Base Mês: R$ {toBRLDecimal(cofinsCalculation.base.toFixed(2))}
+                </div>
+                <div>
+                  Retido: R${" "}
+                  {toBRLDecimal(cofinsCalculation.retained.toFixed(2))}
+                </div>
+                {cofinsCalculation.nextCredit > 0 && (
+                  <div className="text-amber-600 dark:text-amber-400 font-medium">
+                    Crédito: R${" "}
+                    {toBRLDecimal(cofinsCalculation.nextCredit.toFixed(2))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </Card>
+            </div>
 
-        {/* ISS */}
-        <Card className="bg-card border-none shadow-xl hover:shadow-2xl hover:-translate-y-1 rounded-xl shadow-md p-4 space-y-2 transition-all duration-300">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-foreground uppercase tracking-wider">ISS</span>
-            <Badge className="bg-rose-500/10 text-rose-400 border-rose-500/20 text-[10px]">
-              2,00% • Competência
-            </Badge>
-          </div>
-          <div className="text-xl font-extrabold text-primary font-mono pt-1">
-            R$ {toBRLDecimal(issCalculation.toPay.toFixed(2))}
-          </div>
-          <div className="text-[11px] text-muted-foreground space-y-0.5 border-t border-border pt-2 font-mono">
-            <div>Base Emitida: R$ {toBRLDecimal(issCalculation.base.toFixed(2))}</div>
-            <div>Apuração no Mês</div>
-          </div>
-        </Card>
-      </div>
+            {/* IRPJ */}
+            <div className="p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                  IRPJ
+                </span>
+                <StatusBadge tone="slate">15% + 10%</StatusBadge>
+              </div>
+              <p className="text-xl font-semibold text-primary tabular-nums">
+                R$ {toBRLDecimal(irpjCalculation.toPay.toFixed(2))}
+              </p>
+              <div className="text-[11px] text-muted-foreground space-y-0.5 pt-1 border-t border-border tabular-nums">
+                <div>
+                  Fat. Trim: R$ {toBRLDecimal(irpjCalculation.base.toFixed(2))}
+                </div>
+                <div>
+                  Adic. IR: R${" "}
+                  {toBRLDecimal(irpjCalculation.additionalTax.toFixed(2))}
+                </div>
+                {irpjCalculation.nextCredit > 0 && (
+                  <div className="text-amber-600 dark:text-amber-400 font-medium">
+                    Crédito: R${" "}
+                    {toBRLDecimal(irpjCalculation.nextCredit.toFixed(2))}
+                  </div>
+                )}
+              </div>
+            </div>
 
-      {/* Abas com a Memória de Cálculo Detalhada */}
-      <Tabs defaultValue="pis_cofins" className="w-full">
-        {/* Ajustado para w-full e flexível para telas menores */}
-        <TabsList className="w-full grid grid-cols-2 lg:grid-cols-4 bg-card border border-none shadow-xl p-1.5 rounded-xl gap-1 h-auto">
+            {/* CSLL */}
+            <div className="p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                  CSLL
+                </span>
+                <StatusBadge tone="slate">9% · Trim.</StatusBadge>
+              </div>
+              <p className="text-xl font-semibold text-primary tabular-nums">
+                R$ {toBRLDecimal(csllCalculation.toPay.toFixed(2))}
+              </p>
+              <div className="text-[11px] text-muted-foreground space-y-0.5 pt-1 border-t border-border tabular-nums">
+                <div>
+                  Fat. Trim: R$ {toBRLDecimal(csllCalculation.base.toFixed(2))}
+                </div>
+                <div>
+                  Retido: R$ {toBRLDecimal(csllCalculation.retained.toFixed(2))}
+                </div>
+                {csllCalculation.nextCredit > 0 && (
+                  <div className="text-amber-600 dark:text-amber-400 font-medium">
+                    Crédito: R${" "}
+                    {toBRLDecimal(csllCalculation.nextCredit.toFixed(2))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* ISS */}
+            <div className="p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                  ISS
+                </span>
+                <StatusBadge tone="rose">2,00% · Comp.</StatusBadge>
+              </div>
+              <p className="text-xl font-semibold text-primary tabular-nums">
+                R$ {toBRLDecimal(issCalculation.toPay.toFixed(2))}
+              </p>
+              <div className="text-[11px] text-muted-foreground space-y-0.5 pt-1 border-t border-border tabular-nums">
+                <div>
+                  Base Emit.: R$ {toBRLDecimal(issCalculation.base.toFixed(2))}
+                </div>
+                <div>
+                  ISS Retido: R${" "}
+                  {toBRLDecimal(issCalculation.retained.toFixed(2))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </FramePanel>
+      </Frame>
+
+      {/* Memórias de Cálculo & Detalhamento */}
+      <Tabs defaultValue="pis_cofins" className="w-full space-y-4">
+        <TabsList className="w-full grid grid-cols-2 lg:grid-cols-4 h-auto bg-muted/60 border border-border p-1 rounded-xl gap-1">
           <TabsTrigger
             value="pis_cofins"
-            className="w-full text-[11px] sm:text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg py-1.5 px-2 text-center truncate"
+            className="text-xs font-medium rounded-lg py-1.5"
           >
             PIS & COFINS (Caixa)
           </TabsTrigger>
           <TabsTrigger
             value="irpj_csll"
-            className="w-full text-[11px] sm:text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg py-1.5 px-2 text-center truncate"
+            className="text-xs font-medium rounded-lg py-1.5"
           >
             IRPJ & CSLL (Trimestral)
           </TabsTrigger>
           <TabsTrigger
             value="iss"
-            className="w-full text-[11px] sm:text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg py-1.5 px-2 text-center truncate"
+            className="text-xs font-medium rounded-lg py-1.5"
           >
             ISS (Competência)
           </TabsTrigger>
           <TabsTrigger
             value="records"
-            className="w-full text-[11px] sm:text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg py-1.5 px-2 text-center truncate"
+            className="text-xs font-medium rounded-lg py-1.5"
           >
             Detalhamento de Notas
           </TabsTrigger>
         </TabsList>
 
-        {/* Tab PIS & COFINS */}
-        <TabsContent value="pis_cofins" className="pt-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Aba 1: PIS & COFINS */}
+        <TabsContent value="pis_cofins" className="mt-0">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Memória PIS */}
-            <Card className="bg-card border-none shadow-xl rounded-xl p-4 sm:p-5 space-y-3">
-              <h3 className="font-bold text-sm text-primary flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-border/50 pb-2">
-                <span>Memória de Cálculo - PIS (Regime de Caixa)</span>
-                <span className="text-xs font-mono font-normal text-muted-foreground bg-secondary/80 px-2 py-0.5 rounded border border-border shrink-0 self-start sm:self-auto">Alíquota: 0,65%</span>
-              </h3>
-              <div className="text-xs space-y-2 font-mono divide-y divide-border/60">
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-1">
-                  <span className="text-muted-foreground leading-tight">(+) Base de Cálculo (NFS-e Recebidas no Mês):</span>
-                  <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(pisCalculation.base.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(=) PIS Apurado Bruto (0,65%):</span>
-                  <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(pisCalculation.grossTax.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(-) Retenções de PIS nas Notas do Mês:</span>
-                  <strong className="text-emerald-400 shrink-0 text-right whitespace-nowrap">- R$ {toBRLDecimal(pisCalculation.retained.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(-) Saldo Credor PIS Período Anterior:</span>
-                  <strong className="text-sky-400 shrink-0 text-right whitespace-nowrap">- R$ {toBRLDecimal(prevPisCredit.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-center justify-between gap-3 pt-2 text-sm font-extrabold">
-                  <span className="text-foreground">(=) PIS a Recolher no Mês:</span>
-                  <strong className="text-primary shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(pisCalculation.toPay.toFixed(2))}</strong>
-                </div>
-                {pisCalculation.nextCredit > 0 && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-2 text-xs font-bold text-amber-400 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20">
-                    <span>Saldo Credor Acumulado p/ Próximo Mês:</span>
-                    <span className="shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(pisCalculation.nextCredit.toFixed(2))}</span>
-                  </div>
-                )}
-              </div>
-            </Card>
+            <Frame>
+              <FrameHeader>
+                <FrameTitle>Memória de Cálculo — PIS (Caixa)</FrameTitle>
+                <StatusBadge tone="emerald">Alíquota 0,65%</StatusBadge>
+              </FrameHeader>
+              <FramePanel className="overflow-hidden">
+                <LinearList>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (+) Base de Cálculo (NFS-e Recebidas no Mês)
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R$ {toBRLDecimal(pisCalculation.base.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (=) PIS Apurado Bruto (0,65%)
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R$ {toBRLDecimal(pisCalculation.grossTax.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (-) Retenções Efetivas de PIS no Mês
+                    </span>
+                    <strong className="text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      - R$ {toBRLDecimal(pisCalculation.retained.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (-) Saldo Credor PIS Período Anterior
+                    </span>
+                    <strong className="text-sky-600 dark:text-sky-400 tabular-nums">
+                      - R$ {toBRLDecimal(prevPisCredit.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow
+                    interactive={false}
+                    className="py-3 bg-muted/40 text-sm font-semibold"
+                  >
+                    <span className="text-foreground">
+                      (=) PIS a Recolher no Mês
+                    </span>
+                    <strong className="text-primary tabular-nums">
+                      R$ {toBRLDecimal(pisCalculation.toPay.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  {pisCalculation.nextCredit > 0 && (
+                    <LinearRow
+                      interactive={false}
+                      className="py-2.5 bg-amber-500/10 text-xs font-medium text-amber-700 dark:text-amber-300"
+                    >
+                      <span>Saldo Credor p/ Próximo Mês</span>
+                      <strong className="tabular-nums">
+                        R$ {toBRLDecimal(pisCalculation.nextCredit.toFixed(2))}
+                      </strong>
+                    </LinearRow>
+                  )}
+                </LinearList>
+              </FramePanel>
+            </Frame>
 
             {/* Memória COFINS */}
-            <Card className="bg-card border-none shadow-xl rounded-xl p-4 sm:p-5 space-y-3">
-              <h3 className="font-bold text-sm text-primary flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-border/50 pb-2">
-                <span>Memória de Cálculo - COFINS (Regime de Caixa)</span>
-                <span className="text-xs font-mono font-normal text-muted-foreground bg-secondary/80 px-2 py-0.5 rounded border border-border shrink-0 self-start sm:self-auto">Alíquota: 3,00%</span>
-              </h3>
-              <div className="text-xs space-y-2 font-mono divide-y divide-border/60">
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-1">
-                  <span className="text-muted-foreground leading-tight">(+) Base de Cálculo (NFS-e Recebidas no Mês):</span>
-                  <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(cofinsCalculation.base.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(=) COFINS Apurado Bruto (3,00%):</span>
-                  <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(cofinsCalculation.grossTax.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(-) Retenções de COFINS nas Notas do Mês:</span>
-                  <strong className="text-emerald-400 shrink-0 text-right whitespace-nowrap">- R$ {toBRLDecimal(cofinsCalculation.retained.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(-) Saldo Credor COFINS Período Anterior:</span>
-                  <strong className="text-sky-400 shrink-0 text-right whitespace-nowrap">- R$ {toBRLDecimal(prevCofinsCredit.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-center justify-between gap-3 pt-2 text-sm font-extrabold">
-                  <span className="text-foreground">(=) COFINS a Recolher no Mês:</span>
-                  <strong className="text-primary shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(cofinsCalculation.toPay.toFixed(2))}</strong>
-                </div>
-                {cofinsCalculation.nextCredit > 0 && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-2 text-xs font-bold text-amber-400 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20">
-                    <span>Saldo Credor Acumulado p/ Próximo Mês:</span>
-                    <span className="shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(cofinsCalculation.nextCredit.toFixed(2))}</span>
-                  </div>
-                )}
-              </div>
-            </Card>
+            <Frame>
+              <FrameHeader>
+                <FrameTitle>Memória de Cálculo — COFINS (Caixa)</FrameTitle>
+                <StatusBadge tone="sky">Alíquota 3,00%</StatusBadge>
+              </FrameHeader>
+              <FramePanel className="overflow-hidden">
+                <LinearList>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (+) Base de Cálculo (NFS-e Recebidas no Mês)
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R$ {toBRLDecimal(cofinsCalculation.base.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (=) COFINS Apurado Bruto (3,00%)
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R$ {toBRLDecimal(cofinsCalculation.grossTax.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (-) Retenções Efetivas de COFINS no Mês
+                    </span>
+                    <strong className="text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      - R$ {toBRLDecimal(cofinsCalculation.retained.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (-) Saldo Credor COFINS Período Anterior
+                    </span>
+                    <strong className="text-sky-600 dark:text-sky-400 tabular-nums">
+                      - R$ {toBRLDecimal(prevCofinsCredit.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow
+                    interactive={false}
+                    className="py-3 bg-muted/40 text-sm font-semibold"
+                  >
+                    <span className="text-foreground">
+                      (=) COFINS a Recolher no Mês
+                    </span>
+                    <strong className="text-primary tabular-nums">
+                      R$ {toBRLDecimal(cofinsCalculation.toPay.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  {cofinsCalculation.nextCredit > 0 && (
+                    <LinearRow
+                      interactive={false}
+                      className="py-2.5 bg-amber-500/10 text-xs font-medium text-amber-700 dark:text-amber-300"
+                    >
+                      <span>Saldo Credor p/ Próximo Mês</span>
+                      <strong className="tabular-nums">
+                        R${" "}
+                        {toBRLDecimal(cofinsCalculation.nextCredit.toFixed(2))}
+                      </strong>
+                    </LinearRow>
+                  )}
+                </LinearList>
+              </FramePanel>
+            </Frame>
           </div>
         </TabsContent>
 
-        {/* Tab IRPJ & CSLL */}
-        <TabsContent value="irpj_csll" className="pt-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Aba 2: IRPJ & CSLL */}
+        <TabsContent value="irpj_csll" className="mt-0">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Memória IRPJ */}
-            <Card className="bg-card border-none shadow-xl rounded-xl p-4 sm:p-5 space-y-3">
-              <h3 className="font-bold text-sm text-primary flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-border/50 pb-2">
-                <span>Memória de Cálculo - IRPJ (Trimestral)</span>
-                <span className="text-xs font-mono font-normal text-muted-foreground bg-secondary/80 px-2 py-0.5 rounded border border-border shrink-0 self-start sm:self-auto">
-                  Presunção: 8% / 8,8%
-                </span>
-              </h3>
-              <div className="text-xs space-y-2 font-mono divide-y divide-border/60">
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-1">
-                  <span className="text-muted-foreground leading-tight">(+) Faturamento Bruto no Trimestre:</span>
-                  <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(irpjCalculation.base.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(=) Lucro Presumido IRPJ (8% até 1.2M + 8.8% excede):</span>
-                  <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(irpjCalculation.presumption.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(+) IRPJ Normal (15% sobre a presunção):</span>
-                  <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(irpjCalculation.basicTax.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(+) Adicional IRPJ (10% sobre presunção &gt; R$60k):</span>
-                  <strong className="text-purple-400 shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(irpjCalculation.additionalTax.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(-) Retenções IRPJ no Trimestre:</span>
-                  <strong className="text-emerald-400 shrink-0 text-right whitespace-nowrap">- R$ {toBRLDecimal(irpjCalculation.retained.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(-) Saldo Credor IRPJ Trimestre Anterior:</span>
-                  <strong className="text-sky-400 shrink-0 text-right whitespace-nowrap">- R$ {toBRLDecimal(prevIrpjCredit.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-center justify-between gap-3 pt-2 text-sm font-extrabold">
-                  <span className="text-foreground">(=) IRPJ a Recolher no Trimestre:</span>
-                  <strong className="text-primary shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(irpjCalculation.toPay.toFixed(2))}</strong>
-                </div>
-                {irpjCalculation.nextCredit > 0 && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-2 text-xs font-bold text-amber-400 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20">
-                    <span>Saldo Credor Acumulado p/ Próximo Trimestre:</span>
-                    <span className="shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(irpjCalculation.nextCredit.toFixed(2))}</span>
-                  </div>
-                )}
-              </div>
-            </Card>
+            <Frame>
+              <FrameHeader>
+                <FrameTitle>Memória de Cálculo — IRPJ (Trimestral)</FrameTitle>
+                <StatusBadge tone="slate">Presunção 8% / 8,8%</StatusBadge>
+              </FrameHeader>
+              <FramePanel className="overflow-hidden">
+                <LinearList>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (+) Faturamento Bruto no Trimestre
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R$ {toBRLDecimal(irpjCalculation.base.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (=) Lucro Presumido IRPJ (8% até 1,2M + 8,8% exced.)
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R$ {toBRLDecimal(irpjCalculation.presumption.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (+) IRPJ Normal (15% sobre a presunção)
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R$ {toBRLDecimal(irpjCalculation.basicTax.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (+) Adicional IRPJ (10% sobre presunção &gt; R$ 60k)
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R${" "}
+                      {toBRLDecimal(irpjCalculation.additionalTax.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (-) Retenções IRPJ no Trimestre
+                    </span>
+                    <strong className="text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      - R$ {toBRLDecimal(irpjCalculation.retained.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (-) Saldo Credor IRPJ Trimestre Anterior
+                    </span>
+                    <strong className="text-sky-600 dark:text-sky-400 tabular-nums">
+                      - R$ {toBRLDecimal(prevIrpjCredit.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow
+                    interactive={false}
+                    className="py-3 bg-muted/40 text-sm font-semibold"
+                  >
+                    <span className="text-foreground">
+                      (=) IRPJ a Recolher no Trimestre
+                    </span>
+                    <strong className="text-primary tabular-nums">
+                      R$ {toBRLDecimal(irpjCalculation.toPay.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  {irpjCalculation.nextCredit > 0 && (
+                    <LinearRow
+                      interactive={false}
+                      className="py-2.5 bg-amber-500/10 text-xs font-medium text-amber-700 dark:text-amber-300"
+                    >
+                      <span>Saldo Credor p/ Próximo Trimestre</span>
+                      <strong className="tabular-nums">
+                        R$ {toBRLDecimal(irpjCalculation.nextCredit.toFixed(2))}
+                      </strong>
+                    </LinearRow>
+                  )}
+                </LinearList>
+              </FramePanel>
+            </Frame>
 
             {/* Memória CSLL */}
-            <Card className="bg-card border-none shadow-xl rounded-xl p-4 sm:p-5 space-y-3">
-              <h3 className="font-bold text-sm text-primary flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-border/50 pb-2">
-                <span>Memória de Cálculo - CSLL (Trimestral)</span>
-                <span className="text-xs font-mono font-normal text-muted-foreground bg-secondary/80 px-2 py-0.5 rounded border border-border shrink-0 self-start sm:self-auto">
-                  Presunção: 12% / 13,2%
-                </span>
-              </h3>
-              <div className="text-xs space-y-2 font-mono divide-y divide-border/60">
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-1">
-                  <span className="text-muted-foreground leading-tight">(+) Faturamento Bruto no Trimestre:</span>
-                  <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(csllCalculation.base.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(=) Lucro Presumido CSLL (12% até 1.2M + 13.2% excede):</span>
-                  <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(csllCalculation.presumption.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(=) CSLL Apurada (9% sobre a presunção):</span>
-                  <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(csllCalculation.grossTax.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(-) Retenções CSLL no Trimestre:</span>
-                  <strong className="text-emerald-400 shrink-0 text-right whitespace-nowrap">- R$ {toBRLDecimal(csllCalculation.retained.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                  <span className="text-muted-foreground leading-tight">(-) Saldo Credor CSLL Trimestre Anterior:</span>
-                  <strong className="text-sky-400 shrink-0 text-right whitespace-nowrap">- R$ {toBRLDecimal(prevCsllCredit.toFixed(2))}</strong>
-                </div>
-                <div className="flex items-center justify-between gap-3 pt-2 text-sm font-extrabold">
-                  <span className="text-foreground">(=) CSLL a Recolher no Trimestre:</span>
-                  <strong className="text-primary shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(csllCalculation.toPay.toFixed(2))}</strong>
-                </div>
-                {csllCalculation.nextCredit > 0 && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-2 text-xs font-bold text-amber-400 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20">
-                    <span>Saldo Credor Acumulado p/ Próximo Trimestre:</span>
-                    <span className="shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(csllCalculation.nextCredit.toFixed(2))}</span>
-                  </div>
-                )}
-              </div>
-            </Card>
+            <Frame>
+              <FrameHeader>
+                <FrameTitle>Memória de Cálculo — CSLL (Trimestral)</FrameTitle>
+                <StatusBadge tone="slate">Presunção 12% / 13,2%</StatusBadge>
+              </FrameHeader>
+              <FramePanel className="overflow-hidden">
+                <LinearList>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (+) Faturamento Bruto no Trimestre
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R$ {toBRLDecimal(csllCalculation.base.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (=) Lucro Presumido CSLL (12% até 1,2M + 13,2% exced.)
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R$ {toBRLDecimal(csllCalculation.presumption.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (=) CSLL Apurada (9% sobre a presunção)
+                    </span>
+                    <strong className="text-foreground tabular-nums">
+                      R$ {toBRLDecimal(csllCalculation.grossTax.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (-) Retenções CSLL no Trimestre
+                    </span>
+                    <strong className="text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      - R$ {toBRLDecimal(csllCalculation.retained.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow interactive={false} className="py-2.5 text-xs">
+                    <span className="text-muted-foreground">
+                      (-) Saldo Credor CSLL Trimestre Anterior
+                    </span>
+                    <strong className="text-sky-600 dark:text-sky-400 tabular-nums">
+                      - R$ {toBRLDecimal(prevCsllCredit.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  <LinearRow
+                    interactive={false}
+                    className="py-3 bg-muted/40 text-sm font-semibold"
+                  >
+                    <span className="text-foreground">
+                      (=) CSLL a Recolher no Trimestre
+                    </span>
+                    <strong className="text-primary tabular-nums">
+                      R$ {toBRLDecimal(csllCalculation.toPay.toFixed(2))}
+                    </strong>
+                  </LinearRow>
+                  {csllCalculation.nextCredit > 0 && (
+                    <LinearRow
+                      interactive={false}
+                      className="py-2.5 bg-amber-500/10 text-xs font-medium text-amber-700 dark:text-amber-300"
+                    >
+                      <span>Saldo Credor p/ Próximo Trimestre</span>
+                      <strong className="tabular-nums">
+                        R$ {toBRLDecimal(csllCalculation.nextCredit.toFixed(2))}
+                      </strong>
+                    </LinearRow>
+                  )}
+                </LinearList>
+              </FramePanel>
+            </Frame>
           </div>
         </TabsContent>
 
-        {/* Tab ISS */}
-        <TabsContent value="iss" className="pt-4 space-y-4">
-          <Card className="bg-card border-none shadow-xl rounded-xl p-4 sm:p-5 space-y-3">
-            <h3 className="font-bold text-sm text-primary flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-border/50 pb-2">
-              <span>Memória de Cálculo - ISS (Regime de Competência - Mensal)</span>
-              <span className="text-xs font-mono font-normal text-muted-foreground bg-secondary/80 px-2 py-0.5 rounded border border-border shrink-0 self-start sm:self-auto">Alíquota: 2,00%</span>
-            </h3>
-            <div className="text-xs space-y-2 font-mono divide-y divide-border/60 max-w-xl">
-              <div className="flex items-start sm:items-center justify-between gap-3 pt-1">
-                <span className="text-muted-foreground leading-tight">(+) Base de Cálculo ISS (NFS-e Autorizadas no Mês):</span>
-                <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(issCalculation.base.toFixed(2))}</strong>
-              </div>
-              <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                <span className="text-muted-foreground leading-tight">(=) ISS Apurado Bruto:</span>
-                <strong className="text-foreground shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(issCalculation.grossTax.toFixed(2))}</strong>
-              </div>
-              <div className="flex items-start sm:items-center justify-between gap-3 pt-2">
-                <span className="text-muted-foreground leading-tight">(-) ISS Retido na Fonte pelo Tomador:</span>
-                <strong className="text-emerald-400 shrink-0 text-right whitespace-nowrap">- R$ {toBRLDecimal(issCalculation.retained.toFixed(2))}</strong>
-              </div>
-              <div className="flex items-center justify-between gap-3 pt-2 text-sm font-extrabold">
-                <span className="text-foreground">(=) ISS a Recolher no Mês:</span>
-                <strong className="text-primary shrink-0 text-right whitespace-nowrap">R$ {toBRLDecimal(issCalculation.toPay.toFixed(2))}</strong>
-              </div>
-            </div>
-          </Card>
+        {/* Aba 3: ISS */}
+        <TabsContent value="iss" className="mt-0">
+          <Frame className="max-w-2xl">
+            <FrameHeader>
+              <FrameTitle>
+                Memória de Cálculo — ISS (Competência Mensal)
+              </FrameTitle>
+              <StatusBadge tone="rose">Alíquota Padrão 2,00%</StatusBadge>
+            </FrameHeader>
+            <FramePanel className="overflow-hidden">
+              <LinearList>
+                <LinearRow interactive={false} className="py-2.5 text-xs">
+                  <span className="text-muted-foreground">
+                    (+) Base de Cálculo ISS (NFS-e Autorizadas no Mês)
+                  </span>
+                  <strong className="text-foreground tabular-nums">
+                    R$ {toBRLDecimal(issCalculation.base.toFixed(2))}
+                  </strong>
+                </LinearRow>
+                <LinearRow interactive={false} className="py-2.5 text-xs">
+                  <span className="text-muted-foreground">
+                    (=) ISS Apurado Bruto
+                  </span>
+                  <strong className="text-foreground tabular-nums">
+                    R$ {toBRLDecimal(issCalculation.grossTax.toFixed(2))}
+                  </strong>
+                </LinearRow>
+                <LinearRow interactive={false} className="py-2.5 text-xs">
+                  <span className="text-muted-foreground">
+                    (-) ISS Retido na Fonte pelo Tomador
+                  </span>
+                  <strong className="text-emerald-600 dark:text-emerald-400 tabular-nums">
+                    - R$ {toBRLDecimal(issCalculation.retained.toFixed(2))}
+                  </strong>
+                </LinearRow>
+                <LinearRow
+                  interactive={false}
+                  className="py-3 bg-muted/40 text-sm font-semibold"
+                >
+                  <span className="text-foreground">
+                    (=) ISS a Recolher no Mês
+                  </span>
+                  <strong className="text-primary tabular-nums">
+                    R$ {toBRLDecimal(issCalculation.toPay.toFixed(2))}
+                  </strong>
+                </LinearRow>
+              </LinearList>
+            </FramePanel>
+          </Frame>
         </TabsContent>
 
-        {/* Tab Detalhamento de Notas */}
-        <TabsContent value="records" className="pt-4 space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Aba 4: Detalhamento de Notas */}
+        <TabsContent value="records" className="mt-0">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Recebimentos no Mês (Caixa) */}
-            <Card className="bg-card border-none shadow-xl rounded-xl p-4 space-y-3">
-              <h4 className="font-bold text-xs text-primary uppercase tracking-wider flex items-center justify-between">
-                <span>Recebimentos no Mês (Regime de Caixa)</span>
-                <Badge className="bg-secondary text-primary border-border text-[10px]">
+            <Frame>
+              <FrameHeader>
+                <FrameTitle>Recebimentos no Mês (Regime de Caixa)</FrameTitle>
+                <StatusBadge tone="slate" className="tabular-nums">
                   {monthCashData.installmentsList.length} parcela(s)
-                </Badge>
-              </h4>
-              <div className="max-h-60 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                </StatusBadge>
+              </FrameHeader>
+              <FramePanel className="overflow-hidden">
                 {monthCashData.installmentsList.length > 0 ? (
-                  monthCashData.installmentsList.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="bg-secondary/40 border border-border p-2.5 rounded-lg text-xs flex items-center justify-between font-mono"
-                    >
-                      <div>
-                        <div className="text-foreground font-bold">{item.client_name}</div>
-                        <div className="text-[10px] text-muted-foreground">
-                          NFS-e #{item.document} • Pagamento: {item.payment_date}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-primary font-bold">R$ {toBRLDecimal(item.nfs_total_amount.toFixed(2))}</div>
-                        <div className="text-[10px] text-muted-foreground">Pago: R$ {toBRLDecimal(item.amount_paid.toFixed(2))}</div>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-center py-6 text-xs text-muted-foreground">
-                    Nenhum recebimento registrado para este mês.
+                  <div className="max-h-96 overflow-y-auto">
+                    <LinearList>
+                      {monthCashData.installmentsList.map((item, idx) => (
+                        <LinearRow
+                          key={item.id || idx}
+                          interactive={false}
+                          className="py-2.5"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold text-foreground truncate">
+                              {item.client_name}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground tabular-nums">
+                              NFS-e #{item.document} · Pagto:{" "}
+                              {formatDate(item.payment_date)}
+                            </p>
+                          </div>
+                          <div className="text-right shrink-0 tabular-nums">
+                            <p className="text-xs font-semibold text-primary">
+                              R${" "}
+                              {toBRLDecimal(item.nfs_total_amount.toFixed(2))}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground">
+                              Banco: R${" "}
+                              {toBRLDecimal(item.amount_paid.toFixed(2))}
+                            </p>
+                          </div>
+                        </LinearRow>
+                      ))}
+                    </LinearList>
                   </div>
+                ) : (
+                  <EmptyState
+                    className="py-10"
+                    icon={<Wallet className="size-4" />}
+                    title="Sem recebimentos no mês"
+                    description="Nenhuma parcela foi recebida neste período."
+                  />
                 )}
-              </div>
-            </Card>
+              </FramePanel>
+            </Frame>
 
             {/* NFS-e Emitidas no Mês (Competência) */}
-            <Card className="bg-card border-none shadow-xl rounded-xl p-4 space-y-3">
-              <h4 className="font-bold text-xs text-primary uppercase tracking-wider flex items-center justify-between">
-                <span>NFS-e Emitidas no Mês (Competência ISS)</span>
-                <Badge className="bg-secondary text-primary border-border text-[10px]">
+            <Frame>
+              <FrameHeader>
+                <FrameTitle>NFS-e Emitidas no Mês (Competência ISS)</FrameTitle>
+                <StatusBadge tone="slate" className="tabular-nums">
                   {monthCompetenceData.issuedInvoices.length} nota(s)
-                </Badge>
-              </h4>
-              <div className="max-h-60 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                </StatusBadge>
+              </FrameHeader>
+              <FramePanel className="overflow-hidden">
                 {monthCompetenceData.issuedInvoices.length > 0 ? (
-                  monthCompetenceData.issuedInvoices.map((inv, idx) => (
-                    <div
-                      key={idx}
-                      className="bg-secondary/40 border border-border p-2.5 rounded-lg text-xs flex items-center justify-between font-mono"
-                    >
-                      <div>
-                        <div className="text-foreground font-bold">{inv.client_name}</div>
-                        <div className="text-[10px] text-muted-foreground">
-                          NFS-e #{inv.invoice_number} • Emissão: {inv.issue_date}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-foreground font-bold">R$ {toBRLDecimal(inv.base_amount.toFixed(2))}</div>
-                        <div className={`text-[10px] ${inv.tax_retained ? "text-emerald-500" : "text-rose-400"}`}>
-                          ISS ({inv.tax_rate}%): R$ {toBRLDecimal(inv.iss_amount.toFixed(2))}
-                          {inv.tax_retained ? " (Retido)" : ""}
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-center py-6 text-xs text-muted-foreground">
-                    Nenhuma NFS-e emitida neste mês.
+                  <div className="max-h-96 overflow-y-auto">
+                    <LinearList>
+                      {monthCompetenceData.issuedInvoices.map((inv, idx) => (
+                        <LinearRow
+                          key={inv.id || idx}
+                          interactive={false}
+                          className="py-2.5"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold text-foreground truncate">
+                              {inv.client_name}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground tabular-nums">
+                              NFS-e #{inv.invoice_number} · Emissão:{" "}
+                              {formatDate(inv.issue_date)}
+                            </p>
+                          </div>
+                          <div className="text-right shrink-0 tabular-nums">
+                            <p className="text-xs font-semibold text-foreground">
+                              R$ {toBRLDecimal(inv.base_amount.toFixed(2))}
+                            </p>
+                            <p
+                              className={`text-[11px] ${
+                                inv.tax_retained
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : "text-rose-600 dark:text-rose-400"
+                              }`}
+                            >
+                              ISS ({inv.tax_rate}%): R${" "}
+                              {toBRLDecimal(inv.iss_amount.toFixed(2))}
+                              {inv.tax_retained ? " (Retido)" : ""}
+                            </p>
+                          </div>
+                        </LinearRow>
+                      ))}
+                    </LinearList>
                   </div>
+                ) : (
+                  <EmptyState
+                    className="py-10"
+                    icon={<FileText className="size-4" />}
+                    title="Sem notas emitidas no mês"
+                    description="Nenhuma NFS-e autorizada encontrada neste período."
+                  />
                 )}
-              </div>
-            </Card>
+              </FramePanel>
+            </Frame>
           </div>
         </TabsContent>
       </Tabs>

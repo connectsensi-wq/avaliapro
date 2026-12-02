@@ -1,38 +1,72 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Plus, Users, Search, Edit, Eye } from "lucide-react";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+  Plus,
+  Users,
+  Search,
+  Edit,
+  Eye,
+  Mail,
+  Phone,
+  MapPin,
+  Building2,
+} from "lucide-react";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { Group, Toolbar, ToolbarGroup } from "@/components/coss/group";
+import { PageHeader } from "@/components/coss/page-header";
+import { StatusBadge } from "@/components/coss/status-badge";
+import {
+  EmptyState,
+  LinearList,
+  LinearRow,
+} from "@/components/coss/linear-list";
 import ClientForm from "@/components/clients/clientform";
 import ClientDetails from "@/components/clients/clientdetails";
 import { Client } from "@/src/types/client";
 import { toast } from "sonner";
 import { formatDocument } from "@/lib/utils";
 
+type ClientFilter = "all" | "active" | "inactive" | "with_retentions";
+
+function hasAnyRetention(client: Client) {
+  return Boolean(
+    client.iss_retained ||
+      client.retain_irrf ||
+      client.retain_csll ||
+      client.retain_cofins ||
+      client.retain_pis ||
+      client.retain_inss
+  );
+}
+
 export default function Clients() {
   const [clients, setClients] = useState<Client[]>([]);
-  const [filteredClients, setFilteredClients] = useState<Client[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<ClientFilter>("all");
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingClient, setEditingClient] = useState<Client | null>(null);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(
+    null
+  );
 
   const loadClients = useCallback(async () => {
     setIsLoading(true);
@@ -42,65 +76,97 @@ export default function Clients() {
         setSelectedCompanyId(companyId);
 
         const res = await fetch(`/api/clients?companyId=${companyId}`);
+        if (!res.ok) throw new Error("Falha ao carregar clientes.");
         const data = await res.json();
 
-        setClients(data);
-        setFilteredClients(data);
+        setClients(Array.isArray(data) ? data : []);
       } else {
         setClients([]);
-        setFilteredClients([]);
       }
     } catch (error) {
       console.error("Erro ao carregar clientes:", error);
+      toast.error("Erro ao carregar lista de clientes.");
+      setClients([]);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   }, []);
 
   useEffect(() => {
     loadClients();
   }, [loadClients]);
 
-  const filterClients = useCallback(() => {
-    const filtered = clients.filter(
-      (client) =>
-        client.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        client.document?.includes(searchTerm)
-    );
-    setFilteredClients(filtered);
-  }, [searchTerm, clients]);
+  const stats = useMemo(() => {
+    const total = clients.length;
+    const active = clients.filter((c) => c.status === "active").length;
+    const inactive = total - active;
+    const cnpjCount = clients.filter(
+      (c) => (c.document_type || "cnpj").toLowerCase() === "cnpj"
+    ).length;
+    const withRetentions = clients.filter(hasAnyRetention).length;
+    return { total, active, inactive, cnpjCount, withRetentions };
+  }, [clients]);
 
-  useEffect(() => {
-    filterClients();
-  }, [filterClients]);
+  const filteredClients = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    const digits = searchTerm.replace(/\D/g, "");
+
+    return clients.filter((client) => {
+      if (statusFilter === "active" && client.status !== "active") return false;
+      if (statusFilter === "inactive" && client.status !== "inactive")
+        return false;
+      if (statusFilter === "with_retentions" && !hasAnyRetention(client))
+        return false;
+
+      if (!term) return true;
+      const nameMatch = client.name?.toLowerCase().includes(term) ?? false;
+      const fantasyMatch =
+        client.fantasy_name?.toLowerCase().includes(term) ?? false;
+      const emailMatch = client.email?.toLowerCase().includes(term) ?? false;
+      const cityMatch = client.city?.toLowerCase().includes(term) ?? false;
+      const docMatch =
+        digits.length > 0 &&
+        (client.document?.replace(/\D/g, "") ?? "").includes(digits);
+
+      return nameMatch || fantasyMatch || docMatch || emailMatch || cityMatch;
+    });
+  }, [clients, searchTerm, statusFilter]);
 
   const handleSave = async (clientData: Partial<Client>) => {
     try {
       const dataToSave = { ...clientData, companyId: selectedCompanyId };
 
-      if (editingClient?.id) {
-        await fetch(`/api/clients/${editingClient.id}`, {
-          method: "PUT",
-          body: JSON.stringify(dataToSave),
-          headers: { "Content-Type": "application/json" },
-        });
-      } else {
-        await fetch(`/api/clients`, {
-          method: "POST",
-          body: JSON.stringify(dataToSave),
-          headers: { "Content-Type": "application/json" },
-        });
+      const res = editingClient?.id
+        ? await fetch(`/api/clients/${editingClient.id}`, {
+            method: "PUT",
+            body: JSON.stringify(dataToSave),
+            headers: { "Content-Type": "application/json" },
+          })
+        : await fetch(`/api/clients`, {
+            method: "POST",
+            body: JSON.stringify(dataToSave),
+            headers: { "Content-Type": "application/json" },
+          });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error || "Erro ao salvar cliente.");
       }
 
-      toast.success(`Cliente ${editingClient ? "atualizado" : "criado"} com sucesso!`);
+      toast.success(
+        `Cliente ${editingClient?.id ? "atualizado" : "criado"} com sucesso!`
+      );
       setShowForm(false);
       setEditingClient(null);
       loadClients();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao salvar cliente:", error);
+      toast.error(error?.message || "Erro ao salvar cliente.");
     }
   };
 
   const handleEdit = (client: Client) => {
+    setSelectedClient(null);
     setEditingClient(client);
     setShowForm(true);
   };
@@ -113,10 +179,13 @@ export default function Clients() {
     if (!selectedCompanyId) return;
 
     try {
-      const res = await fetch(`/api/clients/maxcod?companyId=${selectedCompanyId}`);
+      const res = await fetch(
+        `/api/clients/maxcod?companyId=${selectedCompanyId}`
+      );
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.error || "Erro ao buscar próximo código");
+      if (!res.ok)
+        throw new Error(data.error || "Erro ao buscar próximo código");
 
       const newClient: Partial<Client> = {
         code: data.nextCod,
@@ -132,196 +201,374 @@ export default function Clients() {
 
   if (!selectedCompanyId && !isLoading) {
     return (
-      <div className="p-8">
-        <Alert className="bg-card border-border text-foreground rounded-2xl">
-          <AlertDescription className="text-xs font-semibold text-muted-foreground">
-            Por favor, selecione uma empresa no menu lateral para gerenciar os clientes.
-          </AlertDescription>
-        </Alert>
+      <div className="py-10">
+        <Frame>
+          <FramePanel>
+            <EmptyState
+              icon={<Building2 className="size-5" />}
+              title="Nenhuma empresa selecionada"
+              description="Selecione uma empresa na barra superior para gerenciar os clientes e tomadores."
+            />
+          </FramePanel>
+        </Frame>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10 font-sans text-foreground">
-      {/* Banner Executivo */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[var(--banner-from)] via-[var(--banner-via)] to-[var(--banner-to)] border border-[var(--banner-border)] px-6 py-5 rounded-2xl shadow-md">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sidebar-primary/10 border border-sidebar-primary/20 text-sidebar-primary text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-sidebar-primary animate-pulse" />
-              Cadastros & Hospitais/Clínicas
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              Clientes, Hospitais e Clínicas Contratantes
-            </h1>
-            <p className="text-muted-foreground text-xs md:text-sm">
-              Gerencie a carteira de clientes, hospitais e clínicas contratantes dos serviços médicos
-            </p>
-          </div>
-
+    <div className="space-y-6 pb-10">
+      <PageHeader
+        eyebrow="Cadastros & Operacional"
+        title="Clientes & Tomadores"
+        description="Gerencie hospitais, clínicas e contratantes, endereços IBGE, contatos e perfil de retenções tributárias."
+        actions={
           <Button
             onClick={handleNew}
             disabled={!selectedCompanyId}
-            className="bg-sidebar-primary hover:bg-sidebar-primary/90 text-primary-foreground font-bold px-5 py-2.5 rounded-xl shadow-md transition-all duration-200 hover:scale-105 border-none text-xs"
+            size="sm"
+            className="h-9 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 text-xs shadow-2xs"
           >
-            <Plus className="w-4 h-4 mr-2 stroke-[3]" />
+            <Plus className="size-4 mr-1.5" />
             Novo Cliente
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Busca & Contador */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative w-full sm:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-sidebar-primary w-4 h-4" />
+      {/* Resumo Rápido em Frame */}
+      <Frame>
+        <FramePanel className="overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-border">
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Total de Clientes
+              </span>
+              <p className="text-2xl font-semibold text-foreground tabular-nums">
+                {stats.total}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">Ativos</span>
+              <p className="text-2xl font-semibold text-primary tabular-nums">
+                {stats.active}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Pessoa Jurídica (CNPJ)
+              </span>
+              <p className="text-2xl font-semibold text-foreground tabular-nums">
+                {stats.cnpjCount}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Com Retenções Config.
+              </span>
+              <p className="text-2xl font-semibold text-foreground tabular-nums">
+                {stats.withRetentions}
+              </p>
+            </div>
+          </div>
+        </FramePanel>
+      </Frame>
+
+      {/* Toolbar de Busca e Filtros */}
+      <Toolbar className="justify-between">
+        <div className="relative flex-1 min-w-[220px] max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
-            placeholder="Buscar por nome, razão social ou CNPJ/CPF..."
+            placeholder="Buscar por nome, fantasia, CNPJ/CPF, cidade ou e-mail..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 bg-banner-via border-border text-white placeholder:text-muted-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm"
+            className="pl-9 h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-xs"
           />
         </div>
-        <div className="text-xs font-semibold text-muted-foreground bg-banner-to border border-border px-4 py-2 rounded-xl">
-          Total: <span className="text-sidebar-primary font-bold">{filteredClients.length}</span> cliente(s)
-        </div>
-      </div>
 
-      {/* Grid de Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {isLoading
-          ? Array(6)
-            .fill(0)
-            .map((_, i) => (
-              <div
-                key={i}
-                className="animate-pulse h-48 bg-card border-none rounded-2xl"
-              ></div>
-            ))
-          : filteredClients.length === 0 ? (
-            <div className="col-span-full text-center py-12 bg-card border border-border rounded-2xl p-6">
-              <Users className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-              <h3 className="text-base font-bold text-foreground">Nenhum cliente encontrado</h3>
-              <p className="text-xs text-muted-foreground mt-1">Tente pesquisar por outro termo ou cadastre um novo cliente.</p>
+        <ToolbarGroup>
+          <Group>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "all" ? "default" : "outline"}
+              onClick={() => setStatusFilter("all")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Todos ({stats.total})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "active" ? "default" : "outline"}
+              onClick={() => setStatusFilter("active")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Ativos ({stats.active})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "inactive" ? "default" : "outline"}
+              onClick={() => setStatusFilter("inactive")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Inativos ({stats.inactive})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={
+                statusFilter === "with_retentions" ? "default" : "outline"
+              }
+              onClick={() => setStatusFilter("with_retentions")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Retenções ({stats.withRetentions})
+            </Button>
+          </Group>
+        </ToolbarGroup>
+      </Toolbar>
+
+      {/* Lista Linear dentro de Frame */}
+      <Frame>
+        <FrameHeader>
+          <div>
+            <FrameTitle>Clientes Cadastrados</FrameTitle>
+            <FrameDescription>
+              Clique em Detalhes para visualizar retenções e contatos ou Editar para atualizar o cadastro
+            </FrameDescription>
+          </div>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            Exibindo{" "}
+            <strong className="text-foreground">
+              {filteredClients.length}
+            </strong>{" "}
+            cliente(s)
+          </span>
+        </FrameHeader>
+
+        <FramePanel className="overflow-hidden">
+          {isLoading ? (
+            <div className="divide-y divide-border">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="p-4 flex items-center justify-between gap-4 animate-pulse"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="size-9 rounded-lg bg-muted" />
+                    <div className="space-y-2 flex-1 max-w-md">
+                      <div className="h-4 w-1/2 bg-muted rounded" />
+                      <div className="h-3 w-3/4 bg-muted rounded" />
+                    </div>
+                  </div>
+                  <div className="h-8 w-32 bg-muted rounded-lg" />
+                </div>
+              ))}
             </div>
+          ) : filteredClients.length === 0 ? (
+            <EmptyState
+              icon={<Users className="size-5" />}
+              title="Nenhum cliente encontrado"
+              description="Ajuste os filtros de busca ou cadastre um novo cliente contratante."
+              action={
+                <Button
+                  size="sm"
+                  onClick={handleNew}
+                  className="h-8 rounded-lg bg-primary text-primary-foreground text-xs"
+                >
+                  <Plus className="size-3.5 mr-1.5" />
+                  Novo Cliente
+                </Button>
+              }
+            />
           ) : (
-            filteredClients.map((client) => (
-              <Card
-                key={client.id}
-                className="bg-card border-none transition-all duration-300 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 hover:overflow-hidden flex flex-col justify-between"
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 bg-secondary border border-border rounded-xl flex items-center justify-center text-primary shrink-0">
-                        <Users className="w-5.5 h-5.5 text-primary" />
+            <LinearList>
+              {filteredClients.map((client) => {
+                const docLabel = (client.document_type || "cnpj").toUpperCase();
+                return (
+                  <LinearRow key={client.id}>
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <div className="size-9 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                        <Users className="size-4" />
                       </div>
-                      <div className="overflow-hidden">
-                        <CardTitle className="text-base font-bold text-foreground min-w-0 overflow-hidden" title={client.name}>
-                          {client.name}
-                        </CardTitle>
-                        <p className="text-[11px] font-mono text-primary bg-secondary/80 px-2 py-0.5 rounded border border-border inline-block mt-1">
-                          {client.document_type?.toUpperCase()}: {formatDocument(client.document, client.document_type)}
-                        </p>
+
+                      <div className="min-w-0 flex-1 space-y-1">
+                        {/* Linha 1: Nome + Fantasia + Badges */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className="text-sm font-semibold text-foreground truncate"
+                            title={client.name}
+                          >
+                            {client.name}
+                          </span>
+                          {client.fantasy_name &&
+                            client.fantasy_name !== client.name && (
+                              <span className="text-xs text-muted-foreground truncate">
+                                ({client.fantasy_name})
+                              </span>
+                            )}
+                          <StatusBadge
+                            tone={
+                              client.status === "active" ? "emerald" : "slate"
+                            }
+                            dot
+                          >
+                            {client.status === "active" ? "Ativo" : "Inativo"}
+                          </StatusBadge>
+                          {client.is_simple_national_optant && (
+                            <StatusBadge tone="sky">Simples</StatusBadge>
+                          )}
+                          {client.iss_retained && (
+                            <StatusBadge tone="amber">ISS Retido</StatusBadge>
+                          )}
+                        </div>
+
+                        {/* Linha 2: Documento, Local, E-mail, Telefone */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                          <span className="font-medium text-foreground/90">
+                            {docLabel}:{" "}
+                            {formatDocument(
+                              client.document,
+                              client.document_type
+                            )}
+                          </span>
+                          {client.city && client.state && (
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin className="size-3 text-muted-foreground" />
+                              {client.city}/{client.state}
+                            </span>
+                          )}
+                          {client.email && (
+                            <span
+                              className="inline-flex items-center gap-1 truncate max-w-[240px]"
+                              title={client.email}
+                            >
+                              <Mail className="size-3 text-muted-foreground shrink-0" />
+                              <span className="truncate">{client.email}</span>
+                            </span>
+                          )}
+                          {client.ddd && client.phone && (
+                            <span className="inline-flex items-center gap-1">
+                              <Phone className="size-3 text-muted-foreground" />
+                              ({client.ddd}) {client.phone}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                    <Badge
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${client.status === "active"
-                        ? "bg-primary/10 text-primary border-primary/30"
-                        : "bg-secondary text-muted-foreground border-border"
-                        }`}
-                    >
-                      {client.status === "active" ? "Ativo" : "Inativo"}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-0 space-y-3">
-                  <div className="space-y-1 text-xs text-muted-foreground bg-secondary/50 p-3 rounded-xl border-none">
-                    {client.email ? (
-                      <p className="truncate" title={client.email}>
-                        <span className="text-muted-foreground">E-mail: </span>
-                        <span className="text-foreground">{client.email}</span>
-                      </p>
-                    ) : (
-                      <p className="text-muted-foreground italic">Sem e-mail cadastrado</p>
-                    )}
-                    {client.ddd && client.phone ? (
-                      <p className="font-mono">
-                        <span className="text-muted-foreground">Tel: </span>
-                        <span className="text-foreground">({client.ddd}) {client.phone}</span>
-                      </p>
-                    ) : (
-                      <p className="text-muted-foreground italic">Sem telefone cadastrado</p>
-                    )}
-                  </div>
-                  <div className="flex gap-2 pt-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleView(client)}
-                      className="flex-1 bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold"
-                    >
-                      <Eye className="w-3.5 h-3.5 mr-1.5" /> Ver Detalhes
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleEdit(client)}
-                      className="flex-1 bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold"
-                    >
-                      <Edit className="w-3.5 h-3.5 mr-1.5" /> Editar
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
-      </div>
 
-      {/* Formulário Modal */}
-      <Dialog
+                    {/* Ações */}
+                    <div className="flex items-center justify-end gap-1.5 shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleView(client)}
+                        className="h-8 px-2.5 rounded-lg text-xs border-border bg-background hover:bg-muted text-foreground"
+                      >
+                        <Eye className="size-3.5 mr-1.5 text-muted-foreground" />
+                        Detalhes
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEdit(client)}
+                        className="h-8 px-2.5 rounded-lg text-xs border-border bg-background hover:bg-muted text-foreground"
+                      >
+                        <Edit className="size-3.5 mr-1.5 text-primary" />
+                        Editar
+                      </Button>
+                    </div>
+                  </LinearRow>
+                );
+              })}
+            </LinearList>
+          )}
+        </FramePanel>
+
+        {!isLoading && filteredClients.length > 0 && (
+          <FrameFooter>
+            <span className="tabular-nums">
+              {filteredClients.length} de {clients.length} cliente(s) listados
+            </span>
+            <span>Carteira de tomadores da empresa selecionada</span>
+          </FrameFooter>
+        )}
+      </Frame>
+
+      {/* Sheet Lateral de Criação / Edição */}
+      <Sheet
         open={showForm}
-        onOpenChange={() => {
-          setShowForm(false);
-          setEditingClient(null);
+        onOpenChange={(open) => {
+          if (!open) {
+            setShowForm(false);
+            setEditingClient(null);
+          }
         }}
       >
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col bg-card border-border text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
-          <DialogHeader className="border-b border-border pb-3 shrink-0">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Users className="w-5 h-5 text-primary" />
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-2xl p-0 flex flex-col bg-background border-l border-border"
+        >
+          <SheetHeader className="px-6 py-4 border-b border-border bg-muted/40 shrink-0">
+            <SheetTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <div className="size-7 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center">
+                <Users className="size-3.5" />
+              </div>
               {editingClient?.id ? "Editar Cliente" : "Novo Cliente"}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
-            <ClientForm
-              client={editingClient}
-              onSave={handleSave}
-              onCancel={() => {
-                setShowForm(false);
-                setEditingClient(null);
-              }}
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              {editingClient?.id
+                ? `Atualize os dados fiscais, endereço, retenções e contatos de ${editingClient.name}.`
+                : "Cadastre um novo hospital, clínica ou contratante com seu perfil tributário."}
+            </SheetDescription>
+          </SheetHeader>
 
-      {/* Detalhes Modal */}
-      <Dialog open={!!selectedClient} onOpenChange={() => setSelectedClient(null)}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col bg-card border-border text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
-          <DialogHeader className="border-b border-border pb-3 shrink-0">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <Users className="w-5 h-5 text-primary" />
+          <ClientForm
+            client={editingClient}
+            onSave={handleSave}
+            onCancel={() => {
+              setShowForm(false);
+              setEditingClient(null);
+            }}
+          />
+        </SheetContent>
+      </Sheet>
+
+      {/* Sheet Lateral de Detalhes */}
+      <Sheet
+        open={!!selectedClient}
+        onOpenChange={(open) => {
+          if (!open) setSelectedClient(null);
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-xl p-0 flex flex-col bg-background border-l border-border"
+        >
+          <SheetHeader className="px-6 py-4 border-b border-border bg-muted/40 shrink-0">
+            <SheetTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <div className="size-7 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center">
+                <Users className="size-3.5" />
+              </div>
               Detalhes do Cliente
-            </DialogTitle>
-          </DialogHeader>
-          <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
-            {selectedClient && <ClientDetails client={selectedClient} />}
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              Informações fiscais, retenções tributárias, contatos e endereço completo.
+            </SheetDescription>
+          </SheetHeader>
+
+          <div className="flex-1 overflow-y-auto px-6 py-5">
+            {selectedClient && (
+              <ClientDetails
+                client={selectedClient}
+                onEdit={() => handleEdit(selectedClient)}
+              />
+            )}
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

@@ -4,7 +4,8 @@ import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { UserButton, useUser } from "@clerk/nextjs";
+import { UserButton } from "@clerk/nextjs";
+import { useTheme } from "next-themes";
 import {
   Select,
   SelectContent,
@@ -18,8 +19,18 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import {
   Building2,
   LayoutDashboard,
@@ -29,7 +40,6 @@ import {
   TrendingUp,
   TrendingDown,
   Bell,
-  Settings,
   ChevronDownIcon,
   Menu,
   Grid2x2Plus,
@@ -37,38 +47,90 @@ import {
   Percent,
   Stethoscope,
   Receipt,
+  BarChart3,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 const registerItems = [
-  { name: 'Empresas', description: 'Gerencie a estrutura societária e empresas administradas', href: '/companies', icon: Building2 },
-  { name: 'Especialidades', description: 'Gerencie a qualificação técnica e especialidades cadastradas no sistema', href: '/specialties', icon: Stethoscope },
-  { name: 'Serviços', description: 'Gerencie os procedimentos e serviços cadastrados para emissão de notas fiscais', href: '/services', icon: FileText },
-  { name: 'Profissionais', description: 'Gerencie os médicos e profissionais cadastrados no quadro societário da empresa', href: '/professionals', icon: UserCheck },
-  { name: 'Clientes', description: 'Gerencie a carteira de clientes, hospitais e clínicas contratantes dos serviços médicos', href: '/clients', icon: Users },
+  {
+    name: "Empresas",
+    description: "Estrutura societária, dados fiscais e certificados A1",
+    href: "/companies",
+    icon: Building2,
+  },
+  {
+    name: "Especialidades",
+    description: "Qualificação técnica e especialidades médicas",
+    href: "/specialties",
+    icon: Stethoscope,
+  },
+  {
+    name: "Serviços",
+    description: "Procedimentos e códigos fiscais para emissão de NFS-e",
+    href: "/services",
+    icon: FileText,
+  },
+  {
+    name: "Profissionais",
+    description: "Médicos, taxas administrativas e certificados digitais",
+    href: "/professionals",
+    icon: UserCheck,
+  },
+  {
+    name: "Clientes",
+    description: "Carteira de hospitais, clínicas e perfil de retenções",
+    href: "/clients",
+    icon: Users,
+  },
 ];
 
 const financialItems = [
-  { name: 'Notas Fiscais', description: 'Gerencie a emissão, retenções tributárias e acompanhamento de NFS-e da empresa', href: '/invoices', icon: Receipt },
-  { name: 'Contas a Receber', description: 'Acompanhe a liquidação de NFS-e emitidas para hospitais e clínicas contratantes', href: '/accountsreceivable', icon: TrendingUp },
-  { name: 'Contas a Pagar', description: 'Gerencie a liquidação de repasses aos médicos com desconto automático da taxa de administração', href: '/accountspayable', icon: TrendingDown },
+  {
+    name: "Notas Fiscais",
+    description: "Emissão, importação de XML e acompanhamento de NFS-e",
+    href: "/invoices",
+    icon: Receipt,
+  },
+  {
+    name: "Contas a Receber",
+    description: "Liquidação de NFS-e e retenções efetivas por recebimento",
+    href: "/accountsreceivable",
+    icon: TrendingUp,
+  },
+  {
+    name: "Contas a Pagar",
+    description: "Repasses médicos com cálculo de taxa administrativa",
+    href: "/accountspayable",
+    icon: TrendingDown,
+  },
 ];
 
-export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
+export default function ProtectedLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
-  const { user } = useUser();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [companies, setCompanies] = useState<any[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<any>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openRegisterPopover, setOpenRegisterPopover] = useState(false);
   const [openFinancialPopover, setOpenFinancialPopover] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const loadCompanies = useCallback(async () => {
     try {
       const res = await fetch("/api/companies");
       const data = await res.json();
-      setCompanies(data);
+      setCompanies(Array.isArray(data) ? data : []);
 
-      if (data.length > 0) {
+      if (Array.isArray(data) && data.length > 0) {
         const storedCompanyId = localStorage.getItem("selectedCompanyId");
         let initialCompany = data[0];
         if (storedCompanyId) {
@@ -94,203 +156,320 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
     window.location.reload();
   };
 
+  const isRegisterActive = registerItems.some((item) =>
+    pathname.startsWith(item.href)
+  );
+  const isFinancialActive = financialItems.some((item) =>
+    pathname.startsWith(item.href)
+  );
+
+  const navLinkClass = (active: boolean) =>
+    `inline-flex items-center gap-1 rounded-full px-2.5 xl:px-3.5 py-1.5 text-xs xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+      active
+        ? "bg-accent text-accent-foreground font-semibold"
+        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+    }`;
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground font-sans antialiased">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <nav aria-label="Global" className="mx-auto flex max-w-8xl items-center justify-between p-4 gap-4">
-
+      {/* Top Navbar (mantida no estilo horizontal limpo, compatível Light + Dark) */}
+      <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-card/85 backdrop-blur-md">
+        <nav
+          aria-label="Global"
+          className="flex w-full items-center justify-between px-4 sm:px-6 lg:px-8 h-16 gap-4"
+        >
           {/* Logo & Seletor de Empresa */}
-          <div className="flex items-center gap-4 lg:flex-1">
-            <Link href="/admin" className="-m-1.5 p-1.5 flex items-center">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link href="/admin" className="-m-1.5 p-1.5 flex items-center shrink-0">
               <span className="sr-only">VisionMED</span>
               <Image
                 src="/logohorizontal.png"
                 alt="VisionMED"
-                width={170}
-                height={42}
-                className="h-7 w-auto object-contain drop-shadow"
+                width={150}
+                height={38}
+                className="h-6 xl:h-7 w-auto object-contain"
                 priority
               />
             </Link>
 
-            {/* Seletor de Empresa */}
             {companies.length > 0 && (
-              <div className="w-48 sm:w-56 hidden lg:flex">
-                <Select value={selectedCompany?.id || ""} onValueChange={handleCompanyChange}>
-                  <SelectTrigger className="w-full text-xs bg-transparent border-none rounded-full focus:ring-1 focus:ring-emerald-500 shadow-none">
-                    <SelectValue placeholder="Selecionar empresa" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-emerald-100 shadow-xl border-slate-200">
-                    {companies.map((c) => (
-                      <SelectItem
-                        key={c.id}
-                        value={c.id}
-                        className="text-xs hover:bg-emerald-200
-                                   focus:bg-emerald-200
-                                   data-[state=checked]:bg-emerald-300
-                                   data-[state=checked]:text-white"
-                      >
-                        <div className="flex flex-col">
-                          <span className="text-sm font-semibold text-foreground">{c.name}</span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="hidden lg:flex items-center gap-2 shrink-0">
+                <span className="h-4 w-px bg-border shrink-0" />
+                <div className="w-44 xl:w-64">
+                  <Select
+                    value={selectedCompany?.id || ""}
+                    onValueChange={handleCompanyChange}
+                  >
+                    <SelectTrigger className="h-8 w-full text-xs bg-transparent border-transparent hover:bg-muted rounded-lg focus:ring-1 focus:ring-ring shadow-none text-foreground font-medium [&>span]:truncate">
+                      <SelectValue placeholder="Selecionar empresa" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-popover border-border text-popover-foreground shadow-lg rounded-xl">
+                      {companies.map((c) => (
+                        <SelectItem
+                          key={c.id}
+                          value={c.id}
+                          className="text-xs rounded-lg focus:bg-accent focus:text-accent-foreground"
+                        >
+                          <span className="font-medium">{c.name}</span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             )}
           </div>
 
-          {/* Menus Desktop (Visível em LG+) */}
-          <div className="hidden lg:flex items-center bg-transparent rounded-full border-none p-1 gap-1 border border-green-100">
-            <Button
-              asChild
-              className={`bg-transparent hover:bg-emerald-200 border-none rounded-full text-sm font-semibold shadow-none ${pathname === "/admin" ? "bg-emerald-200 text-emerald-900" : "text-slate-700"
-                }`}
-            >
-              <Link href="/admin">Dashboard</Link>
-            </Button>
+          {/* Menus Desktop (LG+) */}
+          <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
+            <Link href="/admin" className={navLinkClass(pathname === "/admin")}>
+              Painel
+            </Link>
 
-            <Popover open={openRegisterPopover} onOpenChange={setOpenRegisterPopover}>
+            <Popover
+              open={openRegisterPopover}
+              onOpenChange={setOpenRegisterPopover}
+            >
               <PopoverTrigger asChild>
-                <Button className="group bg-transparent hover:bg-emerald-200 border-none rounded-full flex items-center gap-x-1 text-sm font-semibold text-slate-700 shadow-none">
+                <button
+                  type="button"
+                  className={navLinkClass(isRegisterActive)}
+                >
                   Cadastros & Operacional
-                  <ChevronDownIcon aria-hidden="true" className="size-4 flex-none text-gray-500" />
-                </Button>
+                  <ChevronDownIcon
+                    aria-hidden="true"
+                    className="size-3.5 opacity-70"
+                  />
+                </button>
               </PopoverTrigger>
-              <PopoverContent className="w-80 bg-slate-900 rounded-2xl p-2 border-slate-800 shadow-2xl">
-                <div className="p-2 space-y-1">
-                  {registerItems.map((item) => (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      onClick={() => setOpenRegisterPopover(false)}
-                      className="group relative flex items-center gap-x-3 rounded-xl p-2 text-sm/6 hover:bg-white/10 transition-colors"
-                    >
-                      <div className="flex size-8 flex-none items-center justify-center rounded-lg bg-gray-800 group-hover:bg-emerald-600 transition-colors">
-                        <item.icon aria-hidden="true" className="size-4 text-gray-300 group-hover:text-white" />
-                      </div>
-                      <div className="flex-auto">
-                        <span className="block font-semibold text-white">{item.name}</span>
-                        <p className="text-gray-400 text-xs line-clamp-1">{item.description}</p>
-                      </div>
-                    </Link>
-                  ))}
+              <PopoverContent
+                align="start"
+                className="w-80 bg-popover border border-border rounded-2xl p-1.5 shadow-lg"
+              >
+                <div className="space-y-0.5">
+                  {registerItems.map((item) => {
+                    const active = pathname.startsWith(item.href);
+                    return (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        onClick={() => setOpenRegisterPopover(false)}
+                        className={`group flex items-center gap-3 rounded-xl p-2.5 text-sm transition-colors ${
+                          active
+                            ? "bg-accent text-accent-foreground"
+                            : "hover:bg-muted text-foreground"
+                        }`}
+                      >
+                        <div
+                          className={`flex size-8 flex-none items-center justify-center rounded-lg border transition-colors ${
+                            active
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-card border-border text-muted-foreground group-hover:text-primary group-hover:border-primary/40"
+                          }`}
+                        >
+                          <item.icon aria-hidden="true" className="size-4" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium leading-tight">
+                            {item.name}
+                          </span>
+                          <p className="text-muted-foreground text-xs line-clamp-1 mt-0.5">
+                            {item.description}
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
                 </div>
               </PopoverContent>
             </Popover>
 
-            <Popover open={openFinancialPopover} onOpenChange={setOpenFinancialPopover}>
-              <PopoverTrigger asChild>
-                <Button className="group bg-transparent hover:bg-emerald-200 border-none rounded-full flex items-center gap-x-1 text-sm font-semibold text-slate-700 shadow-none">
-                  Financeiro & Repasses
-                  <ChevronDownIcon aria-hidden="true" className="size-4 flex-none text-gray-500" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-80 bg-slate-900 rounded-2xl p-2 border-slate-800 shadow-2xl">
-                <div className="p-2 space-y-1">
-                  {financialItems.map((item) => (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      onClick={() => setOpenFinancialPopover(false)}
-                      className="group relative flex items-center gap-x-3 rounded-xl p-2 text-sm/6 hover:bg-white/10 transition-colors"
-                    >
-                      <div className="flex size-8 flex-none items-center justify-center rounded-lg bg-gray-800 group-hover:bg-emerald-600 transition-colors">
-                        <item.icon aria-hidden="true" className="size-4 text-gray-300 group-hover:text-white" />
-                      </div>
-                      <div className="flex-auto">
-                        <span className="block font-semibold text-white">{item.name}</span>
-                        <p className="text-gray-400 text-xs line-clamp-1">{item.description}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </PopoverContent>
-            </Popover>
-
-            <Button
-              asChild
-              className={`bg-transparent hover:bg-emerald-200 border-none rounded-full text-sm font-semibold shadow-none ${pathname === "/taxes" ? "bg-emerald-200 text-emerald-900" : "text-slate-700"
-                }`}
+            <Popover
+              open={openFinancialPopover}
+              onOpenChange={setOpenFinancialPopover}
             >
-              <Link href="/taxes">Projeção de Impostos</Link>
-            </Button>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className={navLinkClass(isFinancialActive)}
+                >
+                  Financeiro & Repasses
+                  <ChevronDownIcon
+                    aria-hidden="true"
+                    className="size-3.5 opacity-70"
+                  />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="start"
+                className="w-80 bg-popover border border-border rounded-2xl p-1.5 shadow-lg"
+              >
+                <div className="space-y-0.5">
+                  {financialItems.map((item) => {
+                    const active = pathname.startsWith(item.href);
+                    return (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        onClick={() => setOpenFinancialPopover(false)}
+                        className={`group flex items-center gap-3 rounded-xl p-2.5 text-sm transition-colors ${
+                          active
+                            ? "bg-accent text-accent-foreground"
+                            : "hover:bg-muted text-foreground"
+                        }`}
+                      >
+                        <div
+                          className={`flex size-8 flex-none items-center justify-center rounded-lg border transition-colors ${
+                            active
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-card border-border text-muted-foreground group-hover:text-primary group-hover:border-primary/40"
+                          }`}
+                        >
+                          <item.icon aria-hidden="true" className="size-4" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium leading-tight">
+                            {item.name}
+                          </span>
+                          <p className="text-muted-foreground text-xs line-clamp-1 mt-0.5">
+                            {item.description}
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </PopoverContent>
+            </Popover>
+
+            <Link
+              href="/analytics"
+              className={navLinkClass(pathname.startsWith("/analytics"))}
+            >
+              Analytics
+            </Link>
+
+            <Link
+              href="/taxes"
+              className={navLinkClass(pathname.startsWith("/taxes"))}
+            >
+              Projeção de Impostos
+            </Link>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2">
-            <Button size="icon" className="text-slate-700 size-9 rounded-full bg-green-50 hover:bg-emerald-200 ">
-              <Settings className="size-5" />
+          {/* Ações à Direita (Tema + Notificações + Conta) */}
+          <div className="hidden lg:flex items-center justify-end gap-1 shrink-0">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="size-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
+              title={
+                mounted && theme === "dark"
+                  ? "Mudar para modo claro"
+                  : "Mudar para modo escuro"
+              }
+              aria-label="Alternar tema"
+            >
+              {mounted && theme === "dark" ? (
+                <Sun className="size-4" />
+              ) : (
+                <Moon className="size-4" />
+              )}
             </Button>
-            <Button size="icon" className="text-slate-700 relative size-9 rounded-full bg-green-50 hover:bg-emerald-200 ">
-              <Bell className="size-5" />
-              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500"></span>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="relative size-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
+              title="Notificações"
+            >
+              <Bell className="size-4" />
             </Button>
-            <div className="flex items-center justify-center size-9 rounded-full bg-green-50 hover:bg-emerald-200">
+
+            <div className="flex items-center justify-center size-9 rounded-full">
               <UserButton />
             </div>
           </div>
 
-          <div className="flex lg:hidden">
+          {/* Menu Mobile */}
+          <div className="flex lg:hidden items-center gap-1.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="size-9 rounded-full text-muted-foreground hover:text-foreground"
+              aria-label="Alternar tema"
+            >
+              {mounted && theme === "dark" ? (
+                <Sun className="size-4" />
+              ) : (
+                <Moon className="size-4" />
+              )}
+            </Button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="inline-flex items-center justify-center rounded-md p-2 text-slate-700 hover:bg-slate-100"
+              className="inline-flex items-center justify-center rounded-lg p-2 text-foreground hover:bg-muted"
             >
               <span className="sr-only">Abrir menu principal</span>
-              <Menu className="size-6" />
+              <Menu className="size-5" />
             </button>
           </div>
         </nav>
       </header>
 
-      <Drawer open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} direction="right">
-        <DrawerContent className="lg:hidden p-4 max-w-xs ml-auto">
-          <DrawerHeader className="px-2 pt-2 pb-4 border-b border-gray-100 flex items-start borber-b border-gray-300 mb-4">
-            <DrawerTitle className="text-lg font-bold text-slate-800">Menu</DrawerTitle>
+      {/* Mobile Drawer */}
+      <Drawer
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        direction="right"
+      >
+        <DrawerContent className="lg:hidden p-4 max-w-xs ml-auto bg-card border-l border-border">
+          <DrawerHeader className="px-2 pt-2 pb-4 border-b border-border flex items-start mb-4">
+            <DrawerTitle className="text-base font-semibold text-foreground">
+              Navegação
+            </DrawerTitle>
           </DrawerHeader>
-          {/* Seletor de Empresa */}
+
           {companies.length > 0 && (
-            <div className="w-60 sm:w-56">
-              <Select value={selectedCompany?.id || ""} onValueChange={handleCompanyChange}>
-                <SelectTrigger className="w-full h-8 text-xs bg-slate-50 border-slate-200 rounded-full focus:ring-1 focus:ring-emerald-500 shadow-none">
+            <div className="mb-3">
+              <Select
+                value={selectedCompany?.id || ""}
+                onValueChange={handleCompanyChange}
+              >
+                <SelectTrigger className="w-full h-9 text-xs bg-muted/60 border-border rounded-lg">
                   <SelectValue placeholder="Selecionar empresa" />
                 </SelectTrigger>
-                <SelectContent className="bg-white shadow-xl">
+                <SelectContent className="bg-popover border-border">
                   {companies.map((c) => (
-                    <SelectItem
-                      key={c.id}
-                      value={c.id}
-                      className="text-xs hover:bg-[#B9F8CF]/70
-                                 focus:bg-[#B9F8CF]/70
-                                 data-[state=checked]:bg-[#B9F8CF]
-                                 data-[state=checked]:text-black"
-                    >
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-foreground">{c.name}</span>
-                      </div>
+                    <SelectItem key={c.id} value={c.id} className="text-xs">
+                      <span className="font-medium">{c.name}</span>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
           )}
-          <div className="py-4 space-y-3 overflow-y-auto max-h-[calc(100vh-100px)]">
+
+          <div className="py-2 space-y-1.5 overflow-y-auto max-h-[calc(100vh-140px)]">
             <Link
               href="/admin"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
             >
-              <LayoutDashboard className="size-5 text-emerald-600" />
-              <span>Dashboard</span>
+              <LayoutDashboard className="size-4 text-primary" />
+              <span>Painel</span>
             </Link>
 
             <Accordion type="single" collapsible className="w-full border-none">
               <AccordionItem value="register" className="border-none">
-                <AccordionTrigger className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:no-underline py-2">
-                  <div className="flex items-center gap-x-3">
-                    <Grid2x2Plus className="size-5 text-emerald-600" />
+                <AccordionTrigger className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted hover:no-underline">
+                  <div className="flex items-center gap-3">
+                    <Grid2x2Plus className="size-4 text-primary" />
                     <span>Cadastros & Operacional</span>
                   </div>
                 </AccordionTrigger>
@@ -300,11 +479,9 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
                       key={item.name}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-x-3 rounded-md p-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                      className="flex items-center gap-3 rounded-lg p-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                     >
-                      <div className="flex size-7 flex-none items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-                        <item.icon aria-hidden="true" className="size-4" />
-                      </div>
+                      <item.icon aria-hidden="true" className="size-4 text-primary" />
                       <span className="truncate">{item.name}</span>
                     </Link>
                   ))}
@@ -314,9 +491,9 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
 
             <Accordion type="single" collapsible className="w-full border-none">
               <AccordionItem value="financial" className="border-none">
-                <AccordionTrigger className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:no-underline py-2">
-                  <div className="flex items-center gap-x-3">
-                    <ArrowLeftRight className="size-5 text-emerald-600" />
+                <AccordionTrigger className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted hover:no-underline">
+                  <div className="flex items-center gap-3">
+                    <ArrowLeftRight className="size-4 text-primary" />
                     <span>Financeiro & Repasses</span>
                   </div>
                 </AccordionTrigger>
@@ -326,11 +503,9 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
                       key={item.name}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-x-3 rounded-md p-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                      className="flex items-center gap-3 rounded-lg p-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                     >
-                      <div className="flex size-7 flex-none items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-                        <item.icon aria-hidden="true" className="size-4" />
-                      </div>
+                      <item.icon aria-hidden="true" className="size-4 text-primary" />
                       <span className="truncate">{item.name}</span>
                     </Link>
                   ))}
@@ -339,49 +514,36 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
             </Accordion>
 
             <Link
-              href="/taxes"
+              href="/analytics"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
             >
-              <Percent className="size-5 text-emerald-600" />
-              <span>Projeção de Impostos</span>
+              <BarChart3 className="size-4 text-primary" />
+              <span>Analytics</span>
             </Link>
 
-
-            <div className="my-2 border-t border-gray-300 pt-4 space-y-1">
-              <a href="#" className="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
-                <Settings className="size-5 text-slate-500" />
-                <span>Configurações</span>
-              </a>
-              <a href="#" className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
-                <div className="flex items-center gap-x-3">
-                  <Bell className="size-5 text-slate-500" />
-                  <span>Notificações</span>
-                </div>
-                <span className="flex size-2 rounded-full bg-red-500"></span>
-              </a>
-            </div>
+            <Link
+              href="/taxes"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+            >
+              <Percent className="size-4 text-primary" />
+              <span>Projeção de Impostos</span>
+            </Link>
           </div>
 
-          <div className="mt-auto border-t border-gray-100 pt-4 px-2 flex items-center gap-x-3">
+          <div className="mt-auto border-t border-border pt-4 px-2 flex items-center gap-3">
             <UserButton />
-            <span className="text-sm font-medium text-slate-700">Minha Conta</span>
+            <span className="text-sm font-medium text-foreground">
+              Minha Conta
+            </span>
           </div>
         </DrawerContent>
       </Drawer>
 
-      <main className="relative flex-1 overflow-auto bg-slate-50/90 p-4 sm:p-6 md:p-8">
-        {/* Fundo Abstrato com Luz Vetorial Esmeralda/Verde */}
-        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-emerald-400/20 blur-3xl" />
-          <div className="absolute top-1/3 -right-32 w-[500px] h-[500px] rounded-full bg-emerald-500/15 blur-[120px]" />
-          <div className="absolute -bottom-32 left-1/4 w-[600px] h-[600px] rounded-full bg-teal-400/10 blur-[140px]" />
-          <div className="absolute inset-0 bg-[radial-gradient(#059669_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.03]" />
-        </div>
-
-        <div className="relative z-10">
-          {children}
-        </div>
+      {/* Área Principal limpa (sem blobs/ruído visual) */}
+      <main className="flex-1 overflow-auto bg-background px-4 sm:px-6 py-6 md:py-8">
+        <div className="mx-auto max-w-7xl">{children}</div>
       </main>
     </div>
   );

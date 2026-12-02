@@ -78,7 +78,9 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     client_id: invoice?.client_id || "",
     tax_retained: invoice?.tax_retained || false,
     operation_nature: invoice?.operation_nature || "tributacao_no_municipio",
-    service_code: invoice?.service_code || "401",
+    service_code:
+      invoice?.service_code ||
+      (services.some((s) => s.code === 40101) ? "40101" : "401"),
     service_location: invoice?.service_location || "PE",
     service_municipality_code: invoice?.service_municipality_code || "",
     service_municipality_name: invoice?.service_municipality_name || "",
@@ -440,7 +442,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
             <p className="font-bold">Edição Gerencial — NFS-e Autorizada (#{invoice?.invoice_number})</p>
             <p className="mt-0.5 leading-relaxed">
               Apenas a aba <strong>Descrição (Profissionais / Rateio)</strong> pode ser alterada. Os dados fiscais da nota não serão modificados e a soma dos itens deve ser exatamente igual a{" "}
-              <strong className="font-mono">R$ {toBRLDecimal(authorizedTotalAmount.toFixed(2))}</strong>.
+              <strong className="tabular-nums">R$ {toBRLDecimal(authorizedTotalAmount.toFixed(2))}</strong>.
             </p>
           </div>
         </div>
@@ -466,7 +468,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
               required={!isNewOrDraftOrRejected}
               disabled={isAuthorized}
               placeholder={isNewOrDraftOrRejected ? "Gerado automaticamente pela Prefeitura" : "Ex: 1042"}
-              className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
+              className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm tabular-nums"
             />
           </div>
           <div className="space-y-1.5">
@@ -480,7 +482,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
               onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })}
               required
               disabled={isAuthorized}
-              className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
+              className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm tabular-nums"
             />
           </div>
         </CardContent>
@@ -544,7 +546,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                   {selectedClient ? (
                     <span className="font-semibold text-foreground">
                       {selectedClient.name}{" "}
-                      <span className="font-mono text-xs text-primary ml-1">
+                      <span className="tabular-nums text-xs text-primary ml-1">
                         ({formatDocument(selectedClient.document, selectedClient.document_type)})
                       </span>
                     </span>
@@ -578,7 +580,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                                 <span className="font-semibold text-foreground group-data-[selected=true]:text-white group-hover:text-white text-sm">
                                   {client.name}
                                 </span>
-                                <span className="text-xs font-mono text-primary group-data-[selected=true]:text-[#00F5A0] group-hover:text-[#00F5A0]">
+                                <span className="text-xs tabular-nums text-primary group-data-[selected=true]:text-[#00F5A0] group-hover:text-[#00F5A0]">
                                   {formatDocument(client.document, client.document_type)}
                                 </span>
                               </div>
@@ -597,7 +599,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                     <Label className="text-[11px] text-muted-foreground">
                       {selectedClient.document_type?.toString().toUpperCase()}
                     </Label>
-                    <p className="text-sm font-semibold font-mono text-foreground">
+                    <p className="text-sm font-semibold tabular-nums text-foreground">
                       {formatDocument(selectedClient.document, selectedClient.document_type)}
                     </p>
                   </div>
@@ -691,15 +693,15 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 min-w-0">
                   <Label className="text-xs font-medium text-muted-foreground">Tipo de Serviço *</Label>
                   <Select value={formData.service_code} onValueChange={handleServiceChange} required>
-                    <SelectTrigger className="w-full bg-background border-border text-foreground rounded-xl text-sm">
+                    <SelectTrigger className="w-full max-w-full min-w-0 overflow-hidden bg-background border-border text-foreground rounded-xl text-sm [&>span]:truncate [&>span]:block [&>span]:text-left [&>span]:min-w-0">
                       <SelectValue placeholder="Selecione o serviço..." />
                     </SelectTrigger>
-                    <SelectContent className="bg-popover border-border text-foreground rounded-xl">
+                    <SelectContent className="bg-popover border-border text-foreground rounded-xl w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-2rem)] max-h-72">
                       {services.map((service) => (
-                        <SelectItem key={service.id} value={service.code.toString()} className="focus:bg-primary focus:text-white text-xs">
+                        <SelectItem key={service.id} value={service.code.toString()} className="focus:bg-primary focus:text-white text-xs whitespace-normal leading-snug py-2">
                           {service.code} - {service.description}
                         </SelectItem>
                       ))}
@@ -717,7 +719,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                     {formData.service_municipality_name ? (
                       <span className="font-semibold text-foreground truncate">
                         {formData.service_municipality_name} / {formData.service_location} / BR{" "}
-                        <span className="font-mono text-xs text-primary ml-1">
+                        <span className="tabular-nums text-xs text-primary ml-1">
                           ({formData.service_municipality_code})
                         </span>
                       </span>
@@ -768,7 +770,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                                     <span className="font-semibold text-foreground group-data-[selected=true]:text-white group-hover:text-white text-xs">
                                       {m.name} / {m.uf}
                                     </span>
-                                    <span className="text-[11px] font-mono text-primary group-data-[selected=true]:text-[#00F5A0] group-hover:text-[#00F5A0]">
+                                    <span className="text-[11px] tabular-nums text-primary group-data-[selected=true]:text-[#00F5A0] group-hover:text-[#00F5A0]">
                                       IBGE: {m.code}
                                     </span>
                                   </div>
@@ -788,7 +790,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                   <Label className="text-[11px] font-bold uppercase tracking-wider text-primary">
                     Parâmetros Fiscais do Serviço ({selectedService.code} — {selectedService.description})
                   </Label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] tabular-nums">
                     <div>
                       <span className="text-muted-foreground block">cTribNac</span>
                       <strong className="text-foreground">{selectedService.c_trib_nac || "Auto"}</strong>
@@ -839,7 +841,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
             <CardContent className="pt-4 space-y-4">
               {isAuthorized && (
                 <div
-                  className={`grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl border text-xs font-mono ${
+                  className={`grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl border text-xs tabular-nums ${
                     isAuthorizedTotalValid
                       ? "bg-emerald-500/10 border-emerald-500/30"
                       : "bg-rose-500/10 border-rose-500/30"
@@ -893,7 +895,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                         })
                       }
                       placeholder="0,00"
-                      className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
+                      className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm tabular-nums"
                     />
                   </div>
                   <div className="md:col-span-2 space-y-1.5">
@@ -960,7 +962,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                           <tr key={item.id} className="hover:bg-secondary/40 transition-colors">
                             <td className="p-3 font-semibold text-foreground">{item.professional_name}</td>
                             <td className="p-3 text-muted-foreground">{item.description}</td>
-                            <td className="p-3 text-right font-mono font-bold text-primary">
+                            <td className="p-3 text-right tabular-nums font-bold text-primary">
                               R$ {toBRLDecimal(item.service_value) || "0,00"}
                             </td>
                             <td className="p-3 text-center">
@@ -979,7 +981,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                         ))}
                         <tr className="bg-secondary/80 font-bold border-t border-border">
                           <td colSpan={2} className="p-3 text-foreground">Total Geral:</td>
-                          <td className="p-3 text-right text-primary font-mono text-sm">
+                          <td className="p-3 text-right text-primary tabular-nums text-sm">
                             R$ {toBRLDecimal(totalServiceValue.toFixed(2))}
                           </td>
                           <td></td>
@@ -1026,7 +1028,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                       value={formData.substitute_number}
                       onChange={(e) => setFormData({ ...formData, substitute_number: e.target.value })}
                       placeholder="Ex: 1041"
-                      className="bg-background border-border text-foreground rounded-xl text-sm font-mono max-w-xs"
+                      className="bg-background border-border text-foreground rounded-xl text-sm tabular-nums max-w-xs"
                     />
                   </div>
                 )}
@@ -1056,7 +1058,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                       <Input
                         value={formData.rps_number}
                         onChange={(e) => setFormData({ ...formData, rps_number: e.target.value })}
-                        className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
+                        className="bg-background border-border text-foreground rounded-xl text-sm tabular-nums"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -1065,7 +1067,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                         type="date"
                         value={formData.rps_date}
                         onChange={(e) => setFormData({ ...formData, rps_date: e.target.value })}
-                        className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
+                        className="bg-background border-border text-foreground rounded-xl text-sm tabular-nums"
                       />
                     </div>
                   </div>
@@ -1101,9 +1103,9 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                           inss_percentage: round2(parseFloat(e.target.value) || 0),
                         }))
                       }
-                      className="bg-background border-border text-foreground rounded-xl text-xs font-mono"
+                      className="bg-background border-border text-foreground rounded-xl text-xs tabular-nums"
                     />
-                    <span className="text-[10px] text-muted-foreground block font-mono">
+                    <span className="text-[10px] text-muted-foreground block tabular-nums">
                       R$ {toBRLDecimal(calculateRetention(retentions.inss_percentage).toFixed(2))}
                     </span>
                   </div>
@@ -1120,9 +1122,9 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                           irpj_percentage: round2(parseFloat(e.target.value) || 0),
                         }))
                       }
-                      className="bg-background border-border text-foreground rounded-xl text-xs font-mono"
+                      className="bg-background border-border text-foreground rounded-xl text-xs tabular-nums"
                     />
-                    <span className="text-[10px] text-muted-foreground block font-mono">
+                    <span className="text-[10px] text-muted-foreground block tabular-nums">
                       R$ {toBRLDecimal(calculateRetention(retentions.irpj_percentage).toFixed(2))}
                     </span>
                   </div>
@@ -1139,9 +1141,9 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                           csll_percentage: round2(parseFloat(e.target.value) || 0),
                         }))
                       }
-                      className="bg-background border-border text-foreground rounded-xl text-xs font-mono"
+                      className="bg-background border-border text-foreground rounded-xl text-xs tabular-nums"
                     />
-                    <span className="text-[10px] text-muted-foreground block font-mono">
+                    <span className="text-[10px] text-muted-foreground block tabular-nums">
                       R$ {toBRLDecimal(calculateRetention(retentions.csll_percentage).toFixed(2))}
                     </span>
                   </div>
@@ -1158,9 +1160,9 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                           cofins_percentage: round2(parseFloat(e.target.value) || 0),
                         }))
                       }
-                      className="bg-background border-border text-foreground rounded-xl text-xs font-mono"
+                      className="bg-background border-border text-foreground rounded-xl text-xs tabular-nums"
                     />
-                    <span className="text-[10px] text-muted-foreground block font-mono">
+                    <span className="text-[10px] text-muted-foreground block tabular-nums">
                       R$ {toBRLDecimal(calculateRetention(retentions.cofins_percentage).toFixed(2))}
                     </span>
                   </div>
@@ -1177,9 +1179,9 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                           pis_pasep_percentage: round2(parseFloat(e.target.value) || 0),
                         }))
                       }
-                      className="bg-background border-border text-foreground rounded-xl text-xs font-mono"
+                      className="bg-background border-border text-foreground rounded-xl text-xs tabular-nums"
                     />
-                    <span className="text-[10px] text-muted-foreground block font-mono">
+                    <span className="text-[10px] text-muted-foreground block tabular-nums">
                       R$ {toBRLDecimal(calculateRetention(retentions.pis_pasep_percentage).toFixed(2))}
                     </span>
                   </div>
@@ -1196,9 +1198,9 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                           other_retentions_percentage: round2(parseFloat(e.target.value) || 0),
                         }))
                       }
-                      className="bg-background border-border text-foreground rounded-xl text-xs font-mono"
+                      className="bg-background border-border text-foreground rounded-xl text-xs tabular-nums"
                     />
-                    <span className="text-[10px] text-muted-foreground block font-mono">
+                    <span className="text-[10px] text-muted-foreground block tabular-nums">
                       R$ {toBRLDecimal(calculateRetention(retentions.other_retentions_percentage).toFixed(2))}
                     </span>
                   </div>
@@ -1206,7 +1208,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
 
                 <div className="p-3 bg-secondary/90 border border-border rounded-xl flex items-center justify-between">
                   <span className="text-xs font-bold text-foreground">Total das Retenções:</span>
-                  <span className="text-sm font-extrabold text-orange-500 font-mono">
+                  <span className="text-sm font-extrabold text-orange-500 tabular-nums">
                     R$ {toBRLDecimal(totalRetentions.toFixed(2))}
                   </span>
                 </div>
@@ -1219,7 +1221,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div className="space-y-1">
                     <Label className="text-[11px] text-muted-foreground">Base de Cálculo do Serviço</Label>
-                    <div className="h-10 px-3 py-2 border border-border rounded-xl bg-background flex items-center font-mono font-bold text-primary text-sm">
+                    <div className="h-10 px-3 py-2 border border-border rounded-xl bg-background flex items-center tabular-nums font-bold text-primary text-sm">
                       R$ {toBRLDecimal(totalServiceValue.toFixed(2))}
                     </div>
                   </div>
@@ -1232,19 +1234,19 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                       onChange={(e) =>
                         setFormData({ ...formData, tax_rate: round2(parseFloat(e.target.value) || 0) })
                       }
-                      className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
+                      className="bg-background border-border text-foreground rounded-xl text-sm tabular-nums"
                     />
                   </div>
                   <div className="space-y-1">
                     <Label className="text-[11px] text-muted-foreground">Valor do ISS {formData.tax_retained ? "(Retido)" : "(Próprio)"}</Label>
-                    <div className="h-10 px-3 py-2 border border-border rounded-xl bg-background flex items-center font-mono font-bold text-primary text-sm">
+                    <div className="h-10 px-3 py-2 border border-border rounded-xl bg-background flex items-center tabular-nums font-bold text-primary text-sm">
                       R$ {toBRLDecimal(issAmount.toFixed(2))}
                     </div>
                   </div>
                 </div>
 
                 {/* Painel Resumo Líquido (estilo comercial) */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3.5 rounded-xl bg-secondary/60 border border-border text-xs font-mono">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-3.5 rounded-xl bg-secondary/60 border border-border text-xs tabular-nums">
                   <div>
                     <span className="text-[10px] text-muted-foreground block uppercase">Valor Bruto</span>
                     <strong className="text-sm text-foreground">R$ {toBRLDecimal(totalServiceValue.toFixed(2))}</strong>

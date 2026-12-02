@@ -453,7 +453,7 @@ export default function XmlImportModal({
                   <span className="text-[10px] uppercase font-bold text-emerald-600 block">
                     {importDone ? "Importadas" : "Prontas p/ Importar"}
                   </span>
-                  <span className="text-xl font-black text-emerald-700 font-mono">
+                  <span className="text-xl font-black text-emerald-700 tabular-nums">
                     {importDone ? preview.summary.imported : preview.summary.ready}
                   </span>
                 </div>
@@ -462,7 +462,7 @@ export default function XmlImportModal({
                   <span className="text-[10px] uppercase font-bold text-sky-600 block">
                     {importDone ? "Clientes Cadastrados" : "Novos Clientes"}
                   </span>
-                  <span className="text-xl font-black text-sky-700 font-mono">
+                  <span className="text-xl font-black text-sky-700 tabular-nums">
                     {preview.summary.newClients}
                   </span>
                 </div>
@@ -471,7 +471,7 @@ export default function XmlImportModal({
                   <span className="text-[10px] uppercase font-bold text-amber-600 block">
                     Duplicadas / Ignoradas
                   </span>
-                  <span className="text-xl font-black text-amber-700 font-mono">
+                  <span className="text-xl font-black text-amber-700 tabular-nums">
                     {preview.summary.duplicates + preview.summary.skipped}
                   </span>
                 </div>
@@ -480,7 +480,7 @@ export default function XmlImportModal({
                   <span className="text-[10px] uppercase font-bold text-rose-600 block">
                     Erros
                   </span>
-                  <span className="text-xl font-black text-rose-700 font-mono">
+                  <span className="text-xl font-black text-rose-700 tabular-nums">
                     {preview.summary.errors}
                   </span>
                 </div>
@@ -534,7 +534,7 @@ export default function XmlImportModal({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <StatusIcon className={`w-4 h-4 shrink-0 ${statusConfig.color}`} />
-                          <span className="font-bold text-foreground font-mono">
+                          <span className="font-bold text-foreground tabular-nums">
                             {item.nfseNumber ? `NFS-e #${item.nfseNumber}` : item.fileName}
                           </span>
                           {item.format && (
@@ -543,7 +543,7 @@ export default function XmlImportModal({
                             </Badge>
                           )}
                           {item.issueDate && (
-                            <span className="text-[11px] text-muted-foreground font-mono">
+                            <span className="text-[11px] text-muted-foreground tabular-nums">
                               Emissão: {formatIssueDate(item.issueDate)}
                             </span>
                           )}
@@ -573,7 +573,7 @@ export default function XmlImportModal({
                           <span className="truncate">
                             Tomador: <strong className="text-foreground">{item.tomadorNome}</strong>
                             {item.tomadorDocument && (
-                              <span className="ml-1.5 font-mono">
+                              <span className="ml-1.5 tabular-nums">
                                 ({formatDocument(
                                   item.tomadorDocument,
                                   item.tomadorDocument.length === 11 ? "CPF" : "CNPJ"
@@ -581,7 +581,7 @@ export default function XmlImportModal({
                               </span>
                             )}
                           </span>
-                          <span className="text-[10px] font-mono text-muted-foreground truncate">
+                          <span className="text-[10px] tabular-nums text-muted-foreground truncate">
                             {item.fileName}
                           </span>
                         </div>
@@ -589,7 +589,7 @@ export default function XmlImportModal({
 
                       {item.serviceValue !== undefined &&
                         (item.status === "ready" || item.status === "imported") && (
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1.5 border-t border-border/60 font-mono text-[11px]">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1.5 border-t border-border/60 tabular-nums text-[11px]">
                             <div>
                               <span className="text-muted-foreground block text-[10px]">Valor Bruto</span>
                               <strong className="text-foreground">
@@ -646,7 +646,7 @@ export default function XmlImportModal({
 
                             <div className="flex items-center gap-2">
                               <span
-                                className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded border ${allocStatus.valid
+                                className={`text-[11px] tabular-nums font-bold px-2 py-0.5 rounded border ${allocStatus.valid
                                   ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
                                   : "bg-rose-500/10 text-rose-600 border-rose-500/30"
                                   }`}
@@ -713,11 +713,11 @@ export default function XmlImportModal({
                                         })
                                       }
                                       placeholder="0,00"
-                                      className="h-8 bg-background border-border text-foreground rounded-lg text-xs font-mono text-right"
+                                      className="h-8 bg-background border-border text-foreground rounded-lg text-xs tabular-nums text-right"
                                     />
                                   </div>
 
-                                  <div className="sm:col-span-2 text-right font-mono text-[11px] text-muted-foreground">
+                                  <div className="sm:col-span-2 text-right tabular-nums text-[11px] text-muted-foreground">
                                     Taxa: <strong className="text-foreground">{prof?.admin_fee_percentage ?? 0}%</strong>
                                   </div>
 

@@ -5,17 +5,35 @@ import { Professional } from "@/src/types/professional";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Frame,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { StatusBadge } from "@/components/coss/status-badge";
+import { LinearList, LinearRow } from "@/components/coss/linear-list";
 import { Specialty, State } from "@/lib/generated/prisma";
-import { addressTypes, formatCpf, formatPhone, pixKeyTypes, states } from "@/lib/utils";
+import {
+  addressTypes,
+  formatCpf,
+  formatPhone,
+  pixKeyTypes,
+  states,
+} from "@/lib/utils";
 import { toast } from "sonner";
 import {
   Search,
   Loader2,
   ShieldCheck,
-  FileCheck,
   Trash2,
   RefreshCw,
   Upload,
@@ -25,9 +43,6 @@ import {
   AlertTriangle,
   AlertCircle,
   FileKey,
-  Calendar,
-  Building2,
-  Hash,
   UserCheck,
 } from "lucide-react";
 
@@ -35,9 +50,17 @@ interface ProfessionalFormProps {
   professional?: Professional | null;
   specialties: Specialty[];
   existingProfessionals?: Professional[];
-  onSave: (data: Partial<Professional>) => void;
+  onSave: (data: Partial<Professional>) => Promise<void> | void;
   onCancel: () => void;
 }
+
+const inputClass =
+  "h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-sm tabular-nums";
+const labelClass = "text-xs font-medium text-foreground";
+const selectTriggerClass =
+  "h-9 w-full max-w-full min-w-0 overflow-hidden bg-background border-border text-foreground rounded-lg text-xs [&>span]:truncate [&>span]:block [&>span]:text-left [&>span]:min-w-0";
+const selectContentClass =
+  "bg-popover border-border text-foreground w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-2rem)] max-h-72";
 
 export default function ProfessionalForm({
   professional,
@@ -74,7 +97,7 @@ export default function ProfessionalForm({
     admin_fee_percentage: professional?.admin_fee_percentage || 0,
     status: professional?.status || "active",
 
-    // 🔹 Certificado Digital
+    // Certificado Digital
     certificate_type: professional?.certificate_type || null,
     certificate_subject: professional?.certificate_subject || null,
     certificate_cpf: professional?.certificate_cpf || null,
@@ -84,7 +107,6 @@ export default function ProfessionalForm({
     certificate_valid_to: professional?.certificate_valid_to || null,
   });
 
-  // 🔹 Estados locais para upload e validação de certificado
   const [selectedCertType, setSelectedCertType] = useState<"A1" | "A3">("A1");
   const [certFile, setCertFile] = useState<File | null>(null);
   const [certPassword, setCertPassword] = useState("");
@@ -93,13 +115,15 @@ export default function ProfessionalForm({
   const [isReplacingCert, setIsReplacingCert] = useState(false);
 
   const handleChange = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleValidateCertificate = async () => {
     const cleanCpf = (formData.cpf || "").replace(/\D/g, "");
     if (!cleanCpf) {
-      toast.error("Por favor, preencha o CPF na aba 'Dados Pessoais' antes de validar o certificado.");
+      toast.error(
+        "Por favor, preencha o CPF na aba 'Dados Pessoais' antes de validar o certificado."
+      );
       return;
     }
 
@@ -109,7 +133,9 @@ export default function ProfessionalForm({
     }
 
     if (selectedCertType === "A1" && !certPassword) {
-      toast.error("Por favor, informe a senha do certificado A1 (.pfx/.p12).");
+      toast.error(
+        "Por favor, informe a senha do certificado A1 (.pfx/.p12)."
+      );
       return;
     }
 
@@ -148,7 +174,9 @@ export default function ProfessionalForm({
 
       toast.success("Certificado digital validado e vinculado com sucesso!");
       if (data.data.isExpired) {
-        toast.warning("Atenção: Este certificado digital já se encontra expirado.");
+        toast.warning(
+          "Atenção: Este certificado digital já se encontra expirado."
+        );
       }
     } catch (error: any) {
       console.error("Erro na validação do certificado:", error);
@@ -267,582 +295,678 @@ export default function ProfessionalForm({
   const existingCpfMatch =
     !professional?.id && cleanTypedCpf.length === 11
       ? existingProfessionals.find(
-        (p) => (p.cpf || "").replace(/\D/g, "") === cleanTypedCpf
-      )
+          (p) => (p.cpf || "").replace(/\D/g, "") === cleanTypedCpf
+        )
       : null;
 
   const existingEmailMatch =
     !professional?.id &&
-      formData.email &&
-      formData.email.includes("@") &&
-      !existingCpfMatch
+    formData.email &&
+    formData.email.includes("@") &&
+    !existingCpfMatch
       ? existingProfessionals.find(
-        (p) =>
-          p.email?.toLowerCase().trim() ===
-          formData.email?.toLowerCase().trim()
-      )
+          (p) =>
+            p.email?.toLowerCase().trim() ===
+            formData.email?.toLowerCase().trim()
+        )
       : null;
 
+  const certValidTo = formData.certificate_valid_to
+    ? new Date(formData.certificate_valid_to)
+    : null;
+  const certDiffDays = certValidTo
+    ? Math.ceil((certValidTo.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+    : null;
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 font-sans text-foreground">
-      <Tabs defaultValue="basic" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 bg-card border border-border p-1 rounded-xl gap-1">
-          <TabsTrigger
-            value="basic"
-            className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg transition-all"
-          >
-            Dados Pessoais
-          </TabsTrigger>
-          <TabsTrigger
-            value="address"
-            className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg transition-all"
-          >
-            Endereço
-          </TabsTrigger>
-          <TabsTrigger
-            value="financial"
-            className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg transition-all"
-          >
-            Dados Financeiros
-          </TabsTrigger>
-          <TabsTrigger
-            value="certificate"
-            className="text-xs font-semibold text-foreground data-[state=active]:bg-input data-[state=active]:text-sidebar-primary rounded-lg transition-all flex items-center justify-center gap-1.5"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
-            <span>Certificado Digital</span>
-            {formData.certificate_valid_to && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            )}
-          </TabsTrigger>
-        </TabsList>
+    <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+      <div className="flex-1 overflow-y-auto px-6 py-5">
+        <Tabs defaultValue="basic" className="w-full space-y-4">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto bg-muted/60 border border-border p-1 rounded-xl gap-1">
+            <TabsTrigger
+              value="basic"
+              className="text-xs font-medium rounded-lg py-1.5"
+            >
+              Dados Pessoais
+            </TabsTrigger>
+            <TabsTrigger
+              value="address"
+              className="text-xs font-medium rounded-lg py-1.5"
+            >
+              Endereço
+            </TabsTrigger>
+            <TabsTrigger
+              value="financial"
+              className="text-xs font-medium rounded-lg py-1.5"
+            >
+              Financeiro
+            </TabsTrigger>
+            <TabsTrigger
+              value="certificate"
+              className="text-xs font-medium rounded-lg py-1.5 flex items-center justify-center gap-1.5"
+            >
+              <ShieldCheck className="size-3.5 text-primary shrink-0" />
+              <span>Certificado</span>
+              {formData.certificate_valid_to && (
+                <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
+              )}
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Dados Pessoais */}
-        <TabsContent value="basic" className="space-y-4 pt-2">
-          <Card className="bg-card border-border rounded-xl shadow-inner">
-            <CardHeader className="pb-2 border-b border-border">
-              <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider">Informações Principais</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="space-y-1.5 col-span-1">
-                  <Label className="text-xs font-medium text-muted-foreground">Código *</Label>
-                  <Input
-                    type="number"
-                    value={formData.code || ""}
-                    onChange={(e) => handleChange("code", e.target.value)}
-                    required
-                    disabled={!!professional?.code}
-                    className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
-                  />
+          {/* Aba 1: Dados Pessoais */}
+          <TabsContent value="basic" className="space-y-4 mt-0">
+            <Frame>
+              <FrameHeader className="py-2.5">
+                <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Informações Principais
+                </FrameTitle>
+              </FrameHeader>
+              <FramePanel className="p-4 space-y-4 min-w-0">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                  <div className="space-y-1.5 sm:col-span-1">
+                    <Label className={labelClass}>
+                      Código <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      type="number"
+                      value={formData.code || ""}
+                      onChange={(e) => handleChange("code", e.target.value)}
+                      required
+                      disabled={!!professional?.code}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="space-y-1.5 sm:col-span-3">
+                    <Label className={labelClass}>
+                      Nome Completo <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      value={formData.name || ""}
+                      onChange={(e) => handleChange("name", e.target.value)}
+                      required
+                      className="h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-sm font-medium"
+                    />
+                  </div>
                 </div>
-                <div className="space-y-1.5 col-span-3">
-                  <Label className="text-xs font-medium text-muted-foreground">Nome Completo *</Label>
-                  <Input
-                    value={formData.name || ""}
-                    onChange={(e) => handleChange("name", e.target.value)}
-                    required
-                    className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-semibold"
-                  />
-                </div>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className={labelClass}>
+                      CPF <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      value={formatCpf(formData.cpf || "")}
+                      onChange={(e) =>
+                        handleChange(
+                          "cpf",
+                          e.target.value.replace(/\D/g, "").slice(0, 11)
+                        )
+                      }
+                      required
+                      disabled={!!professional?.cpf}
+                      className={inputClass}
+                    />
+                    {existingCpfMatch && (
+                      <div className="flex items-start gap-2 p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-700 dark:text-sky-300 text-xs">
+                        <UserCheck className="size-4 shrink-0 mt-0.5" />
+                        <div>
+                          <span className="font-semibold">
+                            Profissional já cadastrado:{" "}
+                          </span>
+                          <span className="font-medium text-foreground">
+                            {existingCpfMatch.name}
+                          </span>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">
+                            Este novo registro será vinculado ao mesmo login do profissional no sistema.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5 min-w-0">
+                    <Label className={labelClass}>
+                      Especialidade <span className="text-destructive">*</span>
+                    </Label>
+                    <Select
+                      value={formData.specialtyId?.toString() || ""}
+                      onValueChange={(v) => handleChange("specialtyId", v)}
+                      required
+                    >
+                      <SelectTrigger className={selectTriggerClass}>
+                        <SelectValue placeholder="Selecione uma especialidade..." />
+                      </SelectTrigger>
+                      <SelectContent className={selectContentClass}>
+                        {specialties.map((s) => (
+                          <SelectItem
+                            key={s.id}
+                            value={s.id}
+                            className="text-xs"
+                          >
+                            {s.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className={labelClass}>
+                      Registro Profissional{" "}
+                      <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      value={formData.registration_number || ""}
+                      onChange={(e) =>
+                        handleChange("registration_number", e.target.value)
+                      }
+                      required
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className={labelClass}>
+                      Telefone <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      value={formatPhone(formData.phone || "")}
+                      onChange={(e) =>
+                        handleChange(
+                          "phone",
+                          e.target.value.replace(/\D/g, "").slice(0, 11)
+                        )
+                      }
+                      required
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className={labelClass}>
+                      Data de Nascimento{" "}
+                      <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      type="date"
+                      value={formData.birthday || ""}
+                      onChange={(e) => handleChange("birthday", e.target.value)}
+                      required
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-muted-foreground">CPF *</Label>
+                  <Label className={labelClass}>
+                    E-mail <span className="text-destructive">*</span>
+                  </Label>
                   <Input
-                    value={formatCpf(formData.cpf || "")}
-                    onChange={(e) => handleChange("cpf", e.target.value.replace(/\D/g, "").slice(0, 11))}
+                    type="email"
+                    value={formData.email || ""}
+                    onChange={(e) => handleChange("email", e.target.value)}
                     required
-                    disabled={!!professional?.cpf}
-                    className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
+                    className="h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-sm"
                   />
-                  {existingCpfMatch && (
-                    <div className="flex items-start gap-2 p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs mt-1.5">
-                      <UserCheck className="w-4 h-4 shrink-0 mt-0.5" />
+                  {existingEmailMatch && (
+                    <div className="flex items-start gap-2 p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-700 dark:text-sky-300 text-xs">
+                      <UserCheck className="size-4 shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-semibold text-sky-300">
-                          Profissional já cadastrado:{" "}
+                        <span className="font-semibold">
+                          E-mail já cadastrado:{" "}
                         </span>
-                        <span className="text-foreground font-medium">
-                          {existingCpfMatch.name}
+                        <span className="font-medium text-foreground">
+                          {existingEmailMatch.name}
                         </span>
                         <p className="text-[11px] text-muted-foreground mt-0.5">
-                          Este novo registro será vinculado ao mesmo login do profissional no sistema.
+                          O novo cadastro reutilizará a conta de login existente deste profissional.
                         </p>
                       </div>
                     </div>
                   )}
                 </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-muted-foreground">Especialidade *</Label>
-                  <Select value={formData.specialtyId?.toString() || ""} onValueChange={(v) => handleChange("specialtyId", v)} required>
-                    <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
-                      <SelectValue placeholder="Selecione uma especialidade..." />
+              </FramePanel>
+            </Frame>
+          </TabsContent>
+
+          {/* Aba 2: Endereço */}
+          <TabsContent value="address" className="space-y-4 mt-0">
+            <Frame>
+              <FrameHeader className="py-2.5">
+                <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Endereço Residencial
+                </FrameTitle>
+              </FrameHeader>
+              <FramePanel className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label className={labelClass}>
+                    CEP <span className="text-destructive">*</span>
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="00000-000"
+                      value={formData.cep || ""}
+                      onChange={(e) => handleChange("cep", e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleSearchCep();
+                        }
+                      }}
+                      required
+                      className={`${inputClass} flex-1`}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleSearchCep}
+                      disabled={isSearchingCep}
+                      className="h-9 px-3.5 rounded-lg text-xs font-medium shrink-0"
+                    >
+                      {isSearchingCep ? (
+                        <>
+                          <Loader2 className="size-3.5 mr-1.5 animate-spin text-primary" />
+                          Buscando...
+                        </>
+                      ) : (
+                        <>
+                          <Search className="size-3.5 mr-1.5 text-primary" />
+                          Buscar CEP
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 min-w-0">
+                  <Label className={labelClass}>
+                    Tipo de Endereço <span className="text-destructive">*</span>
+                  </Label>
+                  <Select
+                    value={formData.address_type?.toString() || ""}
+                    onValueChange={(v) => handleChange("address_type", v)}
+                    required
+                  >
+                    <SelectTrigger className={selectTriggerClass}>
+                      <SelectValue placeholder="Selecione..." />
                     </SelectTrigger>
-                    <SelectContent className="bg-popover border-border text-foreground">
-                      {specialties.map((s) => (
-                        <SelectItem key={s.id} value={s.id} className="focus:bg-primary focus:text-white text-xs">
-                          {s.name}
+                    <SelectContent className={selectContentClass}>
+                      {addressTypes.map((a) => (
+                        <SelectItem
+                          key={a.value}
+                          value={a.value}
+                          className="text-xs"
+                        >
+                          {a.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-muted-foreground">Registro Profissional *</Label>
+                  <Label className={labelClass}>
+                    Logradouro <span className="text-destructive">*</span>
+                  </Label>
                   <Input
-                    value={formData.registration_number || ""}
-                    onChange={(e) => handleChange("registration_number", e.target.value)}
+                    value={formData.street || ""}
+                    onChange={(e) => handleChange("street", e.target.value)}
                     required
-                    className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
+                    className="h-9 bg-background border-border text-foreground rounded-lg text-sm"
                   />
                 </div>
+
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-muted-foreground">Telefone *</Label>
+                  <Label className={labelClass}>
+                    Número <span className="text-destructive">*</span>
+                  </Label>
                   <Input
-                    value={formatPhone(formData.phone || "")}
-                    onChange={(e) => handleChange("phone", e.target.value.replace(/\D/g, "").slice(0, 11))}
+                    value={formData.number || ""}
+                    onChange={(e) => handleChange("number", e.target.value)}
                     required
-                    className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono"
+                    className={inputClass}
                   />
                 </div>
+
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-muted-foreground">Data de Nascimento *</Label>
+                  <Label className={labelClass}>Complemento</Label>
                   <Input
-                    type="date"
-                    value={formData.birthday || ""}
-                    onChange={(e) => handleChange("birthday", e.target.value)}
-                    required
-                    className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm"
+                    value={formData.complement || ""}
+                    onChange={(e) => handleChange("complement", e.target.value)}
+                    className="h-9 bg-background border-border text-foreground rounded-lg text-sm"
                   />
                 </div>
-              </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">E-mail *</Label>
-                <Input
-                  type="email"
-                  value={formData.email || ""}
-                  onChange={(e) => handleChange("email", e.target.value)}
-                  required
-                  className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm"
-                />
-                {existingEmailMatch && (
-                  <div className="flex items-start gap-2 p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs mt-1.5">
-                    <UserCheck className="w-4 h-4 shrink-0 mt-0.5" />
-                    <div>
-                      <span className="font-semibold text-sky-300">
-                        E-mail já cadastrado:{" "}
-                      </span>
-                      <span className="text-foreground font-medium">
-                        {existingEmailMatch.name}
-                      </span>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
-                        O novo cadastro reutilizará a conta de login existente deste profissional.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Endereço */}
-        <TabsContent value="address" className="space-y-4 pt-2">
-          <Card className="bg-card border-border rounded-xl shadow-inner">
-            <CardHeader className="pb-2 border-b border-border">
-              <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider">Endereço Residencial</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1.5 md:col-span-2">
-                <Label className="text-xs font-medium text-muted-foreground">CEP *</Label>
-                <div className="flex gap-2">
+                <div className="space-y-1.5">
+                  <Label className={labelClass}>
+                    Bairro <span className="text-destructive">*</span>
+                  </Label>
                   <Input
-                    placeholder="00000-000"
-                    value={formData.cep || ""}
-                    onChange={(e) => handleChange("cep", e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleSearchCep();
-                      }
-                    }}
+                    value={formData.neighborhood || ""}
+                    onChange={(e) =>
+                      handleChange("neighborhood", e.target.value)
+                    }
                     required
-                    className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm font-mono flex-1"
+                    className="h-9 bg-background border-border text-foreground rounded-lg text-sm"
                   />
-                  <Button
-                    type="button"
-                    onClick={handleSearchCep}
-                    disabled={isSearchingCep}
-                    className="bg-secondary hover:bg-cyan-800 text-primary hover:text-white border border-primary/30 rounded-xl px-4 text-xs font-semibold shrink-0 transition-all"
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className={labelClass}>
+                    Cidade <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    value={formData.city || ""}
+                    onChange={(e) => handleChange("city", e.target.value)}
+                    required
+                    className="h-9 bg-background border-border text-foreground rounded-lg text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2 min-w-0">
+                  <Label className={labelClass}>
+                    Estado <span className="text-destructive">*</span>
+                  </Label>
+                  <Select
+                    value={formData.state?.toString() || ""}
+                    onValueChange={(v) => handleChange("state", v)}
+                    required
                   >
-                    {isSearchingCep ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin text-primary" />
-                        Buscando...
-                      </>
-                    ) : (
-                      <>
-                        <Search className="w-3.5 h-3.5 mr-1.5 text-primary" />
-                        Buscar CEP
-                      </>
-                    )}
-                  </Button>
+                    <SelectTrigger className={selectTriggerClass}>
+                      <SelectValue placeholder="Selecione um estado..." />
+                    </SelectTrigger>
+                    <SelectContent className={selectContentClass}>
+                      {states.map((s) => (
+                        <SelectItem
+                          key={s.value}
+                          value={s.value}
+                          className="text-xs"
+                        >
+                          {s.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-              </div>
+              </FramePanel>
+            </Frame>
+          </TabsContent>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Tipo de Endereço *</Label>
-                <Select value={formData.address_type?.toString() || ""} onValueChange={(v) => handleChange("address_type", v)} required>
-                  <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
-                    <SelectValue placeholder="Selecione..." />
-                  </SelectTrigger>
-                  <SelectContent className="bg-popover border-border text-foreground">
-                    {addressTypes.map((a) => (
-                      <SelectItem key={a.value} value={a.value} className="focus:bg-primary focus:text-white text-xs">
-                        {a.label}
+          {/* Aba 3: Dados Financeiros */}
+          <TabsContent value="financial" className="space-y-4 mt-0">
+            <Frame>
+              <FrameHeader className="py-2.5">
+                <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Conta Bancária
+                </FrameTitle>
+              </FrameHeader>
+              <FramePanel className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                <div className="space-y-1.5">
+                  <Label className={labelClass}>Banco</Label>
+                  <Input
+                    value={formData.bank || ""}
+                    onChange={(e) => handleChange("bank", e.target.value)}
+                    className="h-9 bg-background border-border text-foreground rounded-lg text-sm"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className={labelClass}>Agência</Label>
+                  <Input
+                    value={formData.agency || ""}
+                    onChange={(e) => handleChange("agency", e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className={labelClass}>Conta</Label>
+                  <Input
+                    value={formData.account || ""}
+                    onChange={(e) => handleChange("account", e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+                <div className="space-y-1.5 min-w-0">
+                  <Label className={labelClass}>Tipo de Conta</Label>
+                  <Select
+                    value={formData.account_type || undefined}
+                    onValueChange={(v) => handleChange("account_type", v)}
+                  >
+                    <SelectTrigger className={selectTriggerClass}>
+                      <SelectValue placeholder="Selecione..." />
+                    </SelectTrigger>
+                    <SelectContent className={selectContentClass}>
+                      <SelectItem value="corrente" className="text-xs">
+                        Corrente
                       </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Logradouro *</Label>
-                <Input
-                  value={formData.street || ""}
-                  onChange={(e) => handleChange("street", e.target.value)}
-                  required
-                  className="bg-background border-border text-foreground rounded-xl text-sm"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Número *</Label>
-                <Input
-                  value={formData.number || ""}
-                  onChange={(e) => handleChange("number", e.target.value)}
-                  required
-                  className="bg-background border-border text-foreground rounded-xl text-sm"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Complemento</Label>
-                <Input
-                  value={formData.complement || ""}
-                  onChange={(e) => handleChange("complement", e.target.value)}
-                  className="bg-background border-border text-foreground rounded-xl text-sm"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Bairro *</Label>
-                <Input
-                  value={formData.neighborhood || ""}
-                  onChange={(e) => handleChange("neighborhood", e.target.value)}
-                  required
-                  className="bg-background border-border text-foreground rounded-xl text-sm"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Cidade *</Label>
-                <Input
-                  value={formData.city || ""}
-                  onChange={(e) => handleChange("city", e.target.value)}
-                  required
-                  className="bg-background border-border text-foreground rounded-xl text-sm"
-                />
-              </div>
-
-              <div className="space-y-1.5 md:col-span-2">
-                <Label className="text-xs font-medium text-muted-foreground">Estado *</Label>
-                <Select value={formData.state?.toString() || ""} onValueChange={(v) => handleChange("state", v)} required>
-                  <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
-                    <SelectValue placeholder="Selecione um estado..." />
-                  </SelectTrigger>
-                  <SelectContent className="bg-popover border-border text-foreground">
-                    {states.map((s) => (
-                      <SelectItem key={s.value} value={s.value} className="focus:bg-primary focus:text-white text-xs">
-                        {s.label}
+                      <SelectItem value="poupanca" className="text-xs">
+                        Poupança
                       </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Dados Financeiros */}
-        <TabsContent value="financial" className="space-y-4 pt-2">
-          <Card className="bg-card border-border rounded-xl shadow-inner">
-            <CardHeader className="pb-2 border-b border-border">
-              <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider">Conta Bancária</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Banco</Label>
-                <Input
-                  value={formData.bank || ""}
-                  onChange={(e) => handleChange("bank", e.target.value)}
-                  className="bg-background border-border text-foreground rounded-xl text-sm"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Agência</Label>
-                <Input
-                  value={formData.agency || ""}
-                  onChange={(e) => handleChange("agency", e.target.value)}
-                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Conta</Label>
-                <Input
-                  value={formData.account || ""}
-                  onChange={(e) => handleChange("account", e.target.value)}
-                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Tipo de Conta</Label>
-                <Select value={formData.account_type || undefined} onValueChange={(v) => handleChange("account_type", v)}>
-                  <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
-                    <SelectValue placeholder="Selecione..." />
-                  </SelectTrigger>
-                  <SelectContent className="bg-popover border-border text-foreground">
-                    <SelectItem value="corrente" className="focus:bg-primary focus:text-white text-xs">Corrente</SelectItem>
-                    <SelectItem value="poupanca" className="focus:bg-primary focus:text-white text-xs">Poupança</SelectItem>
-                    <SelectItem value="pagamento" className="focus:bg-primary focus:text-white text-xs">Pagamento</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card border-border rounded-xl shadow-inner">
-            <CardHeader className="pb-2 border-b border-border">
-              <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider">Dados PIX</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-1.5 md:col-span-1">
-                <Label className="text-xs font-medium text-muted-foreground">Tipo de Chave PIX</Label>
-                <Select value={formData.pix_key_type || undefined} onValueChange={(v) => handleChange("pix_key_type", v)}>
-                  <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
-                    <SelectValue placeholder="Selecione..." />
-                  </SelectTrigger>
-                  <SelectContent className="bg-popover border-border text-foreground">
-                    {pixKeyTypes.map((t) => (
-                      <SelectItem key={t.value} value={t.value} className="focus:bg-primary focus:text-white text-xs">
-                        {t.label}
+                      <SelectItem value="pagamento" className="text-xs">
+                        Pagamento
                       </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5 md:col-span-2">
-                <Label className="text-xs font-medium text-muted-foreground">Chave PIX</Label>
-                <Input
-                  value={formData.pix_key || ""}
-                  onChange={(e) => handleChange("pix_key", e.target.value)}
-                  className="bg-background border-border text-foreground rounded-xl text-sm font-mono"
-                />
-              </div>
-            </CardContent>
-          </Card>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </FramePanel>
+            </Frame>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Taxa Administrativa (%) *</Label>
-              <Input
-                type="number"
-                min="0"
-                max="100"
-                step="0.01"
-                value={formData.admin_fee_percentage}
-                onChange={(e) => handleChange("admin_fee_percentage", parseFloat(e.target.value) || 0)}
-                required
-                className="bg-background border-border text-foreground rounded-xl text-sm font-bold text-primary"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Status</Label>
-              <Select value={formData.status || "active"} onValueChange={(v) => handleChange("status", v)}>
-                <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-popover border-border text-foreground">
-                  <SelectItem value="active" className="focus:bg-primary focus:text-white text-xs">Ativo</SelectItem>
-                  <SelectItem value="inactive" className="focus:bg-primary focus:text-white text-xs">Inativo</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </TabsContent>
+            <Frame>
+              <FrameHeader className="py-2.5">
+                <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Dados PIX
+                </FrameTitle>
+              </FrameHeader>
+              <FramePanel className="p-4 grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0">
+                <div className="space-y-1.5 sm:col-span-1 min-w-0">
+                  <Label className={labelClass}>Tipo de Chave</Label>
+                  <Select
+                    value={formData.pix_key_type || undefined}
+                    onValueChange={(v) => handleChange("pix_key_type", v)}
+                  >
+                    <SelectTrigger className={selectTriggerClass}>
+                      <SelectValue placeholder="Selecione..." />
+                    </SelectTrigger>
+                    <SelectContent className={selectContentClass}>
+                      {pixKeyTypes.map((t) => (
+                        <SelectItem
+                          key={t.value}
+                          value={t.value}
+                          className="text-xs"
+                        >
+                          {t.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label className={labelClass}>Chave PIX</Label>
+                  <Input
+                    value={formData.pix_key || ""}
+                    onChange={(e) => handleChange("pix_key", e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+              </FramePanel>
+            </Frame>
 
-        {/* Certificado Digital */}
-        <TabsContent value="certificate" className="space-y-4 pt-2">
-          {formData.certificate_valid_to && !isReplacingCert ? (
-            /* Visualização do Certificado Cadastrado */
-            <Card className="bg-card border-border rounded-xl shadow-inner overflow-hidden">
-              <CardHeader className="pb-3 border-b border-border bg-secondary/30">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                      <ShieldCheck className="w-4 h-4 text-primary" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-xs font-bold text-foreground uppercase tracking-wider">
-                        Certificado Digital Vinculado
-                      </CardTitle>
-                      <p className="text-[11px] text-muted-foreground">
-                        Padrão ICP-Brasil validado com o cadastro
-                      </p>
-                    </div>
+            <Frame>
+              <FrameHeader className="py-2.5">
+                <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Parâmetros de Repasse & Status
+                </FrameTitle>
+              </FrameHeader>
+              <FramePanel className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                <div className="space-y-1.5">
+                  <Label className={labelClass}>
+                    Taxa Administrativa (%){" "}
+                    <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value={formData.admin_fee_percentage}
+                    onChange={(e) =>
+                      handleChange(
+                        "admin_fee_percentage",
+                        parseFloat(e.target.value) || 0
+                      )
+                    }
+                    required
+                    className={`${inputClass} font-semibold text-primary`}
+                  />
+                </div>
+                <div className="space-y-1.5 min-w-0">
+                  <Label className={labelClass}>Status</Label>
+                  <Select
+                    value={formData.status || "active"}
+                    onValueChange={(v) => handleChange("status", v)}
+                  >
+                    <SelectTrigger className={selectTriggerClass}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className={selectContentClass}>
+                      <SelectItem value="active" className="text-xs">
+                        Ativo
+                      </SelectItem>
+                      <SelectItem value="inactive" className="text-xs">
+                        Inativo
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </FramePanel>
+            </Frame>
+          </TabsContent>
+
+          {/* Aba 4: Certificado Digital ICP-Brasil */}
+          <TabsContent value="certificate" className="space-y-4 mt-0">
+            {certValidTo && !isReplacingCert ? (
+              <Frame>
+                <FrameHeader className="py-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="size-3.5 text-primary" />
+                    <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+                      Certificado Digital Vinculado
+                    </FrameTitle>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                  <div className="flex items-center gap-1.5">
+                    <StatusBadge tone="slate">
                       Tipo {formData.certificate_type || "A1"}
-                    </span>
-                    {new Date() > new Date(formData.certificate_valid_to) ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-500/10 text-red-500 border border-red-500/30">
-                        <AlertTriangle className="w-3 h-3" /> Expirado
-                      </span>
-                    ) : Math.ceil(
-                      (new Date(formData.certificate_valid_to).getTime() - Date.now()) /
-                      (1000 * 60 * 60 * 24)
-                    ) <= 30 ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/30">
-                        <AlertCircle className="w-3 h-3" /> Expira em{" "}
-                        {Math.ceil(
-                          (new Date(formData.certificate_valid_to).getTime() - Date.now()) /
-                          (1000 * 60 * 60 * 24)
-                        )}{" "}
-                        dias
-                      </span>
+                    </StatusBadge>
+                    {certDiffDays !== null && certDiffDays < 0 ? (
+                      <StatusBadge tone="rose">
+                        <AlertTriangle className="size-3 mr-0.5" />
+                        Expirado
+                      </StatusBadge>
+                    ) : certDiffDays !== null && certDiffDays <= 30 ? (
+                      <StatusBadge tone="amber" className="tabular-nums">
+                        <AlertCircle className="size-3 mr-0.5" />
+                        Expira em {certDiffDays}d
+                      </StatusBadge>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">
-                        <CheckCircle2 className="w-3 h-3" /> Válido
-                      </span>
+                      <StatusBadge tone="emerald">
+                        <CheckCircle2 className="size-3 mr-0.5" />
+                        Válido
+                      </StatusBadge>
                     )}
                   </div>
-                </div>
-              </CardHeader>
+                </FrameHeader>
 
-              <CardContent className="pt-4 space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1 bg-secondary/40 p-3 rounded-xl border border-border">
-                    <Label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                      <UserCheck className="w-3.5 h-3.5 text-primary" /> Titular do Certificado
-                    </Label>
-                    <p className="text-xs font-bold text-foreground truncate">
-                      {formData.certificate_subject || "Não informado"}
-                    </p>
-                  </div>
-
-                  <div className="space-y-1 bg-secondary/40 p-3 rounded-xl border border-border">
-                    <Label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                      <FileCheck className="w-3.5 h-3.5 text-primary" /> CPF do Titular
-                    </Label>
-                    <p className="text-xs font-mono font-bold text-foreground flex items-center justify-between">
-                      <span>{formatCpf(formData.certificate_cpf || "") || "Não informado"}</span>
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-sans font-semibold">
-                        ✓ CPF Conferido
+                <FramePanel className="overflow-hidden">
+                  <LinearList>
+                    <LinearRow interactive={false} className="py-2.5">
+                      <span className="text-xs text-muted-foreground">
+                        Titular
                       </span>
-                    </p>
-                  </div>
-
-                  <div className="space-y-1 bg-secondary/40 p-3 rounded-xl border border-border">
-                    <Label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5 text-primary" /> Autoridade Emissora (AC)
-                    </Label>
-                    <p className="text-xs font-semibold text-foreground truncate">
-                      {formData.certificate_issuer || "Autoridade Certificadora"}
-                    </p>
-                  </div>
-
-                  <div className="space-y-1 bg-secondary/40 p-3 rounded-xl border border-border">
-                    <Label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                      <Hash className="w-3.5 h-3.5 text-primary" /> Número de Série
-                    </Label>
-                    <p className="text-xs font-mono text-muted-foreground truncate" title={formData.certificate_serial_number || ""}>
-                      {formData.certificate_serial_number || "N/A"}
-                    </p>
-                  </div>
-
-                  <div className="space-y-1 bg-secondary/40 p-3 rounded-xl border border-border md:col-span-2">
-                    <Label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-primary" /> Período de Vigência / Validade
-                    </Label>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-foreground">
+                      <span className="text-xs font-medium text-foreground truncate max-w-[260px]">
+                        {formData.certificate_subject || "Não informado"}
+                      </span>
+                    </LinearRow>
+                    <LinearRow interactive={false} className="py-2.5">
+                      <span className="text-xs text-muted-foreground">
+                        CPF do Titular
+                      </span>
+                      <span className="text-xs font-medium text-foreground tabular-nums flex items-center gap-2">
+                        {formatCpf(formData.certificate_cpf || "") ||
+                          "Não informado"}
+                        <StatusBadge tone="emerald">Conferido</StatusBadge>
+                      </span>
+                    </LinearRow>
+                    <LinearRow interactive={false} className="py-2.5">
+                      <span className="text-xs text-muted-foreground">
+                        Autoridade Emissora (AC)
+                      </span>
+                      <span className="text-xs font-medium text-foreground truncate max-w-[260px]">
+                        {formData.certificate_issuer ||
+                          "Autoridade Certificadora"}
+                      </span>
+                    </LinearRow>
+                    <LinearRow interactive={false} className="py-2.5">
+                      <span className="text-xs text-muted-foreground">
+                        Número de Série
+                      </span>
+                      <span
+                        className="text-xs font-medium text-muted-foreground tabular-nums truncate max-w-[240px]"
+                        title={formData.certificate_serial_number || ""}
+                      >
+                        {formData.certificate_serial_number || "N/A"}
+                      </span>
+                    </LinearRow>
+                    <LinearRow interactive={false} className="py-2.5">
+                      <span className="text-xs text-muted-foreground">
+                        Vigência
+                      </span>
+                      <span className="text-xs font-medium text-foreground tabular-nums">
                         {formData.certificate_valid_from
-                          ? new Date(formData.certificate_valid_from).toLocaleDateString("pt-BR")
+                          ? new Date(
+                              formData.certificate_valid_from
+                            ).toLocaleDateString("pt-BR")
                           : "N/A"}{" "}
-                        até{" "}
-                        {formData.certificate_valid_to
-                          ? new Date(formData.certificate_valid_to).toLocaleDateString("pt-BR")
-                          : "N/A"}
+                        até {certValidTo.toLocaleDateString("pt-BR")}
+                        {certDiffDays !== null && certDiffDays >= 0 && (
+                          <span className="text-muted-foreground ml-1.5">
+                            ({certDiffDays} dias restantes)
+                          </span>
+                        )}
                       </span>
-                      <span className="text-[11px] text-muted-foreground">
-                        {formData.certificate_valid_to &&
-                          (new Date() > new Date(formData.certificate_valid_to)
-                            ? "Certificado expirado"
-                            : `${Math.ceil(
-                              (new Date(formData.certificate_valid_to).getTime() - Date.now()) /
-                              (1000 * 60 * 60 * 24)
-                            )} dias restantes`)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                    </LinearRow>
+                  </LinearList>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsReplacingCert(true)}
-                    className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold gap-1.5"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5 text-primary" />
-                    Substituir Certificado
-                  </Button>
+                  <div className="p-4 border-t border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsReplacingCert(true)}
+                      className="h-8 px-3 rounded-lg text-xs font-medium"
+                    >
+                      <RefreshCw className="size-3.5 mr-1.5 text-primary" />
+                      Substituir Certificado
+                    </Button>
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleRemoveCertificate}
-                    className="bg-red-500/10 hover:bg-red-500/20 text-red-500 border-red-500/30 rounded-xl text-xs font-semibold gap-1.5"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    Excluir Certificado
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            /* Formulário de Upload e Validação de Certificado */
-            <Card className="bg-card border-border rounded-xl shadow-inner">
-              <CardHeader className="pb-2 border-b border-border">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-xs font-bold text-primary uppercase tracking-wider">
-                      Registrar Certificado Digital (A1 / A3)
-                    </CardTitle>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
-                      Anexe o certificado para validação automática com o CPF do profissional
-                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleRemoveCertificate}
+                      className="h-8 px-3 rounded-lg text-xs font-medium text-destructive border-destructive/30 hover:bg-destructive/10"
+                    >
+                      <Trash2 className="size-3.5 mr-1.5" />
+                      Excluir Certificado
+                    </Button>
                   </div>
+                </FramePanel>
+              </Frame>
+            ) : (
+              <Frame>
+                <FrameHeader className="py-2.5">
+                  <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground">
+                    Registrar Certificado Digital (A1 / A3)
+                  </FrameTitle>
                   {isReplacingCert && (
                     <Button
                       type="button"
@@ -853,176 +977,203 @@ export default function ProfessionalForm({
                         setCertFile(null);
                         setCertPassword("");
                       }}
-                      className="text-xs text-muted-foreground hover:text-foreground h-7"
+                      className="h-7 text-xs text-muted-foreground hover:text-foreground"
                     >
                       Cancelar Substituição
                     </Button>
                   )}
-                </div>
-              </CardHeader>
+                </FrameHeader>
 
-              <CardContent className="pt-4 space-y-4">
-                {/* Nota informativa de segurança */}
-                <div className="bg-primary/5 border border-primary/20 rounded-xl p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-                  <FileKey className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                  <div className="space-y-0.5">
-                    <span className="font-semibold text-foreground">Privacidade e Segurança:</span>
-                    <p className="text-[11px] leading-relaxed">
-                      O arquivo e a senha são utilizados apenas para validação e leitura dos metadados
-                      (titularidade, CPF e data de validade). Nenhum arquivo binário ou senha será armazenado no banco de dados.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Tipo de Certificado */}
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground">Tipo de Certificado *</Label>
-                    <Select
-                      value={selectedCertType}
-                      onValueChange={(v: "A1" | "A3") => setSelectedCertType(v)}
-                    >
-                      <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-popover border-border text-popover-foreground">
-                        <SelectItem value="A1" className="focus:bg-accent focus:text-accent-foreground">
-                          A1 (Arquivo de Software .pfx / .p12)
-                        </SelectItem>
-                        <SelectItem value="A3" className="focus:bg-accent focus:text-accent-foreground">
-                          A3 (Arquivo .cer / .crt / .p7b / .pem / .pfx)
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Senha do Certificado (se A1 ou arquivo com senha) */}
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground">
-                      Senha do Certificado {selectedCertType === "A1" ? "*" : "(Opcional se houver)"}
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        type={showCertPassword ? "text" : "password"}
-                        placeholder={selectedCertType === "A1" ? "Digite a senha do certificado..." : "Senha (se aplicável)..."}
-                        value={certPassword}
-                        onChange={(e) => setCertPassword(e.target.value)}
-                        className="bg-background border-border text-foreground pr-9 rounded-xl text-sm font-mono"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowCertPassword(!showCertPassword)}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                      >
-                        {showCertPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
+                <FramePanel className="p-4 space-y-4 min-w-0">
+                  <div className="bg-muted/50 border border-border rounded-lg p-3 text-xs text-muted-foreground flex items-start gap-2.5">
+                    <FileKey className="size-4 text-primary shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <span className="font-semibold text-foreground">
+                        Privacidade e Segurança
+                      </span>
+                      <p className="text-[11px] leading-relaxed">
+                        O arquivo e a senha são utilizados apenas para validação
+                        e leitura dos metadados (titularidade, CPF e data de
+                        validade). Nenhum arquivo binário ou senha será
+                        armazenado no banco de dados.
+                      </p>
                     </div>
                   </div>
-                </div>
 
-                {/* Upload do Arquivo */}
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-muted-foreground">
-                    Arquivo do Certificado (.pfx, .p12, .cer, .crt, .pem, .p7b) *
-                  </Label>
-                  <div className="border-2 border-dashed border-border hover:border-primary/50 bg-background/50 rounded-xl p-4 transition-all text-center">
-                    <input
-                      type="file"
-                      id="cert-file-upload"
-                      accept=".pfx,.p12,.cer,.crt,.pem,.p7b,.der"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) setCertFile(file);
-                      }}
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5 min-w-0">
+                      <Label className={labelClass}>
+                        Tipo de Certificado{" "}
+                        <span className="text-destructive">*</span>
+                      </Label>
+                      <Select
+                        value={selectedCertType}
+                        onValueChange={(v: "A1" | "A3") =>
+                          setSelectedCertType(v)
+                        }
+                      >
+                        <SelectTrigger className={selectTriggerClass}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className={selectContentClass}>
+                          <SelectItem value="A1" className="text-xs">
+                            A1 (Arquivo de Software .pfx / .p12)
+                          </SelectItem>
+                          <SelectItem value="A3" className="text-xs">
+                            A3 (Arquivo .cer / .crt / .p7b / .pem / .pfx)
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                    {certFile ? (
-                      <div className="flex items-center justify-between bg-card border border-border p-3 rounded-xl">
-                        <div className="flex items-center gap-3 overflow-hidden text-left">
-                          <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                            <FileKey className="w-5 h-5" />
+                    <div className="space-y-1.5">
+                      <Label className={labelClass}>
+                        Senha do Certificado{" "}
+                        {selectedCertType === "A1" ? (
+                          <span className="text-destructive">*</span>
+                        ) : (
+                          "(Opcional)"
+                        )}
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          type={showCertPassword ? "text" : "password"}
+                          placeholder={
+                            selectedCertType === "A1"
+                              ? "Digite a senha do certificado..."
+                              : "Senha (se aplicável)..."
+                          }
+                          value={certPassword}
+                          onChange={(e) => setCertPassword(e.target.value)}
+                          className={`${inputClass} pr-9`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowCertPassword(!showCertPassword)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        >
+                          {showCertPassword ? (
+                            <EyeOff className="size-4" />
+                          ) : (
+                            <Eye className="size-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className={labelClass}>
+                      Arquivo do Certificado (.pfx, .p12, .cer, .crt, .pem, .p7b){" "}
+                      <span className="text-destructive">*</span>
+                    </Label>
+                    <div className="border-2 border-dashed border-border hover:border-primary/50 bg-muted/20 rounded-xl p-4 transition-colors text-center">
+                      <input
+                        type="file"
+                        id="cert-file-upload"
+                        accept=".pfx,.p12,.cer,.crt,.pem,.p7b,.der"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) setCertFile(file);
+                        }}
+                      />
+
+                      {certFile ? (
+                        <div className="flex items-center justify-between bg-card border border-border p-3 rounded-lg">
+                          <div className="flex items-center gap-3 min-w-0 text-left">
+                            <div className="size-8 rounded-lg bg-accent text-accent-foreground flex items-center justify-center shrink-0">
+                              <FileKey className="size-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-foreground truncate">
+                                {certFile.name}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground tabular-nums">
+                                {(certFile.size / 1024).toFixed(1)} KB
+                              </p>
+                            </div>
                           </div>
-                          <div className="overflow-hidden">
-                            <p className="text-xs font-bold text-foreground truncate">{certFile.name}</p>
-                            <p className="text-[11px] text-muted-foreground">
-                              {(certFile.size / 1024).toFixed(1)} KB
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setCertFile(null)}
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8 p-0 shrink-0"
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <label
+                          htmlFor="cert-file-upload"
+                          className="cursor-pointer flex flex-col items-center justify-center gap-2 py-3"
+                        >
+                          <div className="size-9 rounded-full bg-muted border border-border flex items-center justify-center text-primary">
+                            <Upload className="size-4" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-semibold text-foreground">
+                              Clique para selecionar o arquivo do certificado
+                            </p>
+                            <p className="text-[11px] text-muted-foreground mt-0.5">
+                              Extensões aceitas: .pfx, .p12, .cer, .crt, .pem, .p7b
                             </p>
                           </div>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setCertFile(null)}
-                          className="text-red-500 hover:text-red-600 hover:bg-red-500/10 h-8 px-2"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <label
-                        htmlFor="cert-file-upload"
-                        className="cursor-pointer flex flex-col items-center justify-center gap-2 py-3"
-                      >
-                        <div className="w-10 h-10 rounded-full bg-secondary border border-border flex items-center justify-center text-primary">
-                          <Upload className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-semibold text-foreground">
-                            Clique para selecionar ou arraste o arquivo do certificado
-                          </p>
-                          <p className="text-[11px] text-muted-foreground mt-0.5">
-                            Extensões aceitas: .pfx, .p12, .cer, .crt, .pem, .p7b
-                          </p>
-                        </div>
-                      </label>
-                    )}
+                        </label>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                {/* Botão de Validação */}
-                <div className="pt-2">
                   <Button
                     type="button"
+                    size="sm"
                     onClick={handleValidateCertificate}
                     disabled={isValidatingCert || !certFile}
-                    className="w-full bg-sidebar-primary hover:bg-sidebar-primary/90 text-primary-foreground font-bold rounded-xl text-xs py-2.5 shadow-md flex items-center justify-center gap-2 border-none"
+                    className="w-full h-9 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs"
                   >
                     {isValidatingCert ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="size-4 mr-2 animate-spin" />
                         Validando Certificado com CPF...
                       </>
                     ) : (
                       <>
-                        <ShieldCheck className="w-4 h-4" />
+                        <ShieldCheck className="size-4 mr-2" />
                         Validar e Vincular Certificado
                       </>
                     )}
                   </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
-      </Tabs>
+                </FramePanel>
+              </Frame>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
 
-      <div className="flex justify-end gap-3 pt-4 border-t border-border">
+      {/* Rodapé Fixo do Sheet */}
+      <div className="px-6 py-4 border-t border-border bg-muted/40 flex items-center justify-end gap-2 shrink-0">
         <Button
           type="button"
           variant="outline"
+          size="sm"
           onClick={onCancel}
-          className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold"
+          disabled={isSaving}
+          className="h-9 px-4 rounded-lg text-xs font-medium"
         >
           Cancelar
         </Button>
         <Button
           type="submit"
+          size="sm"
           disabled={isSaving}
-          className="bg-sidebar-primary hover:bg-cyan-800 text-primary-foreground hover:text-white font-bold px-6 rounded-xl text-xs shadow-md border-none"
+          className="h-9 px-5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs"
         >
-          {isSaving ? "Salvando..." : professional?.id ? "Atualizar" : "Criar"} Profissional
+          {isSaving
+            ? "Salvando..."
+            : professional?.id
+            ? "Salvar Alterações"
+            : "Criar Profissional"}
         </Button>
       </div>
     </form>

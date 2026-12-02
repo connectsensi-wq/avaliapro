@@ -2,11 +2,14 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import TaxProjection from "@/components/taxes/taxprojection";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Percent } from "lucide-react";
+import { Frame, FramePanel } from "@/components/coss/frame";
+import { EmptyState } from "@/components/coss/linear-list";
+import { Building2, Loader2 } from "lucide-react";
 
 export default function TaxesPage() {
-  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(
+    null
+  );
   const [companyName, setCompanyName] = useState<string>("");
   const [invoices, setInvoices] = useState<any[]>([]);
   const [installments, setInstallments] = useState<any[]>([]);
@@ -23,16 +26,18 @@ export default function TaxesPage() {
         return;
       }
 
-      // Fetch Empresa
-      const companyRes = await fetch(`/api/companies/${companyId}`);
+      const [companyRes, taxRes] = await Promise.all([
+        fetch(`/api/companies/${companyId}`),
+        fetch(`/api/taxes?companyId=${companyId}`),
+      ]);
+
       if (companyRes.ok) {
         const compData = await companyRes.json();
-        setCompanyName(compData.name || compData.fantasy_name || "Empresa Ativa");
+        setCompanyName(
+          compData.name || compData.fantasy_name || "Empresa Ativa"
+        );
       }
 
-      // Fetch dados de impostos (/api/taxes)
-      // Traz PaymentInstallments (com accounts_receivable -> invoice -> total_amount & retentions) e Invoices
-      const taxRes = await fetch(`/api/taxes?companyId=${companyId}`);
       if (taxRes.ok) {
         const taxData = await taxRes.json();
         setInstallments(taxData.installments || []);
@@ -51,27 +56,37 @@ export default function TaxesPage() {
 
   if (!selectedCompanyId && !isLoading) {
     return (
-      <div className="p-8">
-        <Alert className="bg-card border-border text-foreground rounded-2xl">
-          <AlertDescription className="text-xs font-semibold text-muted-foreground">
-            Por favor, selecione uma empresa no menu lateral para visualizar a projeção de impostos.
-          </AlertDescription>
-        </Alert>
+      <div className="py-10">
+        <Frame>
+          <FramePanel>
+            <EmptyState
+              icon={<Building2 className="size-5" />}
+              title="Nenhuma empresa selecionada"
+              description="Selecione uma empresa na barra superior para visualizar a projeção de impostos."
+            />
+          </FramePanel>
+        </Frame>
       </div>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="p-12 text-center text-muted-foreground bg-card border border-none shadow-xl rounded-2xl space-y-2 max-w-7xl mx-auto">
-        <Percent className="w-8 h-8 text-primary animate-spin mx-auto" />
-        <p className="font-semibold text-muted-foreground text-sm">Carregando projeção de impostos...</p>
+      <div className="py-10">
+        <Frame>
+          <FramePanel className="py-16 flex flex-col items-center justify-center gap-3 text-muted-foreground">
+            <Loader2 className="size-6 text-primary animate-spin" />
+            <p className="text-xs font-medium">
+              Carregando projeção e apuração tributária...
+            </p>
+          </FramePanel>
+        </Frame>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto pb-10">
+    <div className="pb-10">
       <TaxProjection
         invoices={invoices}
         installments={installments}

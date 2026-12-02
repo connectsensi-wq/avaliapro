@@ -1,68 +1,124 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo, useDeferredValue } from "react";
+import React, {
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+  useDeferredValue,
+} from "react";
 import ReceivableForm from "@/components/receivable/receivableform";
 import HistoryDialog from "@/components/receivable/historydialog";
 import ReceivableItem from "@/components/receivable/receivableitem";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { Group, Toolbar, ToolbarGroup } from "@/components/coss/group";
+import { PageHeader } from "@/components/coss/page-header";
+import { EmptyState, LinearList } from "@/components/coss/linear-list";
 import {
   Search,
   RotateCcw,
   ArrowDownFromLine,
-  TrendingUp,
   Wallet,
-  BanknoteArrowUp,
   CheckCheck,
   Trash2,
   AlertTriangle,
   Loader2,
   Calendar as CalendarIcon,
+  ChevronLeft,
+  ChevronRight,
+  Building2,
 } from "lucide-react";
 import { format } from "date-fns";
 import { AccountsReceivable } from "@/src/types/payment";
-import { Client } from "@/src/types/client";
 import { AccountsReceivableStatus } from "@/src/types/enums";
 import { formatDate, round2, toBRLDecimal } from "@/lib/utils";
-import { getInstallmentGrossSettled, getReceivableSummary } from "@/lib/receivable-utils";
-import { Checkbox } from "@/components/ui/checkbox";
+import {
+  getInstallmentGrossSettled,
+  getReceivableSummary,
+} from "@/lib/receivable-utils";
 import { toast } from "sonner";
+
+type StatusFilter =
+  | "all"
+  | "pending"
+  | "partially_paid"
+  | "paid"
+  | "divergence";
+
+type BadgeTone = "emerald" | "amber" | "rose" | "sky" | "slate";
+
+const STATUS_CONFIG: Record<
+  string,
+  { label: string; tone: BadgeTone }
+> = {
+  pending: { label: "Pendente", tone: "amber" },
+  partially_paid: { label: "Parcialmente Pago", tone: "sky" },
+  paid: { label: "Pago", tone: "emerald" },
+  overdue: { label: "Vencido", tone: "rose" },
+  cancelled: { label: "Cancelado", tone: "slate" },
+};
+
+function toIsoDate(d: Date) {
+  return d.toISOString().split("T")[0];
+}
 
 export default function AccountsReceivablePage() {
   const [receivables, setReceivable] = useState<AccountsReceivable[]>([]);
-  const [clients, setClients] = useState<Client[]>([]);
-  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(
+    null
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [showPaymentForm, setShowPaymentForm] = useState(false);
-  const [selectedReceivable, setSelectedReceivable] = useState<AccountsReceivable | null>(null);
+  const [selectedReceivable, setSelectedReceivable] =
+    useState<AccountsReceivable | null>(null);
   const [showHistory, setShowHistory] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
+
+  // Filtros
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [inputValue, setInputValue] = useState("");
   const deferredSearch = useDeferredValue(inputValue);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
-  // Estados para seleção múltipla e ações em lote
+  // Paginação
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
+
+  // Seleção múltipla e ações em lote
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [showBatchPayDialog, setShowBatchPayDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [batchPaymentDate, setBatchPaymentDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [batchPaymentDate, setBatchPaymentDate] = useState(() =>
+    new Date().toISOString().split("T")[0]
+  );
   const [batchObservations, setBatchObservations] = useState("");
   const [batchIgnoreRetentions, setBatchIgnoreRetentions] = useState(false);
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
-
-  const statusConfig = useMemo(
-    () => ({
-      pending: { label: "Pendente", color: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
-      partially_paid: { label: "Parcialmente Pago", color: "bg-sky-500/10 text-sky-400 border-sky-500/30" },
-      paid: { label: "Pago", color: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-      overdue: { label: "Vencido", color: "bg-rose-500/10 text-rose-400 border-rose-500/30" },
-      cancelled: { label: "Cancelado", color: "bg-slate-500/10 text-slate-400 border-slate-500/30" },
-    }),
-    []
-  );
 
   const loadReceivable = useCallback(async (start?: string, end?: string) => {
     setIsLoading(true);
@@ -72,7 +128,6 @@ export default function AccountsReceivablePage() {
 
       if (!companyId) {
         setReceivable([]);
-        setClients([]);
         setIsLoading(false);
         return;
       }
@@ -81,27 +136,22 @@ export default function AccountsReceivablePage() {
       if (start) params.set("startDate", start);
       if (end) params.set("endDate", end);
 
-      const [resReceivable, resClients] = await Promise.all([
-        fetch(`/api/accountsreceivable?${params.toString()}`).then((r) => r.json()),
-        fetch(`/api/clients?companyId=${companyId}`).then((r) => r.json()),
-      ]);
+      const res = await fetch(`/api/accountsreceivable?${params.toString()}`);
+      if (!res.ok) throw new Error("Erro ao carregar contas a receber.");
+      const data = await res.json();
 
-      const clientsData: Client[] = resClients || [];
-
-      const receivablesWithName: AccountsReceivable[] = (resReceivable || []).map((r: AccountsReceivable) => {
-        const client = clientsData.find((c) => c.id === r.client_id);
-        return {
-          ...r,
-          client_name: client?.name || "Cliente não encontrado",
-        };
-      });
+      const receivablesWithName: AccountsReceivable[] = (
+        Array.isArray(data) ? data : []
+      ).map((r: any) => ({
+        ...r,
+        client_name: r.client?.name || r.client_name || "Cliente não encontrado",
+      }));
 
       setReceivable(receivablesWithName);
-      setClients(clientsData);
     } catch (error) {
-      console.error("Erro ao carregar contas e clientes:", error);
+      console.error("Erro ao carregar contas a receber:", error);
+      toast.error("Erro ao carregar contas a receber.");
       setReceivable([]);
-      setClients([]);
     } finally {
       setIsLoading(false);
     }
@@ -111,15 +161,157 @@ export default function AccountsReceivablePage() {
     loadReceivable(startDate, endDate);
   }, [loadReceivable, startDate, endDate]);
 
-  const handleOpenPayment = (receivable: AccountsReceivable) => {
-    setSelectedReceivable(receivable);
-    setShowPaymentForm(true);
+  // Pré-processamento único (evita recalcular summary a cada render)
+  const processedAccounts = useMemo(() => {
+    return receivables.map((acc) => {
+      const dateStr =
+        typeof acc.due_date === "string"
+          ? acc.due_date.split("T")[0]
+          : new Date(acc.due_date).toISOString().split("T")[0];
+      const summary = getReceivableSummary(acc);
+      const status = STATUS_CONFIG[acc.status] || {
+        label: "Desconhecido",
+        tone: "slate" as BadgeTone,
+      };
+
+      return {
+        acc,
+        summary,
+        status,
+        _search: [acc.client_name, acc.document, status.label]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase(),
+        _amountStr: acc.amount.toFixed(2),
+        _dateStr: dateStr,
+      };
+    });
+  }, [receivables]);
+
+  // Contadores por status (antes do filtro de status, para os botões do Group)
+  const statusCounts = useMemo(() => {
+    let pending = 0;
+    let partial = 0;
+    let paid = 0;
+    let divergence = 0;
+    for (const item of processedAccounts) {
+      if (item.acc.status === "pending" || item.acc.status === "overdue")
+        pending += 1;
+      else if (item.acc.status === "partially_paid") partial += 1;
+      else if (item.acc.status === "paid") paid += 1;
+      if (item.summary.hasRetentionDivergence) divergence += 1;
+    }
+    return {
+      all: processedAccounts.length,
+      pending,
+      partial,
+      paid,
+      divergence,
+    };
+  }, [processedAccounts]);
+
+  const filteredItems = useMemo(() => {
+    const term = deferredSearch.toLowerCase().trim();
+    const normalizedAmountTerm = term.replace(",", ".");
+
+    return processedAccounts.filter((item) => {
+      if (
+        statusFilter === "pending" &&
+        item.acc.status !== "pending" &&
+        item.acc.status !== "overdue"
+      )
+        return false;
+      if (
+        statusFilter === "partially_paid" &&
+        item.acc.status !== "partially_paid"
+      )
+        return false;
+      if (statusFilter === "paid" && item.acc.status !== "paid") return false;
+      if (
+        statusFilter === "divergence" &&
+        !item.summary.hasRetentionDivergence
+      )
+        return false;
+
+      const matchesSearch =
+        !term ||
+        item._search.includes(term) ||
+        item._amountStr.includes(normalizedAmountTerm);
+
+      const matchesDate =
+        (!startDate || item._dateStr >= startDate) &&
+        (!endDate || item._dateStr <= endDate);
+
+      return matchesSearch && matchesDate;
+    });
+  }, [processedAccounts, deferredSearch, statusFilter, startDate, endDate]);
+
+  // Resetar para página 1 quando filtros mudam
+  useEffect(() => {
+    setPage(1);
+  }, [deferredSearch, statusFilter, startDate, endDate, pageSize]);
+
+  // KPIs calculados sobre todos os itens filtrados
+  const kpis = useMemo(() => {
+    let totalGross = 0;
+    let totalPaidBank = 0;
+    let totalRetentions = 0;
+    let totalRemaining = 0;
+
+    for (const item of filteredItems) {
+      totalGross += item.summary.grossTotal;
+      totalPaidBank += item.summary.totalPaidBank;
+      totalRetentions += item.summary.effectiveRetentions.total;
+      totalRemaining += item.summary.remainingGross;
+    }
+
+    return {
+      totalGross: round2(totalGross),
+      totalPaidBank: round2(totalPaidBank),
+      totalRetentions: round2(totalRetentions),
+      totalRemaining: round2(totalRemaining),
+    };
+  }, [filteredItems]);
+
+  // Paginação
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedItems = useMemo(() => {
+    const startIdx = (safePage - 1) * pageSize;
+    return filteredItems.slice(startIdx, startIdx + pageSize);
+  }, [filteredItems, safePage, pageSize]);
+
+  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+
+  const pageIds = useMemo(
+    () =>
+      paginatedItems
+        .map((i) => i.acc.id)
+        .filter((id): id is string => Boolean(id)),
+    [paginatedItems]
+  );
+
+  const allOnPageSelected =
+    pageIds.length > 0 && pageIds.every((id) => selectedIdSet.has(id));
+
+  const handleToggleSelectPage = () => {
+    if (allOnPageSelected) {
+      const pageSet = new Set(pageIds);
+      setSelectedIds((prev) => prev.filter((id) => !pageSet.has(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...pageIds])));
+    }
   };
 
-  const handleOpenHistory = (receivable: AccountsReceivable) => {
+  const handleOpenPayment = useCallback((receivable: AccountsReceivable) => {
+    setSelectedReceivable(receivable);
+    setShowPaymentForm(true);
+  }, []);
+
+  const handleOpenHistory = useCallback((receivable: AccountsReceivable) => {
     setSelectedReceivable(receivable);
     setShowHistory(true);
-  };
+  }, []);
 
   const handleSavePayment = async (paymentData: Omit<any, "id">) => {
     const res = await fetch(`/api/accountsreceivable`, {
@@ -129,21 +321,30 @@ export default function AccountsReceivablePage() {
     });
     const createdInstallment = await res.json();
     if (!res.ok) {
-      throw new Error(createdInstallment?.error || "Erro ao registrar recebimento");
+      throw new Error(
+        createdInstallment?.error || "Erro ao registrar recebimento"
+      );
     }
 
     setReceivable((prev) =>
       prev.map((r) => {
         if (r.id !== paymentData.accounts_receivable_id) return r;
 
-        const updatedInstallments = [...(r.installments || []), createdInstallment];
+        const updatedInstallments = [
+          ...(r.installments || []),
+          createdInstallment,
+        ];
         const totalGrossSettled = round2(
-          updatedInstallments.reduce((sum, i) => sum + getInstallmentGrossSettled(i), 0)
+          updatedInstallments.reduce(
+            (sum, i) => sum + getInstallmentGrossSettled(i),
+            0
+          )
         );
         let newStatus = r.status;
 
         if (totalGrossSettled <= 0.009) newStatus = "pending";
-        else if (totalGrossSettled < round2(r.amount - 0.01)) newStatus = "partially_paid";
+        else if (totalGrossSettled < round2(r.amount - 0.01))
+          newStatus = "partially_paid";
         else newStatus = "paid";
 
         return {
@@ -161,22 +362,30 @@ export default function AccountsReceivablePage() {
 
   const handleInstallmentDelete = async (installmentId: string) => {
     try {
-      await fetch(`/api/accountsreceivable/installments/${installmentId}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        `/api/accountsreceivable/installments/${installmentId}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) throw new Error("Erro ao deletar parcela");
 
       setReceivable((prev) =>
         prev.map((r) => {
           if (!r.installments?.some((i) => i.id === installmentId)) return r;
 
-          const updatedInstallments = r.installments.filter((i) => i.id !== installmentId);
+          const updatedInstallments = r.installments.filter(
+            (i) => i.id !== installmentId
+          );
           const totalGrossSettled = round2(
-            updatedInstallments.reduce((sum, i) => sum + getInstallmentGrossSettled(i), 0)
+            updatedInstallments.reduce(
+              (sum, i) => sum + getInstallmentGrossSettled(i),
+              0
+            )
           );
           let newStatus: AccountsReceivableStatus = "pending";
 
           if (totalGrossSettled <= 0.009) newStatus = "pending";
-          else if (totalGrossSettled < round2(r.amount - 0.01)) newStatus = "partially_paid";
+          else if (totalGrossSettled < round2(r.amount - 0.01))
+            newStatus = "partially_paid";
           else newStatus = "paid";
 
           return {
@@ -186,50 +395,30 @@ export default function AccountsReceivablePage() {
           };
         })
       );
+      toast.success("Parcela excluída com sucesso!");
     } catch (error) {
       console.error("Erro ao deletar pagamento:", error);
+      toast.error("Erro ao excluir parcela.");
     }
   };
 
-  const processedAccounts = React.useMemo(() => {
-    return receivables.map((acc) => {
-      const dateStr = typeof acc.due_date === "string"
-        ? acc.due_date.split("T")[0]
-        : new Date(acc.due_date).toISOString().split("T")[0];
-
-      return {
-        ...acc,
-        _search: [acc.client_name, acc.document, statusConfig[acc.status]?.label]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase(),
-        _amountStr: acc.amount.toFixed(2),
-        _dateStr: dateStr,
-      };
-    });
-  }, [receivables, statusConfig]);
-
-  const filteredAccounts = useMemo(() => {
-    const term = inputValue.toLowerCase().trim();
-
-    return processedAccounts.filter((acc) => {
-      const matchesSearch =
-        !term || acc._search.includes(term) || acc._amountStr.includes(term.replace(",", "."));
-
-      const matchesDate = (!startDate || acc._dateStr >= startDate) && (!endDate || acc._dateStr <= endDate);
-
-      return matchesSearch && matchesDate;
-    });
-  }, [processedAccounts, inputValue, startDate, endDate]);
-
   const handleClear = () => {
     setInputValue("");
-    setSearchTerm("");
     setStartDate("");
     setEndDate("");
+    setStatusFilter("all");
   };
 
-  // Funções de Seleção Múltipla
+  const applyPeriodPreset = (monthsBack: number) => {
+    const now = new Date();
+    const start = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsBack, 1)
+    );
+    setStartDate(toIsoDate(start));
+    setEndDate(toIsoDate(now));
+  };
+
+  // Seleção múltipla
   const handleToggleSelect = useCallback((id: string) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -241,22 +430,31 @@ export default function AccountsReceivablePage() {
   }, []);
 
   const selectedReceivables = useMemo(
-    () => receivables.filter((r) => Boolean(r.id && selectedIds.includes(r.id))),
-    [receivables, selectedIds]
+    () =>
+      processedAccounts.filter((item) =>
+        Boolean(item.acc.id && selectedIdSet.has(item.acc.id))
+      ),
+    [processedAccounts, selectedIdSet]
   );
 
   const totalSelectedAmount = useMemo(
-    () => round2(selectedReceivables.reduce((sum, r) => sum + r.amount, 0)),
+    () =>
+      round2(
+        selectedReceivables.reduce((sum, item) => sum + item.acc.amount, 0)
+      ),
     [selectedReceivables]
   );
 
   const batchSummary = useMemo(() => {
     const gross = round2(
-      selectedReceivables.reduce((sum, r) => sum + getReceivableSummary(r).grossTotal, 0)
+      selectedReceivables.reduce(
+        (sum, item) => sum + item.summary.grossTotal,
+        0
+      )
     );
     const highlightedRetentions = round2(
       selectedReceivables.reduce(
-        (sum, r) => sum + getReceivableSummary(r).highlightedRetentions.total,
+        (sum, item) => sum + item.summary.highlightedRetentions.total,
         0
       )
     );
@@ -265,11 +463,12 @@ export default function AccountsReceivablePage() {
     return { gross, highlightedRetentions, appliedRetentions, netBank };
   }, [selectedReceivables, batchIgnoreRetentions]);
 
-  // Abertura e Validação de Ações em Lote
   const handleOpenBatchPay = () => {
     if (selectedIds.length === 0) return;
     const hasInvalid = selectedReceivables.some(
-      (r) => r.status !== "pending" || (r.installments && r.installments.length > 0)
+      ({ acc }) =>
+        acc.status !== "pending" ||
+        (acc.installments && acc.installments.length > 0)
     );
     if (hasInvalid) {
       toast.error("Selecione apenas Contas em aberto.");
@@ -282,7 +481,10 @@ export default function AccountsReceivablePage() {
   const handleOpenBatchDelete = () => {
     if (selectedIds.length === 0) return;
     const hasInvalid = selectedReceivables.some(
-      (r) => r.status !== "paid" || !r.installments || r.installments.length === 0
+      ({ acc }) =>
+        acc.status !== "paid" ||
+        !acc.installments ||
+        acc.installments.length === 0
     );
     if (hasInvalid) {
       toast.error("Você está tentando excluir contas que não possuem baixas.");
@@ -291,14 +493,15 @@ export default function AccountsReceivablePage() {
     setShowDeleteDialog(true);
   };
 
-  // Ações em Lote: Baixar
   const handleConfirmBatchPay = async () => {
     if (selectedIds.length === 0) return;
     const hasInvalid = selectedReceivables.some(
-      (r) => r.status !== "pending" || (r.installments && r.installments.length > 0)
+      ({ acc }) =>
+        acc.status !== "pending" ||
+        (acc.installments && acc.installments.length > 0)
     );
     if (hasInvalid) {
-      toast.error("Selecione a penas Contas em aberto.");
+      toast.error("Selecione apenas Contas em aberto.");
       setShowBatchPayDialog(false);
       return;
     }
@@ -318,9 +521,14 @@ export default function AccountsReceivablePage() {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erro ao baixar contas a receber em lote");
+      if (!res.ok)
+        throw new Error(
+          data.error || "Erro ao baixar contas a receber em lote"
+        );
 
-      toast.success(`${data.count} conta(s) a receber baixada(s) com sucesso!`);
+      toast.success(
+        `${data.count} conta(s) a receber baixada(s) com sucesso!`
+      );
       setShowBatchPayDialog(false);
       setSelectedIds([]);
       await loadReceivable(startDate, endDate);
@@ -332,11 +540,13 @@ export default function AccountsReceivablePage() {
     }
   };
 
-  // Ações em Lote: Excluir Baixas
   const handleConfirmDeleteInstallments = async () => {
     if (selectedIds.length === 0) return;
     const hasInvalid = selectedReceivables.some(
-      (r) => r.status !== "paid" || !r.installments || r.installments.length === 0
+      ({ acc }) =>
+        acc.status !== "paid" ||
+        !acc.installments ||
+        acc.installments.length === 0
     );
     if (hasInvalid) {
       toast.error("Você está tentando excluir contas que não possuem baixas.");
@@ -358,7 +568,9 @@ export default function AccountsReceivablePage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erro ao excluir baixas");
 
-      toast.success(`Baixas de ${selectedIds.length} conta(s) a receber excluídas com sucesso!`);
+      toast.success(
+        `Baixas de ${selectedIds.length} conta(s) a receber excluídas com sucesso!`
+      );
       setShowDeleteDialog(false);
       setSelectedIds([]);
       await loadReceivable(startDate, endDate);
@@ -371,7 +583,7 @@ export default function AccountsReceivablePage() {
   };
 
   const exportToCSV = () => {
-    if (filteredAccounts.length === 0) {
+    if (filteredItems.length === 0) {
       toast.error("Não há registros para exportar.");
       return;
     }
@@ -379,7 +591,9 @@ export default function AccountsReceivablePage() {
     const fmtMoney = (v?: number | null) =>
       toBRLDecimal(round2(Number(v || 0)).toFixed(2));
     const sanitizeCsv = (v?: string | null) =>
-      String(v || "").replace(/[;\r\n]+/g, " ").trim();
+      String(v || "")
+        .replace(/[;\r\n]+/g, " ")
+        .trim();
 
     const headers = [
       "Cliente",
@@ -407,9 +621,7 @@ export default function AccountsReceivablePage() {
       "Observações",
     ];
 
-    const rows = filteredAccounts.flatMap((acc) => {
-      const summary = getReceivableSummary(acc);
-      const statusLabel = statusConfig[acc.status]?.label || acc.status;
+    const rows = filteredItems.flatMap(({ acc, summary, status }) => {
       const divergenceLabel = summary.hasRetentionDivergence ? "Sim" : "Não";
 
       if (!acc.installments || acc.installments.length === 0) {
@@ -418,7 +630,7 @@ export default function AccountsReceivablePage() {
             sanitizeCsv(acc.client_name),
             sanitizeCsv(acc.document),
             formatDate(acc.due_date),
-            statusLabel,
+            status.label,
             fmtMoney(summary.grossTotal),
             fmtMoney(summary.highlightedRetentions.total),
             fmtMoney(summary.expectedNet),
@@ -449,7 +661,7 @@ export default function AccountsReceivablePage() {
           sanitizeCsv(acc.client_name),
           sanitizeCsv(acc.document),
           formatDate(acc.due_date),
-          statusLabel,
+          status.label,
           fmtMoney(summary.grossTotal),
           fmtMoney(summary.highlightedRetentions.total),
           fmtMoney(summary.expectedNet),
@@ -479,122 +691,252 @@ export default function AccountsReceivablePage() {
 
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", `Contas_a_Receber_${format(new Date(), "ddMMyyyy")}.csv`);
+    link.setAttribute(
+      "download",
+      `Contas_a_Receber_${format(new Date(), "ddMMyyyy")}.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
-
-  const accountsWithStatus = useMemo(() => {
-    return filteredAccounts.map((acc) => ({
-      acc,
-      status: statusConfig[acc.status] || {
-        label: "Desconhecido",
-        color: "bg-secondary text-muted-foreground",
-      },
-    }));
-  }, [filteredAccounts, statusConfig]);
-
-  useEffect(() => {
-    const delay = setTimeout(() => {
-      setSearchTerm(inputValue);
-    }, 300);
-
-    return () => clearTimeout(delay);
-  }, [inputValue]);
 
   if (!selectedCompanyId && !isLoading) {
     return (
-      <div className="p-8">
-        <Alert className="bg-card border-border text-foreground rounded-2xl">
-          <AlertDescription className="text-xs font-semibold text-muted-foreground">
-            Por favor, selecione uma empresa no menu lateral para gerenciar as contas a receber.
-          </AlertDescription>
-        </Alert>
+      <div className="py-10">
+        <Frame>
+          <FramePanel>
+            <EmptyState
+              icon={<Building2 className="size-5" />}
+              title="Nenhuma empresa selecionada"
+              description="Selecione uma empresa na barra superior para gerenciar as contas a receber."
+            />
+          </FramePanel>
+        </Frame>
       </div>
     );
   }
 
+  const startIndex =
+    filteredItems.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const endIndex = Math.min(safePage * pageSize, filteredItems.length);
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10 font-sans text-foreground">
-      {/* Executive Header Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#002B27] via-[#003833] to-[#002421] border border-[#004D46] px-6 py-5 rounded-2xl shadow-md">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sidebar-primary/10 border border-sidebar-primary/20 text-sidebar-primary text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-sidebar-primary animate-pulse" />
-              Financeiro & Faturamento Hospitalar
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              <TrendingUp className="w-6 h-6 text-sidebar-primary" />
-              Contas a Receber (Faturamento de Clientes)
-            </h1>
-            <p className="text-muted-foreground text-xs md:text-sm">
-              Acompanhe a liquidação de NFS-e emitidas para hospitais e clínicas contratantes
-            </p>
-          </div>
-
+    <div className="space-y-6 pb-10">
+      <PageHeader
+        eyebrow="Financeiro & Repasses"
+        title="Contas a Receber"
+        description="Acompanhe a liquidação de NFS-e pelo valor bruto, retenções efetivas praticadas pelos tomadores e baixas em lote."
+        actions={
           <Button
             onClick={exportToCSV}
-            className="bg-cyan-800/80 hover:bg-cyan-800 text-white hover:scale-105 transition-all duration-200 border-border rounded-xl text-xs font-semibold"
+            variant="outline"
+            size="sm"
+            className="h-9 rounded-lg text-xs font-medium"
           >
-            <ArrowDownFromLine className="w-4 h-4 mr-2" />
+            <ArrowDownFromLine className="size-4 mr-1.5 text-primary" />
             Exportar CSV
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[240px]">
-          <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-sidebar-primary w-4 h-4" />
-          <Input
-            placeholder="Buscar por cliente, valor, status ou documento..."
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            className="pl-10 border-border placeholder:text-muted-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm"
-          />
-        </div>
+      {/* Resumo Financeiro em Frame */}
+      <Frame>
+        <FramePanel className="overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-border">
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Bruto no Período
+              </span>
+              <p className="text-xl sm:text-2xl font-semibold text-foreground tabular-nums">
+                R$ {toBRLDecimal(kpis.totalGross.toFixed(2))}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Recebido no Banco
+              </span>
+              <p className="text-xl sm:text-2xl font-semibold text-primary tabular-nums">
+                R$ {toBRLDecimal(kpis.totalPaidBank.toFixed(2))}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Retenções Efetivas
+              </span>
+              <p className="text-xl sm:text-2xl font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+                R$ {toBRLDecimal(kpis.totalRetentions.toFixed(2))}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Saldo Bruto em Aberto
+              </span>
+              <p className="text-xl sm:text-2xl font-semibold text-rose-600 dark:text-rose-400 tabular-nums">
+                R$ {toBRLDecimal(kpis.totalRemaining.toFixed(2))}
+              </p>
+            </div>
+          </div>
+        </FramePanel>
+      </Frame>
 
-        <div className="flex items-center gap-2">
-          <Input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="w-36 border-border rounded-xl text-xs"
-          />
-          <span className="text-xs text-muted-foreground">até</span>
-          <Input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="w-36 border-border rounded-xl text-xs"
-          />
-        </div>
+      {/* Toolbar de Busca, Período e Status */}
+      <div className="space-y-3">
+        <Toolbar className="justify-between">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por cliente, documento NFS-e, valor ou status..."
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              className="pl-9 h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-xs"
+            />
+          </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleClear}
-          className="h-9 bg-secondary hover:bg-secondary/80 text-muted-foreground hover:text-foreground border-border rounded-xl text-xs font-semibold"
-        >
-          <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
-          Limpar Filtros
-        </Button>
+          <ToolbarGroup>
+            <div className="flex items-center gap-1.5">
+              <Input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-36 h-8 bg-background border-border rounded-lg text-xs tabular-nums"
+              />
+              <span className="text-xs text-muted-foreground">até</span>
+              <Input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-36 h-8 bg-background border-border rounded-lg text-xs tabular-nums"
+              />
+            </div>
+
+            <Group>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => applyPeriodPreset(0)}
+                className="h-8 text-xs"
+              >
+                Mês
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => applyPeriodPreset(2)}
+                className="h-8 text-xs"
+              >
+                3m
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => applyPeriodPreset(4)}
+                className="h-8 text-xs"
+              >
+                5m
+              </Button>
+            </Group>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleClear}
+              className="h-8 text-xs"
+            >
+              <RotateCcw className="size-3.5 mr-1.5" />
+              Limpar
+            </Button>
+          </ToolbarGroup>
+        </Toolbar>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Group>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "all" ? "default" : "outline"}
+              onClick={() => setStatusFilter("all")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Todos ({statusCounts.all})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "pending" ? "default" : "outline"}
+              onClick={() => setStatusFilter("pending")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Em Aberto ({statusCounts.pending})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={
+                statusFilter === "partially_paid" ? "default" : "outline"
+              }
+              onClick={() => setStatusFilter("partially_paid")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Parcial ({statusCounts.partial})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "paid" ? "default" : "outline"}
+              onClick={() => setStatusFilter("paid")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Pagos ({statusCounts.paid})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "divergence" ? "default" : "outline"}
+              onClick={() => setStatusFilter("divergence")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Divergência ({statusCounts.divergence})
+            </Button>
+          </Group>
+
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Por página:</span>
+            <Group>
+              {[25, 50, 100].map((size) => (
+                <Button
+                  key={size}
+                  type="button"
+                  size="sm"
+                  variant={pageSize === size ? "default" : "outline"}
+                  onClick={() => setPageSize(size)}
+                  className="h-7 px-2.5 text-xs tabular-nums"
+                >
+                  {size}
+                </Button>
+              ))}
+            </Group>
+          </div>
+        </div>
       </div>
 
       {/* Barra de Ações em Lote */}
       {selectedIds.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-card/90 border border-primary/30 p-3.5 rounded-2xl shadow-lg animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="flex items-center gap-2">
-            <span className="text-xs sm:text-sm font-semibold text-foreground">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-card border border-primary/30 p-3.5 rounded-xl shadow-sm">
+          <div className="flex items-center gap-2 text-xs sm:text-sm tabular-nums">
+            <span className="font-semibold text-foreground">
               {selectedIds.length} conta(s) selecionada(s)
             </span>
             <span className="text-border">|</span>
-            <span className="text-xs sm:text-sm text-muted-foreground font-mono">
-              Total: <strong className="text-foreground font-bold">R$ {toBRLDecimal(totalSelectedAmount.toFixed(2))}</strong>
+            <span className="text-muted-foreground">
+              Total Bruto:{" "}
+              <strong className="text-foreground">
+                R$ {toBRLDecimal(totalSelectedAmount.toFixed(2))}
+              </strong>
             </span>
           </div>
 
@@ -602,9 +944,9 @@ export default function AccountsReceivablePage() {
             <Button
               size="sm"
               onClick={handleOpenBatchPay}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold h-8 shadow-sm"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-xs font-semibold h-8"
             >
-              <CheckCheck className="w-3.5 h-3.5 mr-1.5" />
+              <CheckCheck className="size-3.5 mr-1.5" />
               Baixar Selecionadas ({selectedIds.length})
             </Button>
 
@@ -612,17 +954,17 @@ export default function AccountsReceivablePage() {
               variant="destructive"
               size="sm"
               onClick={handleOpenBatchDelete}
-              className="rounded-xl text-xs font-semibold h-8 shadow-sm"
+              className="rounded-lg text-xs font-semibold h-8"
             >
-              <Trash2 className="w-3.5 h-3.5 mr-1.5" />
-              Excluir baixas ({selectedIds.length})
+              <Trash2 className="size-3.5 mr-1.5" />
+              Excluir Baixas ({selectedIds.length})
             </Button>
 
             <Button
               variant="ghost"
               size="sm"
               onClick={handleClearSelection}
-              className="text-muted-foreground hover:text-foreground rounded-xl text-xs h-8"
+              className="text-muted-foreground hover:text-foreground rounded-lg text-xs h-8"
             >
               Limpar Seleção
             </Button>
@@ -630,83 +972,165 @@ export default function AccountsReceivablePage() {
         </div>
       )}
 
-      {/* Receivable Items List */}
-      <div className="space-y-4">
-        {isLoading ? (
-          <div className="p-12 text-center text-muted-foreground text-xs font-medium bg-card border-none rounded-2xl">
-            <div className="animate-pulse flex flex-col items-center justify-center gap-2 text-sm font-semibold">
-              <BanknoteArrowUp className="w-15 h-15 text-primary" />
-              Carregando contas a receber...
+      {/* Lista Paginada em Frame */}
+      <Frame>
+        <FrameHeader>
+          <div className="flex items-center gap-3">
+            {pageIds.length > 0 && (
+              <Checkbox
+                checked={allOnPageSelected}
+                onCheckedChange={handleToggleSelectPage}
+                aria-label="Selecionar todos desta página"
+                className="cursor-pointer"
+              />
+            )}
+            <div>
+              <FrameTitle>Títulos a Receber</FrameTitle>
+              <FrameDescription>
+                Selecione títulos em aberto para baixa em lote ou clique em Receber para registrar retenções efetivas
+              </FrameDescription>
             </div>
           </div>
-        ) : accountsWithStatus.length === 0 ? (
-          <div className="p-12 text-center text-muted-foreground bg-card border border-none rounded-2xl p-6">
-            <Wallet className="w-12 h-12 text-primary opacity-70 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-foreground">Nenhuma conta a receber encontrada</h3>
-            <p className="text-xs text-muted-foreground mt-1">Ajuste os filtros ou emita uma nova NFS-e.</p>
-          </div>
-        ) : (
-          accountsWithStatus.map(({ acc, status }) => (
-            <ReceivableItem
-              key={acc.id}
-              acc={acc}
-              status={status}
-              onOpenPayment={handleOpenPayment}
-              onOpenHistory={handleOpenHistory}
-              isSelected={Boolean(acc.id && selectedIds.includes(acc.id))}
-              onToggleSelect={handleToggleSelect}
+          <span className="text-xs text-muted-foreground tabular-nums">
+            Exibindo{" "}
+            <strong className="text-foreground">
+              {startIndex}–{endIndex}
+            </strong>{" "}
+            de <strong className="text-foreground">{filteredItems.length}</strong>
+          </span>
+        </FrameHeader>
+
+        <FramePanel className="overflow-hidden">
+          {isLoading ? (
+            <div className="divide-y divide-border">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="p-4 flex items-center justify-between gap-4 animate-pulse"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="size-4 rounded bg-muted" />
+                    <div className="space-y-2 flex-1 max-w-lg">
+                      <div className="h-4 w-1/2 bg-muted rounded" />
+                      <div className="h-3 w-3/4 bg-muted rounded" />
+                    </div>
+                  </div>
+                  <div className="h-8 w-36 bg-muted rounded-lg" />
+                </div>
+              ))}
+            </div>
+          ) : paginatedItems.length === 0 ? (
+            <EmptyState
+              icon={<Wallet className="size-5" />}
+              title="Nenhuma conta a receber encontrada"
+              description="Ajuste o período, os filtros de status ou emita uma nova NFS-e."
             />
-          ))
+          ) : (
+            <LinearList>
+              {paginatedItems.map(({ acc, summary, status }) => (
+                <ReceivableItem
+                  key={acc.id}
+                  acc={acc}
+                  summary={summary}
+                  status={status}
+                  onOpenPayment={handleOpenPayment}
+                  onOpenHistory={handleOpenHistory}
+                  isSelected={Boolean(acc.id && selectedIdSet.has(acc.id))}
+                  onToggleSelect={handleToggleSelect}
+                />
+              ))}
+            </LinearList>
+          )}
+        </FramePanel>
+
+        {!isLoading && filteredItems.length > 0 && (
+          <FrameFooter className="flex-wrap gap-3">
+            <span className="tabular-nums">
+              Página <strong className="text-foreground">{safePage}</strong> de{" "}
+              <strong className="text-foreground">{totalPages}</strong> (
+              {filteredItems.length} registro(s))
+            </span>
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="h-7 px-2.5 rounded-lg text-xs"
+              >
+                <ChevronLeft className="size-3.5 mr-1" />
+                Anterior
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="h-7 px-2.5 rounded-lg text-xs"
+              >
+                Próxima
+                <ChevronRight className="size-3.5 ml-1" />
+              </Button>
+            </div>
+          </FrameFooter>
         )}
-      </div>
+      </Frame>
 
       {/* Dialog de Confirmação de Baixa em Lote */}
       <Dialog open={showBatchPayDialog} onOpenChange={setShowBatchPayDialog}>
-        <DialogContent className="sm:max-w-md bg-card border-border text-foreground rounded-2xl p-6">
+        <DialogContent className="sm:max-w-md bg-card border-border text-foreground rounded-xl p-6">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold flex items-center gap-2">
-              <CheckCheck className="w-5 h-5 text-emerald-500" />
+            <DialogTitle className="text-base font-semibold flex items-center gap-2">
+              <CheckCheck className="size-4 text-primary" />
               Baixar Contas em Lote
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground pt-1">
-              Você está prestes a registrar o recebimento integral das contas selecionadas. Uma parcela com o valor total será criada para cada uma e qualquer parcela parcial anterior será ajustada.
+              Você está prestes a registrar o recebimento integral das contas
+              selecionadas. Uma parcela com o valor total será criada para cada
+              uma.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-3">
-            <div className="p-3.5 rounded-xl bg-secondary/50 border border-border/50 text-xs space-y-1.5 font-mono">
-              <div className="flex justify-between text-muted-foreground font-sans">
+          <div className="space-y-4 py-2">
+            <div className="p-3.5 rounded-xl bg-muted/50 border border-border text-xs space-y-1.5 tabular-nums">
+              <div className="flex justify-between text-muted-foreground">
                 <span>Contas selecionadas:</span>
-                <strong className="text-foreground font-mono">{selectedIds.length}</strong>
+                <strong className="text-foreground">
+                  {selectedIds.length}
+                </strong>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span className="font-sans">Total Bruto (NFS-e):</span>
+                <span>Total Bruto (NFS-e):</span>
                 <strong className="text-foreground">
                   R$ {toBRLDecimal(batchSummary.gross.toFixed(2))}
                 </strong>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span className="font-sans">Retenções Aplicadas:</span>
-                <strong className="text-orange-500">
+                <span>Retenções Aplicadas:</span>
+                <strong className="text-amber-600 dark:text-amber-400">
                   - R$ {toBRLDecimal(batchSummary.appliedRetentions.toFixed(2))}
                 </strong>
               </div>
-              <div className="flex justify-between text-muted-foreground border-t border-border/60 pt-1.5">
-                <span className="font-sans font-semibold text-foreground">
+              <div className="flex justify-between border-t border-border pt-1.5">
+                <span className="font-semibold text-foreground">
                   Líquido Previsto (Banco):
                 </span>
-                <strong className="text-emerald-500 font-extrabold text-sm">
+                <strong className="text-primary font-semibold text-sm">
                   R$ {toBRLDecimal(batchSummary.netBank.toFixed(2))}
                 </strong>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-secondary/30 border border-border">
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-muted/30 border border-border">
               <Checkbox
                 id="batchIgnoreRetentions"
                 checked={batchIgnoreRetentions}
-                onCheckedChange={(checked) => setBatchIgnoreRetentions(Boolean(checked))}
-                className="mt-0.5 data-[state=checked]:bg-sidebar-primary data-[state=checked]:border-sidebar-primary"
+                onCheckedChange={(checked) =>
+                  setBatchIgnoreRetentions(Boolean(checked))
+                }
+                className="mt-0.5"
               />
               <label
                 htmlFor="batchIgnoreRetentions"
@@ -716,32 +1140,34 @@ export default function AccountsReceivablePage() {
                   Sem retenções (tomador pagou o bruto integral)
                 </span>
                 <span className="text-[11px] text-muted-foreground">
-                  Zera as retenções efetivas deste lote e registra o valor bruto integral como recebido no banco.
+                  Zera as retenções efetivas deste lote e registra o valor bruto
+                  integral como recebido no banco.
                 </span>
               </label>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-                <CalendarIcon className="w-3.5 h-3.5" /> Data do Recebimento
+              <label className="text-xs font-medium text-foreground flex items-center gap-1.5">
+                <CalendarIcon className="size-3.5 text-muted-foreground" /> Data
+                do Recebimento
               </label>
               <Input
                 type="date"
                 value={batchPaymentDate}
                 onChange={(e) => setBatchPaymentDate(e.target.value)}
-                className="border-border rounded-xl text-xs"
+                className="h-9 border-border rounded-lg text-xs tabular-nums"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-muted-foreground">
+              <label className="text-xs font-medium text-foreground">
                 Observações (Opcional)
               </label>
               <Input
                 placeholder="Ex: Baixa completa em lote..."
                 value={batchObservations}
                 onChange={(e) => setBatchObservations(e.target.value)}
-                className="border-border rounded-xl text-xs"
+                className="h-9 border-border rounded-lg text-xs"
               />
             </div>
           </div>
@@ -753,7 +1179,7 @@ export default function AccountsReceivablePage() {
               size="sm"
               onClick={() => setShowBatchPayDialog(false)}
               disabled={isBatchProcessing}
-              className="rounded-xl text-xs"
+              className="h-9 rounded-lg text-xs"
             >
               Cancelar
             </Button>
@@ -762,11 +1188,11 @@ export default function AccountsReceivablePage() {
               size="sm"
               onClick={handleConfirmBatchPay}
               disabled={isBatchProcessing}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold"
+              className="h-9 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-xs font-semibold"
             >
               {isBatchProcessing ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                  <Loader2 className="size-3.5 mr-1.5 animate-spin" />
                   Processando...
                 </>
               ) : (
@@ -779,14 +1205,16 @@ export default function AccountsReceivablePage() {
 
       {/* Dialog de Confirmação de Exclusão de Baixas */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="sm:max-w-md bg-card border-border text-foreground rounded-2xl p-6">
+        <DialogContent className="sm:max-w-md bg-card border-border text-foreground rounded-xl p-6">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-destructive flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-destructive" />
+            <DialogTitle className="text-base font-semibold text-destructive flex items-center gap-2">
+              <AlertTriangle className="size-4 text-destructive" />
               Excluir Baixas
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground pt-1">
-              Tem certeza que deseja excluir todas as baixas (parcelas) das {selectedIds.length} conta(s) a receber selecionada(s)? As contas retornarão ao status Pendente.
+              Tem certeza que deseja excluir todas as baixas (parcelas) das{" "}
+              {selectedIds.length} conta(s) a receber selecionada(s)? As contas
+              retornarão ao status Pendente.
             </DialogDescription>
           </DialogHeader>
 
@@ -797,7 +1225,7 @@ export default function AccountsReceivablePage() {
               size="sm"
               onClick={() => setShowDeleteDialog(false)}
               disabled={isBatchProcessing}
-              className="rounded-xl text-xs"
+              className="h-9 rounded-lg text-xs"
             >
               Cancelar
             </Button>
@@ -807,11 +1235,11 @@ export default function AccountsReceivablePage() {
               size="sm"
               onClick={handleConfirmDeleteInstallments}
               disabled={isBatchProcessing}
-              className="rounded-xl text-xs font-semibold"
+              className="h-9 rounded-lg text-xs font-semibold"
             >
               {isBatchProcessing ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                  <Loader2 className="size-3.5 mr-1.5 animate-spin" />
                   Excluindo baixas...
                 </>
               ) : (
@@ -822,29 +1250,43 @@ export default function AccountsReceivablePage() {
         </DialogContent>
       </Dialog>
 
-      {/* Payment Form Dialog */}
-      {showPaymentForm && selectedReceivable && (
-        <Dialog open={showPaymentForm} onOpenChange={() => setShowPaymentForm(false)}>
-          <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col bg-card border-border text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
-            <DialogHeader className="border-b border-border pb-3 shrink-0">
-              <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-                <Wallet className="w-5 h-5 text-primary" />
-                Registrar Recebimento - NF #{selectedReceivable.document}
-              </DialogTitle>
-            </DialogHeader>
-            <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
-              <ReceivableForm
-                receivable={selectedReceivable}
-                remainingAmount={getReceivableSummary(selectedReceivable).remainingGross}
-                onSave={handleSavePayment}
-                onCancel={() => setShowPaymentForm(false)}
-              />
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
+      {/* Sheet Lateral de Registro de Recebimento */}
+      <Sheet
+        open={showPaymentForm && !!selectedReceivable}
+        onOpenChange={(open) => {
+          if (!open) setShowPaymentForm(false);
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-2xl p-0 flex flex-col bg-background border-l border-border"
+        >
+          <SheetHeader className="px-6 py-4 border-b border-border bg-muted/40 shrink-0">
+            <SheetTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <div className="size-7 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center">
+                <Wallet className="size-3.5" />
+              </div>
+              Registrar Recebimento — NF #{selectedReceivable?.document}
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              {selectedReceivable?.client_name} · Informe o valor recebido no banco e as retenções efetivas praticadas.
+            </SheetDescription>
+          </SheetHeader>
 
-      {/* History Dialog */}
+          {selectedReceivable && (
+            <ReceivableForm
+              receivable={selectedReceivable}
+              remainingAmount={
+                getReceivableSummary(selectedReceivable).remainingGross
+              }
+              onSave={handleSavePayment}
+              onCancel={() => setShowPaymentForm(false)}
+            />
+          )}
+        </SheetContent>
+      </Sheet>
+
+      {/* Sheet Lateral de Histórico */}
       {showHistory && selectedReceivable && (
         <HistoryDialog
           receivable={selectedReceivable}

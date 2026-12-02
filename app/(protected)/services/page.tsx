@@ -1,26 +1,74 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Search, Edit, Trash2, FileText } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  FileText,
+  AlertTriangle,
+  CheckCircle2,
+  Percent,
+} from "lucide-react";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { Group, Toolbar, ToolbarGroup } from "@/components/coss/group";
+import { PageHeader } from "@/components/coss/page-header";
+import { StatusBadge } from "@/components/coss/status-badge";
+import {
+  EmptyState,
+  LinearList,
+  LinearRow,
+} from "@/components/coss/linear-list";
+import {
+  NBS_CATALOG,
+  normalizeCTribNac,
+  validateHealthNbsCompatibility,
+} from "@/lib/fiscal/catalog/health-service-catalog";
 import { toast } from "sonner";
 import { Service } from "@/src/types/entities";
 import ServiceForm from "@/components/services/serviceform";
 
+type NbsFilter = "all" | "compatible" | "incompatible";
+
 export default function Services() {
   const [services, setServices] = useState<Service[]>([]);
-  const [filteredServices, setFilteredServices] = useState<Service[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [nbsFilter, setNbsFilter] = useState<NbsFilter>("all");
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
   const [deletingService, setDeletingService] = useState<Service | null>(null);
-  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(
+    null
+  );
 
   const loadServices = useCallback(async () => {
     setIsLoading(true);
@@ -28,15 +76,15 @@ export default function Services() {
       const companyId = localStorage.getItem("selectedCompanyId");
       if (companyId) {
         setSelectedCompanyId(companyId);
-
-        const res = await fetch(`/api/services?companyId=${companyId}`);
-        const data = await res.json();
-        setServices(data);
-        setFilteredServices(data);
-      } else {
-        setServices([]);
-        setFilteredServices([]);
       }
+
+      const url = companyId
+        ? `/api/services?companyId=${companyId}`
+        : "/api/services";
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Falha ao carregar serviços.");
+      const data = await res.json();
+      setServices(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Erro ao carregar serviços:", error);
       toast.error("Erro ao carregar lista de serviços.");
@@ -49,57 +97,85 @@ export default function Services() {
     loadServices();
   }, [loadServices]);
 
-  const filterServices = useCallback(() => {
-    const filtered = services.filter(
-      (s) =>
-        s.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        s.code.toString().includes(searchTerm)
-    );
-    setFilteredServices(filtered);
-  }, [searchTerm, services]);
+  const stats = useMemo(() => {
+    const total = services.length;
+    let compatible = 0;
+    let incompatible = 0;
+    let retainedIss = 0;
 
-  useEffect(() => {
-    filterServices();
-  }, [filterServices]);
+    for (const s of services) {
+      const status = validateHealthNbsCompatibility(s.c_trib_nac, s.c_nbs);
+      if (status === "compatible") compatible += 1;
+      if (status === "incompatible") incompatible += 1;
+      if (s.default_iss_retained) retainedIss += 1;
+    }
+
+    return { total, compatible, incompatible, retainedIss };
+  }, [services]);
+
+  const filteredServices = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return services.filter((s) => {
+      const compat = validateHealthNbsCompatibility(s.c_trib_nac, s.c_nbs);
+      if (nbsFilter === "compatible" && compat !== "compatible") return false;
+      if (nbsFilter === "incompatible" && compat !== "incompatible")
+        return false;
+
+      if (!term) return true;
+      return (
+        s.description.toLowerCase().includes(term) ||
+        s.code.toString().includes(term) ||
+        Boolean(s.c_trib_nac?.toLowerCase().includes(term)) ||
+        Boolean(s.c_nbs?.toLowerCase().includes(term)) ||
+        Boolean(s.cnae?.toLowerCase().includes(term))
+      );
+    });
+  }, [services, searchTerm, nbsFilter]);
 
   const handleSave = async (serviceData: Partial<Service>) => {
     try {
       const dataToSave = { ...serviceData, companyId: selectedCompanyId };
 
-      if (editingService?.id) {
-        await fetch(`/api/services/${editingService.id}`, {
-          method: "PUT",
-          body: JSON.stringify(dataToSave),
-          headers: { "Content-Type": "application/json" },
-        });
-      } else {
-        await fetch("/api/services", {
-          method: "POST",
-          body: JSON.stringify(dataToSave),
-          headers: { "Content-Type": "application/json" },
-        });
+      const res = editingService?.id
+        ? await fetch(`/api/services/${editingService.id}`, {
+            method: "PUT",
+            body: JSON.stringify(dataToSave),
+            headers: { "Content-Type": "application/json" },
+          })
+        : await fetch("/api/services", {
+            method: "POST",
+            body: JSON.stringify(dataToSave),
+            headers: { "Content-Type": "application/json" },
+          });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error || "Erro ao salvar serviço.");
       }
 
-      toast.success(`Serviço ${editingService ? "atualizado" : "criado"} com sucesso!`);
+      toast.success(
+        `Serviço ${editingService ? "atualizado" : "criado"} com sucesso!`
+      );
       setShowForm(false);
       setEditingService(null);
       loadServices();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao salvar serviço:", error);
-      toast.error("Erro ao salvar serviço.");
+      toast.error(error?.message || "Erro ao salvar serviço.");
     }
   };
 
   const handleDelete = async () => {
-    if (!deletingService) return;
+    if (!deletingService || isDeleting) return;
 
+    setIsDeleting(true);
     try {
       const res = await fetch(`/api/services/${deletingService.id}`, {
         method: "DELETE",
       });
 
       if (!res.ok) {
-        const error = await res.json();
+        const error = await res.json().catch(() => ({}));
         throw new Error(error.error || "Erro ao excluir serviço");
       }
 
@@ -109,6 +185,8 @@ export default function Services() {
     } catch (error: any) {
       console.error("Erro ao excluir serviço:", error);
       toast.error(error.message || "Erro ao excluir serviço.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -122,168 +200,367 @@ export default function Services() {
     setShowForm(true);
   };
 
+  const handleCloseSheet = () => {
+    setShowForm(false);
+    setEditingService(null);
+  };
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10 font-sans text-foreground">
-      {/* Executive Header Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#002B27] via-[#003833] to-[#002421] border border-[#004D46] px-6 py-5 rounded-2xl shadow-md">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sidebar-primary/10 border border-sidebar-primary/20 text-sidebar-primary text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-sidebar-primary animate-pulse" />
-              Cadastros & Operacional
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              Catálogo de Serviços
-            </h1>
-            <p className="text-muted-foreground text-xs md:text-sm">
-              Gerencie os procedimentos e serviços cadastrados para emissão de notas fiscais
-            </p>
-          </div>
-
+    <div className="space-y-6 pb-10">
+      <PageHeader
+        eyebrow="Cadastros & Operacional"
+        title="Catálogo de Serviços"
+        description="Gerencie serviços de saúde, Tributação Nacional, NBS correlacionada e parâmetros fiscais para TINUS e Emissor Nacional."
+        actions={
           <Button
             onClick={handleNew}
-            className="bg-sidebar-primary hover:bg-sidebar-primary/90 text-primary-foreground font-bold px-5 py-2.5 rounded-xl shadow-md transition-all duration-200 hover:scale-105 border-none text-xs"
+            size="sm"
+            className="h-9 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 text-xs shadow-2xs"
           >
-            <Plus className="w-4 h-4 mr-2 stroke-[3]" />
+            <Plus className="size-4 mr-1.5" />
             Novo Serviço
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Search & Metric Counter Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative w-full sm:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-sidebar-primary w-4 h-4" />
+      {/* Resumo Rápido em Frame */}
+      <Frame>
+        <FramePanel className="overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-border">
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Total de Serviços
+              </span>
+              <p className="text-2xl font-semibold text-foreground tabular-nums">
+                {stats.total}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                NBS Correlacionada OK
+              </span>
+              <p className="text-2xl font-semibold text-primary tabular-nums">
+                {stats.compatible}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Revisar NBS
+              </span>
+              <p
+                className={`text-2xl font-semibold tabular-nums ${
+                  stats.incompatible > 0
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {stats.incompatible}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                ISS Retido Padrão
+              </span>
+              <p className="text-2xl font-semibold text-foreground tabular-nums">
+                {stats.retainedIss}
+              </p>
+            </div>
+          </div>
+        </FramePanel>
+      </Frame>
+
+      {/* Toolbar de Busca e Filtros */}
+      <Toolbar className="justify-between">
+        <div className="relative flex-1 min-w-[220px] max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
-            placeholder="Buscar por código ou descrição..."
+            placeholder="Buscar por código, descrição, Tributação Nacional, NBS ou CNAE..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 bg-banner-via border-border text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm"
+            className="pl-9 h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-xs"
           />
         </div>
-        <div className="text-xs font-semibold text-muted-foreground bg-banner-to border border-border px-4 py-2 rounded-xl">
-          Total: <span className="text-sidebar-primary font-bold">{filteredServices.length}</span> serviço(s)
-        </div>
-      </div>
 
-      {/* Services List Card */}
-      <Card className="bg-card border-none p-4 rounded-2xl shadow-md overflow-hidden">
-        <CardHeader className="py-4 px-6 border-b border-slate-300">
-          <CardTitle className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-            <FileText className="w-4 h-4 text-primary" /> Lista de Serviços Cadastrados
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
+        <ToolbarGroup>
+          <Group>
+            <Button
+              type="button"
+              size="sm"
+              variant={nbsFilter === "all" ? "default" : "outline"}
+              onClick={() => setNbsFilter("all")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Todos ({stats.total})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={nbsFilter === "compatible" ? "default" : "outline"}
+              onClick={() => setNbsFilter("compatible")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              NBS OK ({stats.compatible})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={nbsFilter === "incompatible" ? "default" : "outline"}
+              onClick={() => setNbsFilter("incompatible")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Revisar NBS ({stats.incompatible})
+            </Button>
+          </Group>
+        </ToolbarGroup>
+      </Toolbar>
+
+      {/* Lista Linear dentro de Frame */}
+      <Frame>
+        <FrameHeader>
+          <div>
+            <FrameTitle>Serviços Cadastrados</FrameTitle>
+            <FrameDescription>
+              Clique em Editar para ajustar Tributação Nacional, NBS correlacionada, ISSQN, IBS/CBS e Lei 12.741/2012
+            </FrameDescription>
+          </div>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            Exibindo{" "}
+            <strong className="text-foreground">
+              {filteredServices.length}
+            </strong>{" "}
+            serviço(s)
+          </span>
+        </FrameHeader>
+
+        <FramePanel className="overflow-hidden">
           {isLoading ? (
-            <div className="p-12 text-center text-muted-foreground text-xs font-medium">
-              <div className="animate-pulse">Carregando catálogo de serviços...</div>
-            </div>
-          ) : filteredServices.length > 0 ? (
             <div className="divide-y divide-border">
-              {filteredServices.map((service) => (
+              {Array.from({ length: 4 }).map((_, i) => (
                 <div
-                  key={service.id}
-                  className="p-4 sm:p-5 flex items-center border-b border-slate-300 justify-between hover:bg-secondary/40 transition-colors"
+                  key={i}
+                  className="p-4 flex items-center justify-between gap-4 animate-pulse"
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="w-11 h-11 bg-secondary border border-border rounded-xl flex items-center justify-center text-primary shrink-0 shadow-inner">
-                      <FileText className="w-5 h-5 text-primary" />
-                    </div>
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-[11px] font-mono font-bold text-primary bg-secondary px-2 py-0.5 rounded border border-border">
-                          CÓD: {service.code}
-                        </span>
-                      </div>
-                      <h4 className="font-semibold text-foreground text-xs">
-                        {service.description}
-                      </h4>
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="size-9 rounded-lg bg-muted" />
+                    <div className="space-y-2 flex-1 max-w-md">
+                      <div className="h-4 w-1/2 bg-muted rounded" />
+                      <div className="h-3 w-3/4 bg-muted rounded" />
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleEdit(service)}
-                      className="bg-secondary hover:bg-secondary/80 text-primary border-border rounded-xl text-xs font-semibold"
-                    >
-                      <Edit className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setDeletingService(service)}
-                      className="bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-500 border-red-500/30  h-8 w-8 p-0 rounded-lg"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
-                  </div>
+                  <div className="h-8 w-24 bg-muted rounded-lg" />
                 </div>
               ))}
             </div>
+          ) : filteredServices.length === 0 ? (
+            <EmptyState
+              icon={<FileText className="size-5" />}
+              title="Nenhum serviço encontrado"
+              description="Ajuste os filtros de busca ou cadastre um novo serviço para emissão de NFS-e."
+              action={
+                <Button
+                  size="sm"
+                  onClick={handleNew}
+                  className="h-8 rounded-lg bg-primary text-primary-foreground text-xs"
+                >
+                  <Plus className="size-3.5 mr-1.5" />
+                  Novo Serviço
+                </Button>
+              }
+            />
           ) : (
-            <div className="p-12 text-center text-muted-foreground text-sm">
-              <FileText className="w-8 h-8 text-primary mx-auto opacity-80 mb-2" />
-              Nenhum serviço encontrado para o filtro aplicado.
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            <LinearList>
+              {filteredServices.map((service) => {
+                const cTribNac = normalizeCTribNac(service.c_trib_nac);
+                const compat = validateHealthNbsCompatibility(
+                  service.c_trib_nac,
+                  service.c_nbs
+                );
+                const nbsInfo = service.c_nbs
+                  ? NBS_CATALOG[service.c_nbs]
+                  : undefined;
 
-      {/* Form Dialog */}
-      <Dialog
+                return (
+                  <LinearRow key={service.id}>
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <div className="size-9 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                        <FileText className="size-4" />
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-1">
+                        {/* Linha 1: Código + Nome + Badges */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusBadge tone="slate" className="tabular-nums">
+                            Cód. {service.code}
+                          </StatusBadge>
+                          <span
+                            className="text-sm font-semibold text-foreground truncate"
+                            title={service.description}
+                          >
+                            {service.description}
+                          </span>
+                          {compat === "compatible" && (
+                            <StatusBadge tone="emerald">
+                              <CheckCircle2 className="size-3 mr-1" />
+                              NBS OK
+                            </StatusBadge>
+                          )}
+                          {compat === "incompatible" && (
+                            <StatusBadge tone="amber">
+                              <AlertTriangle className="size-3 mr-1" />
+                              Revisar NBS
+                            </StatusBadge>
+                          )}
+                          {service.default_iss_retained && (
+                            <StatusBadge tone="sky">ISS Retido</StatusBadge>
+                          )}
+                        </div>
+
+                        {/* Linha 2: Metadados Fiscais */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                          <span>
+                            Trib. Nac:{" "}
+                            <strong className="text-foreground/90">
+                              {cTribNac || "—"}
+                            </strong>
+                            {cTribNac.length === 6 && (
+                              <span className="text-muted-foreground">
+                                {" "}
+                                (TINUS {cTribNac}000)
+                              </span>
+                            )}
+                          </span>
+                          <span title={nbsInfo?.description}>
+                            NBS:{" "}
+                            <strong className="text-foreground/90">
+                              {service.c_nbs || "—"}
+                            </strong>
+                          </span>
+                          {service.cnae && (
+                            <span>
+                              CNAE:{" "}
+                              <strong className="text-foreground/90">
+                                {service.cnae}
+                              </strong>
+                            </span>
+                          )}
+                          {service.default_iss_rate != null && (
+                            <span className="inline-flex items-center gap-1">
+                              <Percent className="size-3 text-muted-foreground" />
+                              ISS {Number(service.default_iss_rate).toFixed(2)}%
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Ações */}
+                    <div className="flex items-center justify-end gap-1.5 shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEdit(service)}
+                        className="h-8 px-2.5 rounded-lg text-xs border-border bg-background hover:bg-muted text-foreground"
+                      >
+                        <Edit className="size-3.5 mr-1.5 text-primary" />
+                        Editar
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setDeletingService(service)}
+                        className="h-8 w-8 p-0 rounded-lg border-border bg-background hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 text-muted-foreground"
+                        title="Excluir serviço"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                    </div>
+                  </LinearRow>
+                );
+              })}
+            </LinearList>
+          )}
+        </FramePanel>
+
+        {!isLoading && filteredServices.length > 0 && (
+          <FrameFooter>
+            <span className="tabular-nums">
+              {filteredServices.length} de {services.length} serviço(s) listados
+            </span>
+            <span>Compatível com TINUS (ABRASF 2.03) e Emissor Nacional</span>
+          </FrameFooter>
+        )}
+      </Frame>
+
+      {/* Sheet Lateral de Criação / Edição */}
+      <Sheet
         open={showForm}
-        onOpenChange={() => {
-          setShowForm(false);
-          setEditingService(null);
+        onOpenChange={(open) => {
+          if (!open) handleCloseSheet();
         }}
       >
-        <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col bg-card border-border text-popover-foreground shadow-2xl rounded-2xl p-6 overflow-hidden">
-          <DialogHeader className="border-b border-slate-300 pb-3 shrink-0">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <FileText className="w-5 h-5 text-primary" />
-              {editingService?.id ? "Editar Serviço & Parâmetros Fiscais" : "Novo Serviço & Parâmetros Fiscais"}
-            </DialogTitle>
-          </DialogHeader>
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-2xl p-0 flex flex-col bg-background border-l border-border"
+        >
+          <SheetHeader className="px-6 py-4 border-b border-border bg-muted/40 shrink-0">
+            <SheetTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <div className="size-7 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center">
+                <FileText className="size-3.5" />
+              </div>
+              {editingService?.id
+                ? "Editar Serviço & Parâmetros Fiscais"
+                : "Novo Serviço & Parâmetros Fiscais"}
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              {editingService?.id
+                ? `Ajuste os códigos fiscais, NBS correlacionada e tributação de ${editingService.description}.`
+                : "Selecione a Tributação Nacional de saúde para filtrar automaticamente as NBS válidas na TINUS e no Emissor Nacional."}
+            </SheetDescription>
+          </SheetHeader>
 
-          <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
-            <ServiceForm
-              service={editingService}
-              onSave={handleSave}
-              onCancel={() => {
-                setShowForm(false);
-                setEditingService(null);
-              }}
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
+          <ServiceForm
+            service={editingService}
+            onSave={handleSave}
+            onCancel={handleCloseSheet}
+          />
+        </SheetContent>
+      </Sheet>
 
-      {/* Delete Confirmation Alert */}
+      {/* Confirmação de Exclusão */}
       <AlertDialog
         open={!!deletingService}
-        onOpenChange={() => setDeletingService(null)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingService(null);
+        }}
       >
-        <AlertDialogContent className="bg-popover border-border text-popover-foreground rounded-2xl">
+        <AlertDialogContent className="bg-card border-border text-foreground rounded-xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-base font-bold text-foreground">Excluir Serviço</AlertDialogTitle>
+            <AlertDialogTitle className="text-base font-semibold text-foreground">
+              Excluir Serviço
+            </AlertDialogTitle>
             <AlertDialogDescription className="text-xs text-muted-foreground">
-              Tem certeza que deseja excluir o serviço CÓD{" "}
-              <strong className="text-foreground">{deletingService?.code}</strong>? Esta ação não pode ser desfeita.
+              Tem certeza que deseja excluir o serviço{" "}
+              <strong className="text-foreground">
+                Cód. {deletingService?.code} — {deletingService?.description}
+              </strong>
+              ? Esta ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel className="bg-secondary hover:bg-secondary/80 text-foreground border-border rounded-xl text-xs font-semibold">
+            <AlertDialogCancel
+              disabled={isDeleting}
+              className="h-9 rounded-lg text-xs font-medium"
+            >
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              className="bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold border-none"
+              disabled={isDeleting}
+              className="h-9 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-semibold"
             >
-              Excluir
+              {isDeleting ? "Excluindo..." : "Excluir"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,23 +1,43 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Plus, UserCheck, Search, Edit, Eye, ShieldCheck } from "lucide-react";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+  Plus,
+  UserCheck,
+  Search,
+  Edit,
+  Eye,
+  ShieldCheck,
+  Mail,
+  Percent,
+  AlertTriangle,
+  Building2,
+} from "lucide-react";
+import {
+  Frame,
+  FrameDescription,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+} from "@/components/coss/frame";
+import { Group, Toolbar, ToolbarGroup } from "@/components/coss/group";
+import { PageHeader } from "@/components/coss/page-header";
+import { StatusBadge } from "@/components/coss/status-badge";
+import {
+  EmptyState,
+  LinearList,
+  LinearRow,
+} from "@/components/coss/linear-list";
 import ProfessionalForm from "@/components/professionals/professionalform";
 import ProfessionalDetails from "@/components/professionals/professionaldetails";
 import MonthBirthday from "@/components/professionals/monthbirthday";
@@ -27,16 +47,32 @@ import { Specialty } from "@/lib/generated/prisma";
 import { toast } from "sonner";
 import { formatCpf } from "@/lib/utils";
 
+type StatusFilter = "all" | "active" | "inactive" | "cert_alert";
+
+function getCertStatus(validTo?: string | Date | null) {
+  if (!validTo) return { kind: "none" as const, diffDays: null };
+  const diffDays = Math.ceil(
+    (new Date(validTo).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+  );
+  if (diffDays < 0) return { kind: "expired" as const, diffDays };
+  if (diffDays <= 30) return { kind: "expiring" as const, diffDays };
+  return { kind: "valid" as const, diffDays };
+}
+
 export default function ProfessionalsPage() {
   const [professionals, setProfessionals] = useState<Professional[]>([]);
-  const [filteredProfessionals, setFilteredProfessionals] = useState<Professional[]>([]);
   const [specialties, setSpecialties] = useState<Specialty[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [editingProfessional, setEditingProfessional] = useState<Professional | null>(null);
-  const [selectedProfessional, setSelectedProfessional] = useState<Professional | null>(null);
-  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
+  const [editingProfessional, setEditingProfessional] =
+    useState<Professional | null>(null);
+  const [selectedProfessional, setSelectedProfessional] =
+    useState<Professional | null>(null);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(
+    null
+  );
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -71,20 +107,14 @@ export default function ProfessionalsPage() {
           }
         }
 
-        const safeProfList = Array.isArray(profData) ? profData : [];
-        const safeSpecList = Array.isArray(specData) ? specData : [];
-
-        setProfessionals(safeProfList);
-        setFilteredProfessionals(safeProfList);
-        setSpecialties(safeSpecList);
+        setProfessionals(Array.isArray(profData) ? profData : []);
+        setSpecialties(Array.isArray(specData) ? specData : []);
       } else {
         setProfessionals([]);
-        setFilteredProfessionals([]);
       }
     } catch (error) {
       console.error("Erro ao carregar dados:", error);
       setProfessionals([]);
-      setFilteredProfessionals([]);
     } finally {
       setIsLoading(false);
     }
@@ -94,31 +124,50 @@ export default function ProfessionalsPage() {
     loadData();
   }, [loadData]);
 
-  const filterProfessionals = useCallback(() => {
-    if (!Array.isArray(professionals)) {
-      setFilteredProfessionals([]);
-      return;
+  const stats = useMemo(() => {
+    const total = professionals.length;
+    const active = professionals.filter((p) => p.status === "active").length;
+    const inactive = total - active;
+    let validCert = 0;
+    let alertCert = 0;
+
+    for (const p of professionals) {
+      const c = getCertStatus(p.certificate_valid_to);
+      if (c.kind === "valid") validCert += 1;
+      if (c.kind === "expired" || c.kind === "expiring") alertCert += 1;
     }
 
-    const filtered = professionals.filter((p) => {
-      const nameMatch = p.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false;
+    return { total, active, inactive, validCert, alertCert };
+  }, [professionals]);
 
-      const cpfNormalized = p.cpf?.replace(/\D/g, "") ?? "";
-      const searchNormalized = searchTerm.replace(/\D/g, "");
-      const cpfMatch = searchNormalized ? cpfNormalized.includes(searchNormalized) : false;
+  const filteredProfessionals = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    const digits = searchTerm.replace(/\D/g, "");
 
+    return professionals.filter((p) => {
+      if (statusFilter === "active" && p.status !== "active") return false;
+      if (statusFilter === "inactive" && p.status !== "inactive") return false;
+      if (statusFilter === "cert_alert") {
+        const c = getCertStatus(p.certificate_valid_to);
+        if (c.kind !== "expired" && c.kind !== "expiring") return false;
+      }
+
+      if (!term) return true;
+
+      const nameMatch = p.name?.toLowerCase().includes(term) ?? false;
+      const emailMatch = p.email?.toLowerCase().includes(term) ?? false;
+      const regMatch =
+        p.registration_number?.toLowerCase().includes(term) ?? false;
+      const cpfMatch =
+        digits.length > 0 &&
+        (p.cpf?.replace(/\D/g, "") ?? "").includes(digits);
       const specialtyMatch = p.specialty?.name
-        ? p.specialty.name.toLowerCase().includes(searchTerm.toLowerCase())
+        ? p.specialty.name.toLowerCase().includes(term)
         : false;
 
-      return nameMatch || cpfMatch || specialtyMatch;
+      return nameMatch || cpfMatch || specialtyMatch || emailMatch || regMatch;
     });
-    setFilteredProfessionals(filtered);
-  }, [searchTerm, professionals]);
-
-  useEffect(() => {
-    filterProfessionals();
-  }, [filterProfessionals]);
+  }, [professionals, searchTerm, statusFilter]);
 
   const handleSave = async (professionalData: Partial<Professional>) => {
     try {
@@ -128,14 +177,17 @@ export default function ProfessionalsPage() {
       };
 
       if (editingProfessional?.id) {
-        const res = await fetch(`/api/professionals/${editingProfessional.id}`, {
-          method: "PUT",
-          body: JSON.stringify(dataToSave),
-          headers: { "Content-Type": "application/json" },
-        });
+        const res = await fetch(
+          `/api/professionals/${editingProfessional.id}`,
+          {
+            method: "PUT",
+            body: JSON.stringify(dataToSave),
+            headers: { "Content-Type": "application/json" },
+          }
+        );
 
         if (!res.ok) {
-          const errData = await res.json();
+          const errData = await res.json().catch(() => ({}));
           throw new Error(errData.error || "Erro ao atualizar profissional");
         }
       } else {
@@ -146,7 +198,7 @@ export default function ProfessionalsPage() {
         });
 
         if (!res.ok) {
-          const errData = await res.json();
+          const errData = await res.json().catch(() => ({}));
           throw new Error(errData.error || "Erro ao criar profissional");
         }
       }
@@ -165,6 +217,7 @@ export default function ProfessionalsPage() {
   };
 
   const handleEdit = (professional: Professional) => {
+    setSelectedProfessional(null);
     setEditingProfessional(professional);
     setShowForm(true);
   };
@@ -177,10 +230,13 @@ export default function ProfessionalsPage() {
     if (!selectedCompanyId) return;
 
     try {
-      const res = await fetch(`/api/professionals/maxcod?companyId=${selectedCompanyId}`);
+      const res = await fetch(
+        `/api/professionals/maxcod?companyId=${selectedCompanyId}`
+      );
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.error || "Erro ao buscar próximo código");
+      if (!res.ok)
+        throw new Error(data.error || "Erro ao buscar próximo código");
 
       const newProf: Partial<Professional> = {
         code: data.nextCod,
@@ -196,202 +252,421 @@ export default function ProfessionalsPage() {
 
   if (!selectedCompanyId && !isLoading) {
     return (
-      <div className="p-8">
-        <Alert className="bg-card border-border text-foreground rounded-2xl">
-          <AlertDescription className="text-xs font-semibold text-muted-foreground">
-            Por favor, selecione uma empresa no menu lateral para gerenciar o corpo médico.
-          </AlertDescription>
-        </Alert>
+      <div className="py-10">
+        <Frame>
+          <FramePanel>
+            <EmptyState
+              icon={<Building2 className="size-5" />}
+              title="Nenhuma empresa selecionada"
+              description="Selecione uma empresa na barra superior para gerenciar o corpo médico e os profissionais."
+            />
+          </FramePanel>
+        </Frame>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10 font-sans text-foreground">
-      {/* Executive Header Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#002B27] via-[#003833] to-[#002421] border border-[#004D46]  px-6 py-5 rounded-2xl shadow-md">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sidebar-primary/10 border border-sidebar-primary/20 text-sidebar-primary text-[11px] font-semibold">
-              <span className="w-2 h-2 rounded-full bg-sidebar-primary animate-pulse" />
-              Cadastros & Equipe Médica
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              Corpo Médico & Profissionais
-            </h1>
-            <p className="text-muted-foreground text-xs md:text-sm">
-              Gerencie os médicos e profissionais cadastrados no quadro societário da empresa
-            </p>
-          </div>
-
+    <div className="space-y-6 pb-10">
+      <PageHeader
+        eyebrow="Cadastros & Operacional"
+        title="Corpo Médico & Profissionais"
+        description="Gerencie médicos, especialidades, dados bancários/PIX, taxas administrativas e certificados digitais ICP-Brasil."
+        actions={
           <Button
             onClick={handleNew}
             disabled={!selectedCompanyId}
-            className="bg-sidebar-primary hover:bg-sidebar-primary/90 text-primary-foreground font-bold px-5 py-2.5 rounded-xl shadow-md transition-all duration-200 hover:scale-105 border-none text-xs"
+            size="sm"
+            className="h-9 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 text-xs shadow-2xs"
           >
-            <Plus className="w-4 h-4 mr-2 stroke-[3]" />
+            <Plus className="size-4 mr-1.5" />
             Novo Profissional
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Widgets Informativos: Aniversariantes do Mês & Certificados a Vencer */}
+      {/* Resumo Rápido em Frame */}
+      <Frame>
+        <FramePanel className="overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-border">
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Total de Profissionais
+              </span>
+              <p className="text-2xl font-semibold text-foreground tabular-nums">
+                {stats.total}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">Ativos</span>
+              <p className="text-2xl font-semibold text-primary tabular-nums">
+                {stats.active}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Certificado Válido
+              </span>
+              <p className="text-2xl font-semibold text-foreground tabular-nums">
+                {stats.validCert}
+              </p>
+            </div>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-muted-foreground">
+                Certificados em Alerta
+              </span>
+              <p
+                className={`text-2xl font-semibold tabular-nums ${
+                  stats.alertCert > 0
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {stats.alertCert}
+              </p>
+            </div>
+          </div>
+        </FramePanel>
+      </Frame>
+
+      {/* Widgets: Aniversariantes do Mês & Certificados a Vencer */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <MonthBirthday data={professionals} />
-        <ExpiringCertificates data={professionals} />
+        <MonthBirthday
+          data={professionals}
+          onSelectProfessional={handleView}
+        />
+        <ExpiringCertificates
+          data={professionals}
+          onSelectProfessional={handleView}
+        />
       </div>
 
-      {/* Search & Metric Counter Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative w-full sm:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-sidebar-primary w-4 h-4" />
+      {/* Toolbar de Busca e Filtros */}
+      <Toolbar className="justify-between">
+        <div className="relative flex-1 min-w-[220px] max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
-            placeholder="Buscar por nome, CPF ou especialidade..."
+            placeholder="Buscar por nome, CPF, especialidade, CRM ou e-mail..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 bg-banner-via border-border text-white placeholder:text-muted-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm"
+            className="pl-9 h-9 bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg text-xs"
           />
         </div>
-        <div className="text-xs font-semibold text-muted-foreground bg-banner-to border border-border px-4 py-2 rounded-xl">
-          Total: <span className="text-sidebar-primary font-bold">{filteredProfessionals.length}</span> profissional(is)
-        </div>
-      </div>
 
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {isLoading
-          ? Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="animate-pulse h-48 bg-card border-none rounded-2xl"></div>
-          ))
-          : filteredProfessionals.length === 0 ? (
-            <div className="col-span-full text-center py-12 bg-card border border-border rounded-2xl p-6">
-              <UserCheck className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-              <h3 className="text-base font-bold text-foreground">Nenhum profissional encontrado</h3>
-              <p className="text-xs text-muted-foreground mt-1">Tente pesquisar por outro termo ou cadastre um novo profissional.</p>
+        <ToolbarGroup>
+          <Group>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "all" ? "default" : "outline"}
+              onClick={() => setStatusFilter("all")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Todos ({stats.total})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "active" ? "default" : "outline"}
+              onClick={() => setStatusFilter("active")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Ativos ({stats.active})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "inactive" ? "default" : "outline"}
+              onClick={() => setStatusFilter("inactive")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Inativos ({stats.inactive})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={statusFilter === "cert_alert" ? "default" : "outline"}
+              onClick={() => setStatusFilter("cert_alert")}
+              className="h-8 text-xs font-medium tabular-nums"
+            >
+              Alertas Cert. ({stats.alertCert})
+            </Button>
+          </Group>
+        </ToolbarGroup>
+      </Toolbar>
+
+      {/* Lista Linear dentro de Frame */}
+      <Frame>
+        <FrameHeader>
+          <div>
+            <FrameTitle>Profissionais Cadastrados</FrameTitle>
+            <FrameDescription>
+              Clique em Detalhes para consultar dados bancários, certificado e redefinição de senha Clerk
+            </FrameDescription>
+          </div>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            Exibindo{" "}
+            <strong className="text-foreground">
+              {filteredProfessionals.length}
+            </strong>{" "}
+            profissional(is)
+          </span>
+        </FrameHeader>
+
+        <FramePanel className="overflow-hidden">
+          {isLoading ? (
+            <div className="divide-y divide-border">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="p-4 flex items-center justify-between gap-4 animate-pulse"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="size-9 rounded-lg bg-muted" />
+                    <div className="space-y-2 flex-1 max-w-md">
+                      <div className="h-4 w-1/2 bg-muted rounded" />
+                      <div className="h-3 w-3/4 bg-muted rounded" />
+                    </div>
+                  </div>
+                  <div className="h-8 w-32 bg-muted rounded-lg" />
+                </div>
+              ))}
             </div>
-          ) : (
-            filteredProfessionals.map((professional) => (
-              <Card
-                key={professional.id}
-                className="bg-card border-none transition-all duration-300 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 hover:overflow-hidden flex flex-col justify-between"
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 bg-secondary border border-border rounded-xl flex items-center justify-center text-primary shrink-0">
-                        <UserCheck className="w-5.5 h-5.5 text-primary" />
-                      </div>
-                      <div className="overflow-hidden">
-                        <CardTitle className="text-base font-bold text-foreground min-w-0 overflow-hidden" title={professional.name}>
-                          {professional.name}
-                        </CardTitle>
-                        <p className="text-xs text-primary font-semibold truncate">
-                          {professional.specialty?.name || "Sem Especialidade"} - Registro: {professional.registration_number || "N/A"}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${professional.status === "active"
-                        ? "bg-primary/10 text-primary border-primary/30"
-                        : "bg-secondary text-muted-foreground border-border"
-                        }`}
-                    >
-                      {professional.status === "active" ? "Ativo" : "Inativo"}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-0 space-y-3">
-                  <div className="space-y-1 text-xs text-muted-foreground bg-secondary/50 p-3 rounded-xl border-none">
-                    <p className="font-mono flex justify-between">
-                      <span className="text-muted-foreground">CPF:</span>
-                      <span className="text-foreground font-semibold">{formatCpf(professional.cpf) || "N/A"}</span>
-                    </p>
-                    <p className="flex justify-between truncate">
-                      <span className="text-muted-foreground">E-mail:</span>
-                      <span className="text-foreground truncate ml-2" title={professional.email || undefined}>{professional.email || "N/A"}</span>
-                    </p>
-                    <p className="flex justify-between">
-                      <span className="text-muted-foreground">Taxa Admin:</span>
-                      <span className="text-primary font-bold">{professional.admin_fee_percentage}%</span>
-                    </p>
-                    <div className="flex justify-between items-center pt-1 border-t border-border/40 text-[11px]">
-                      <span className="text-muted-foreground flex items-center gap-1">
-                        <ShieldCheck className="w-3.5 h-3.5 text-primary" /> Certificado:
-                      </span>
-                      {professional.certificate_valid_to ? (
-                        new Date() > new Date(professional.certificate_valid_to) ? (
-                          <span className="text-red-500 font-bold">Expirado</span>
-                        ) : (
-                          <span className="text-emerald-500 font-bold">
-                            {professional.certificate_type || "A1"} (Ativo)
-                          </span>
-                        )
-                      ) : (
-                        <span className="text-muted-foreground">Não cadastrado</span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex gap-2 pt-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleView(professional)}
-                      className="flex-1 bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold"
-                    >
-                      <Eye className="w-3.5 h-3.5 mr-1.5" /> Ver Detalhes
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleEdit(professional)}
-                      className="flex-1 bg-secondary hover:bg-cyan-800 text-primary hover:text-white border-border rounded-xl text-xs font-semibold"
-                    >
-                      <Edit className="w-3.5 h-3.5 mr-1.5" /> Editar
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
-      </div>
-
-      {/* Form Dialog */}
-      <Dialog open={showForm} onOpenChange={() => { setShowForm(false); setEditingProfessional(null); }}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col bg-card border-border text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
-          <DialogHeader className="border-b border-border pb-3 shrink-0">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-primary" />
-              {editingProfessional?.id ? "Editar Profissional" : "Novo Profissional"}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
-            <ProfessionalForm
-              professional={editingProfessional}
-              onSave={handleSave}
-              onCancel={() => { setShowForm(false); setEditingProfessional(null); }}
-              specialties={specialties}
-              existingProfessionals={professionals}
+          ) : filteredProfessionals.length === 0 ? (
+            <EmptyState
+              icon={<UserCheck className="size-5" />}
+              title="Nenhum profissional encontrado"
+              description="Ajuste os filtros de busca ou cadastre um novo profissional para começar."
+              action={
+                <Button
+                  size="sm"
+                  onClick={handleNew}
+                  className="h-8 rounded-lg bg-primary text-primary-foreground text-xs"
+                >
+                  <Plus className="size-3.5 mr-1.5" />
+                  Novo Profissional
+                </Button>
+              }
             />
-          </div>
-        </DialogContent>
-      </Dialog>
+          ) : (
+            <LinearList>
+              {filteredProfessionals.map((professional) => {
+                const cert = getCertStatus(professional.certificate_valid_to);
 
-      {/* Details Dialog */}
-      <Dialog open={!!selectedProfessional} onOpenChange={() => setSelectedProfessional(null)}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col bg-card border-border text-foreground shadow-2xl rounded-2xl overflow-hidden p-5 sm:p-6">
-          <DialogHeader className="border-b border-border pb-3 shrink-0">
-            <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-primary" />
+                return (
+                  <LinearRow key={professional.id}>
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <div className="size-9 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center shrink-0 mt-0.5">
+                        <UserCheck className="size-4" />
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-1">
+                        {/* Linha 1: Nome + Especialidade + Badges */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className="text-sm font-semibold text-foreground truncate"
+                            title={professional.name}
+                          >
+                            {professional.name}
+                          </span>
+                          <span className="text-xs font-medium text-primary truncate">
+                            {professional.specialty?.name || "Sem especialidade"}
+                          </span>
+                          <StatusBadge
+                            tone={
+                              professional.status === "active"
+                                ? "emerald"
+                                : "slate"
+                            }
+                            dot
+                          >
+                            {professional.status === "active"
+                              ? "Ativo"
+                              : "Inativo"}
+                          </StatusBadge>
+
+                          {cert.kind === "valid" && (
+                            <StatusBadge tone="emerald">
+                              <ShieldCheck className="size-3 mr-1" />
+                              {professional.certificate_type || "A1"} Válido
+                            </StatusBadge>
+                          )}
+                          {cert.kind === "expiring" && (
+                            <StatusBadge tone="amber" className="tabular-nums">
+                              <AlertTriangle className="size-3 mr-1" />
+                              Cert. {cert.diffDays}d
+                            </StatusBadge>
+                          )}
+                          {cert.kind === "expired" && (
+                            <StatusBadge tone="rose">
+                              <AlertTriangle className="size-3 mr-1" />
+                              Cert. Expirado
+                            </StatusBadge>
+                          )}
+                        </div>
+
+                        {/* Linha 2: Código, CPF, Registro, Taxa Adm e E-mail */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                          <span>
+                            Cód:{" "}
+                            <strong className="text-foreground/90">
+                              #{professional.code}
+                            </strong>
+                          </span>
+                          <span>
+                            CPF:{" "}
+                            <strong className="text-foreground/90">
+                              {formatCpf(professional.cpf) || "N/A"}
+                            </strong>
+                          </span>
+                          {professional.registration_number && (
+                            <span>
+                              Reg:{" "}
+                              <strong className="text-foreground/90">
+                                {professional.registration_number}
+                              </strong>
+                            </span>
+                          )}
+                          <span className="inline-flex items-center gap-1">
+                            <Percent className="size-3 text-muted-foreground" />
+                            Taxa:{" "}
+                            <strong className="text-foreground/90">
+                              {professional.admin_fee_percentage}%
+                            </strong>
+                          </span>
+                          {professional.email && (
+                            <span
+                              className="inline-flex items-center gap-1 truncate max-w-[240px]"
+                              title={professional.email}
+                            >
+                              <Mail className="size-3 text-muted-foreground shrink-0" />
+                              <span className="truncate">
+                                {professional.email}
+                              </span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Ações */}
+                    <div className="flex items-center justify-end gap-1.5 shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleView(professional)}
+                        className="h-8 px-2.5 rounded-lg text-xs border-border bg-background hover:bg-muted text-foreground"
+                      >
+                        <Eye className="size-3.5 mr-1.5 text-muted-foreground" />
+                        Detalhes
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEdit(professional)}
+                        className="h-8 px-2.5 rounded-lg text-xs border-border bg-background hover:bg-muted text-foreground"
+                      >
+                        <Edit className="size-3.5 mr-1.5 text-primary" />
+                        Editar
+                      </Button>
+                    </div>
+                  </LinearRow>
+                );
+              })}
+            </LinearList>
+          )}
+        </FramePanel>
+
+        {!isLoading && filteredProfessionals.length > 0 && (
+          <FrameFooter>
+            <span className="tabular-nums">
+              {filteredProfessionals.length} de {professionals.length}{" "}
+              profissional(is) listados
+            </span>
+            <span>Quadro societário & corpo médico da empresa selecionada</span>
+          </FrameFooter>
+        )}
+      </Frame>
+
+      {/* Sheet Lateral de Criação / Edição */}
+      <Sheet
+        open={showForm}
+        onOpenChange={(open) => {
+          if (!open) {
+            setShowForm(false);
+            setEditingProfessional(null);
+          }
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-2xl p-0 flex flex-col bg-background border-l border-border"
+        >
+          <SheetHeader className="px-6 py-4 border-b border-border bg-muted/40 shrink-0">
+            <SheetTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <div className="size-7 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center">
+                <UserCheck className="size-3.5" />
+              </div>
+              {editingProfessional?.id
+                ? "Editar Profissional"
+                : "Novo Profissional"}
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              {editingProfessional?.id
+                ? `Atualize os dados cadastrais, bancários e certificado digital de ${editingProfessional.name}.`
+                : "Preencha os dados pessoais, endereço, dados bancários/PIX e certificado digital do profissional."}
+            </SheetDescription>
+          </SheetHeader>
+
+          <ProfessionalForm
+            professional={editingProfessional}
+            onSave={handleSave}
+            onCancel={() => {
+              setShowForm(false);
+              setEditingProfessional(null);
+            }}
+            specialties={specialties}
+            existingProfessionals={professionals}
+          />
+        </SheetContent>
+      </Sheet>
+
+      {/* Sheet Lateral de Detalhes */}
+      <Sheet
+        open={!!selectedProfessional}
+        onOpenChange={(open) => {
+          if (!open) setSelectedProfessional(null);
+        }}
+      >
+        <SheetContent
+          side="right"
+          className="w-full sm:max-w-xl p-0 flex flex-col bg-background border-l border-border"
+        >
+          <SheetHeader className="px-6 py-4 border-b border-border bg-muted/40 shrink-0">
+            <SheetTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <div className="size-7 rounded-lg bg-accent text-accent-foreground border border-primary/20 flex items-center justify-center">
+                <UserCheck className="size-3.5" />
+              </div>
               Detalhes do Profissional
-            </DialogTitle>
-          </DialogHeader>
-          <div className="overflow-y-auto pr-1 flex-1 custom-scrollbar">
-            {selectedProfessional && <ProfessionalDetails professional={selectedProfessional} specialties={specialties} />}
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              Cadastro completo, dados bancários, certificado ICP-Brasil e segurança de acesso.
+            </SheetDescription>
+          </SheetHeader>
+
+          <div className="flex-1 overflow-y-auto px-6 py-5">
+            {selectedProfessional && (
+              <ProfessionalDetails
+                professional={selectedProfessional}
+                specialties={specialties}
+                onEdit={() => handleEdit(selectedProfessional)}
+              />
+            )}
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
