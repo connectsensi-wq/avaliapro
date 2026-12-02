@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import db from "@/lib/db";
 import { getClerkUserName, getBRTDate } from "@/lib/get-user-name";
+import { notifyProfessionalOnPayablePaid } from "@/lib/professional-notifications";
 
 export async function POST(req: Request) {
   try {
@@ -85,6 +86,20 @@ export async function POST(req: Request) {
 
         return updatedAccounts;
       });
+
+      await Promise.all(
+        result.map((acc) =>
+          notifyProfessionalOnPayablePaid({
+            companyId: acc.companyId,
+            professionalId: acc.professional_id,
+            invoiceId: acc.invoice_id,
+            document: acc.document,
+            clientName: acc.invoice?.client?.name || null,
+            amountPaid: acc.amount,
+            paymentDate,
+          })
+        )
+      );
 
       return NextResponse.json(
         { success: true, count: result.length, accounts: result },

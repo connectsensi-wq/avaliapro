@@ -264,6 +264,7 @@ model Professional {
 
   invoiceServiceItems InvoiceServiceItem[]
   accounts_payable    AccountsPayable[]
+  notifications       ProfessionalNotification[]
 
   @@map("professionals")
 }
@@ -581,4 +582,20 @@ model Service {
   updated_at DateTime? @updatedAt
 
   @@map("services")
+}
+
+model ProfessionalNotification {
+  id              String       @id @default(uuid())
+  professional    Professional @relation(fields: [professional_id], references: [id], onDelete: Cascade)
+  professional_id String
+  companyId       String
+  invoice_id      String?
+  type            String // "INVOICE_EMITTED" | "PAYABLE_PAID"
+  title           String
+  message         String
+  read_at         DateTime?
+  created_at      DateTime     @default(now())
+
+  @@index([professional_id, created_at(sort: Desc)])
+  @@map("professional_notifications")
 }

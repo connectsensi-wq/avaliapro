@@ -7,35 +7,43 @@ const matchers = Object.keys(routeAccess).map((route) => ({
   allowedRoles: routeAccess[route],
 }));
 
+const isAuthRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
+
 export default clerkMiddleware(async (auth, req) => {
   const { userId, sessionClaims } = await auth();
   const url = new URL(req.url);
 
-  const role =
-    userId && sessionClaims?.metadata?.role
-      ? sessionClaims.metadata.role
-      : userId
-      ? "professional"
-      : "sign-in";
+  const rawRole = (
+    (sessionClaims?.metadata as { role?: string } | undefined)?.role || ""
+  )
+    .toString()
+    .trim()
+    .toLowerCase();
+
+  const role = userId
+    ? rawRole === "admin"
+      ? "admin"
+      : "professional"
+    : "sign-in";
+
+  // Usuário já autenticado acessando tela de login ou raiz -> redireciona direto para seu portal
+  if (userId && (isAuthRoute(req) || url.pathname === "/")) {
+    return NextResponse.redirect(new URL(`/${role}`, url.origin));
+  }
 
   const matchingRoute = matchers.find(({ matcher }) => matcher(req));
 
   if (matchingRoute && !matchingRoute.allowedRoles.includes(role)) {
-    // Redirect unauthorized roles to their respective default pages
-    return NextResponse.redirect(new URL(`/${role}`, url.origin));
+    const target = userId ? `/${role}` : "/sign-in";
+    return NextResponse.redirect(new URL(target, url.origin));
   }
 
-  // Continue if the user is authorized
   return NextResponse.next();
 });
 
-
 export const config = {
   matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always run for API routes
-    '/(api|trpc)(.*)',
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
   ],
 };
-

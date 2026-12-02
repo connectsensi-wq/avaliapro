@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import db from "@/lib/db";
 import { getClerkUserName, getBRTDate } from "@/lib/get-user-name";
+import { notifyProfessionalOnPayablePaid } from "@/lib/professional-notifications";
 
 // GET
 // GET: listar todas as accountsPayable
@@ -188,7 +189,10 @@ export async function POST(req: Request) {
 
       const payable = await tx.accountsPayable.findUnique({
         where: { id: accounts_payable_id },
-        include: { installments: true },
+        include: {
+          installments: true,
+          invoice: { select: { client: { select: { name: true } } } },
+        },
       });
 
       if (!payable) {
@@ -253,10 +257,25 @@ export async function POST(req: Request) {
         },
       });
 
-      return installment;
+      return {
+        installment,
+        notifyInfo: {
+          companyId: payable.companyId,
+          professionalId: payable.professional_id,
+          invoiceId: payable.invoice_id,
+          document: payable.document,
+          clientName: payable.invoice?.client?.name || null,
+        },
+      };
     });
 
-    return NextResponse.json(result, { status: 201 });
+    await notifyProfessionalOnPayablePaid({
+      ...result.notifyInfo,
+      amountPaid: amount_paid,
+      paymentDate: payment_date,
+    });
+
+    return NextResponse.json(result.installment, { status: 201 });
 
   } catch (err: any) {
     console.error("POST /accountsPayable error:", err);

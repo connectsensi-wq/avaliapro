@@ -145,9 +145,21 @@ export default function ProtectedLayout({
     }
   }, []);
 
+  const isProfessionalPortal = pathname.startsWith("/professional");
+
   useEffect(() => {
-    loadCompanies();
-  }, [loadCompanies]);
+    if (!isProfessionalPortal) {
+      loadCompanies();
+    }
+  }, [loadCompanies, isProfessionalPortal]);
+
+  if (isProfessionalPortal) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background text-foreground font-sans antialiased">
+        {children}
+      </div>
+    );
+  }
 
   const handleCompanyChange = (companyId: string) => {
     const company = companies.find((c) => c.id === companyId);

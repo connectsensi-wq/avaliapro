@@ -1,4 +1,5 @@
 import db from "@/lib/db";
+import { notifyProfessionalsOnInvoiceEmitted } from "@/lib/professional-notifications";
 import { normalizeDocument } from "@/lib/fiscal/cnpj";
 import { loadActiveCompanyCertificate } from "@/lib/fiscal/certificates/vault";
 import { buildDpsXmlV101, type DpsBuildInput } from "@/lib/fiscal/xml/dps-builder";
@@ -792,6 +793,17 @@ async function executeEmitInvoiceNfse(
           });
         }
       }
+    });
+
+    await notifyProfessionalsOnInvoiceEmitted({
+      companyId: invoice.companyId,
+      invoiceId: invoice.id,
+      invoiceNumber: officialNumber,
+      clientName: client?.name || "Cliente",
+      items: invoice.service_items.map((it) => ({
+        professional_id: it.professional_id,
+        service_value: Number(it.service_value || 0),
+      })),
     });
 
     return {

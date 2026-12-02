@@ -1,17 +1,16 @@
-import { checkRole, getRole } from '@/utils/roles';
-import { redirect } from 'next/navigation';
-import React from 'react';
-import ProfessionalDashboard from './professionaldashboard';
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+import React from "react";
+import ProfessionalDashboard from "./professionaldashboard";
 
-const ProfessionalPage = async() => {
-  const isProfessional = await checkRole("Professional");
-  const role = await getRole();
+const ProfessionalPage = async () => {
+  const { userId } = await auth();
 
-  if(!isProfessional) {
-    redirect(`/${role}`)
+  if (!userId) {
+    redirect("/sign-in");
   }
-  
-  return (<ProfessionalDashboard/>)
-}
 
-export default ProfessionalPage
+  return <ProfessionalDashboard />;
+};
+
+export default ProfessionalPage;
