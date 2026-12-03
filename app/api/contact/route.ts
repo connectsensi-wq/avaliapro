@@ -72,7 +72,7 @@ export async function POST(req: Request) {
     }
 
     // Validação Cloudflare Turnstile (quando configurado no servidor)
-    const turnstileSecret = process.env.TURNSTILE_SECRET_KEY?.trim();
+    const turnstileSecret = process.env.TURNSTILE_SECRET_KEY?.trim() || "";
     if (turnstileSecret) {
       if (!turnstileToken) {
         return NextResponse.json(

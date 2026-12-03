@@ -22,6 +22,8 @@ export const metadata = {
 export default async function ContatoPage() {
   const [{ userId }, role] = await Promise.all([auth(), getRole()]);
   const dashboardUrl = role ? `/${role}` : "/admin";
+  const turnstileSiteKey =
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground font-sans antialiased">
@@ -49,7 +51,7 @@ export default async function ContatoPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Formulário */}
             <div className="lg:col-span-7">
-              <ContactForm />
+              <ContactForm turnstileSiteKey={turnstileSiteKey} />
             </div>
 
             {/* Canais de Atendimento */}
