@@ -21,10 +21,10 @@ const STORY_CHAPTERS: StoryChapter[] = [
   {
     id: "capitulo-1",
     eyebrow: "01 · A espera invisível",
-    headline: "O profissional de saúde normalizou trabalhar hoje",
+    headline: "Hoje, o profissional de saúde normalizou trabalhar",
     highlight: "para só receber daqui a 90 dias.",
     subcopy:
-      "Três meses de dedicação intensa sem previsibilidade financeira — enquanto a vida, a família e os compromissos não esperam o ciclo de faturamento.",
+      "Três meses de dedicação intensa sem previsibilidade financeira. Família e compromissos não esperam o ciclo de faturamento.",
     image: "/site/story-1.jpg",
     imageAlt: "Profissional de saúde em pausa reflexiva ao final da tarde",
   },
@@ -93,6 +93,22 @@ const STORY_CHAPTERS: StoryChapter[] = [
 
 export function ParallaxStory() {
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleScrollToChapter = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    chapterId: string
+  ) => {
+    e.preventDefault();
+    const target = document.getElementById(chapterId);
+    if (!target) return;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    target.scrollIntoView({
+      behavior: prefersReduced ? "auto" : "smooth",
+      block: "start",
+    });
+  };
 
   // Fallback leve via IntersectionObserver + scroll para navegadores sem CSS Scroll-Driven Animations
   // (seguindo Modern Web Guidance: não executa se o navegador suporta nativamente ou se prefers-reduced-motion está ativo)
@@ -270,7 +286,8 @@ export function ParallaxStory() {
                   <div className="pt-4 flex flex-wrap items-center gap-4">
                     <a
                       href="#capitulo-2"
-                      className="inline-flex items-center gap-2 rounded-full border border-slate-300/90 dark:border-white/20 bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 backdrop-blur-md px-5 py-2.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-white shadow-xs transition-colors"
+                      onClick={(e) => handleScrollToChapter(e, "capitulo-2")}
+                      className="inline-flex items-center gap-2 rounded-full border border-slate-300/90 dark:border-white/20 bg-emerald-600 dark:bg-white/10 hover:bg-white hover:text-slate-900 dark:hover:bg-emerald-600/15 backdrop-blur-md px-5 py-2.5 text-xs sm:text-sm font-medium text-slate-100 dark:text-white shadow-xs transition-colors"
                     >
                       Continue lendo a sua história
                       <ArrowDown className="size-4 text-emerald-700 dark:text-emerald-300" />
@@ -318,6 +335,7 @@ export function ParallaxStory() {
                 <a
                   key={c.id}
                   href={`#${c.id}`}
+                  onClick={(e) => handleScrollToChapter(e, c.id)}
                   tabIndex={-1}
                   className={`rounded-full transition-all duration-300 ${dotIdx === index
                     ? "h-6 w-1.5 bg-emerald-600 dark:bg-emerald-400"
