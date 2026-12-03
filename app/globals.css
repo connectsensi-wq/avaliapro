@@ -348,3 +348,58 @@
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   Institutional Site — Scroll-Driven Parallax & Reveal (Modern Web Guidance)
+   ========================================================================== */
+.story-parallax-section {
+  position: relative;
+  overflow: clip;
+  view-timeline: --story-section block;
+}
+
+.story-parallax-bg {
+  position: absolute;
+  inset: -14% 0;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes story-bg-parallax {
+      from {
+        transform: translate3d(0, -10%, 0) scale(1.06);
+      }
+      to {
+        transform: translate3d(0, 10%, 0) scale(1.06);
+      }
+    }
+
+    @keyframes story-copy-reveal {
+      entry 0% {
+        opacity: 0.15;
+        transform: translate3d(0, 36px, 0);
+      }
+      entry 85%,
+      exit 15% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+      exit 100% {
+        opacity: 0.25;
+        transform: translate3d(0, -24px, 0);
+      }
+    }
+
+    .story-parallax-bg {
+      animation: story-bg-parallax linear both;
+      animation-timeline: --story-section;
+      animation-range: entry 0% exit 100%;
+    }
+
+    .story-parallax-copy {
+      animation: story-copy-reveal linear both;
+      animation-timeline: --story-section;
+    }
+  }
+}

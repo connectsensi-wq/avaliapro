@@ -26,8 +26,9 @@ export default clerkMiddleware(async (auth, req) => {
       : "professional"
     : "sign-in";
 
-  // Usuário já autenticado acessando tela de login ou raiz -> redireciona direto para seu portal
-  if (userId && (isAuthRoute(req) || url.pathname === "/")) {
+  // Usuário já autenticado acessando tela de login/cadastro -> redireciona direto para seu portal
+  // (a raiz "/" agora é o site institucional público, acessível mesmo quando logado)
+  if (userId && isAuthRoute(req)) {
     return NextResponse.redirect(new URL(`/${role}`, url.origin));
   }
 
