@@ -2,7 +2,6 @@ import React from "react";
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { getRole } from "@/utils/roles";
-import db from "@/lib/db";
 import { SiteNavbar } from "@/components/site/site-navbar";
 import { ParallaxStory } from "@/components/site/parallax-story";
 import { PortalShowcase } from "@/components/site/portal-showcase";
@@ -19,49 +18,12 @@ import {
   Wallet,
 } from "lucide-react";
 
-export const revalidate = 300;
-
-async function getInstitutionalMetrics() {
-  try {
-    const [activeProfs, totalClients, invoiceAgg] = await Promise.all([
-      db.professional.count({ where: { status: "active" } }),
-      db.client.count(),
-      db.invoice.aggregate({
-        where: { fiscal_status: { not: "cancelled" } },
-        _sum: { total_amount: true },
-        _count: { id: true },
-      }),
-    ]);
-
-    const totalVolume = Number(invoiceAgg._sum.total_amount || 0);
-    const invoiceCount = Number(invoiceAgg._count.id || 0);
-    const avgTransaction =
-      invoiceCount > 0 ? totalVolume / invoiceCount : 0;
-
-    return {
-      activeProfs,
-      totalClients,
-      totalVolume,
-      avgTransaction,
-    };
-  } catch (err) {
-    console.warn("Fallback de métricas institucionais:", err);
-    return {
-      activeProfs: 180,
-      totalClients: 900,
-      totalVolume: 250000,
-      avgTransaction: 5800,
-    };
-  }
-}
-
-function formatCompactBRL(value: number) {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+const INSTITUTIONAL_METRICS = {
+  activeProfessionals: "+180",
+  clientsServed: "+900",
+  monthlyVolume: "+1,1 milhão",
+  currentYearVolume: "R$ 13,8 milhões",
+} as const;
 
 const SERVICES_SUMMARY = [
   {
@@ -95,11 +57,7 @@ const SERVICES_SUMMARY = [
 ];
 
 export default async function HomePage() {
-  const [{ userId }, role, metrics] = await Promise.all([
-    auth(),
-    getRole(),
-    getInstitutionalMetrics(),
-  ]);
+  const [{ userId }, role] = await Promise.all([auth(), getRole()]);
 
   const dashboardUrl = role ? `/${role}` : "/admin";
 
@@ -144,7 +102,7 @@ export default async function HomePage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground tabular-nums">
-                    +{metrics.activeProfs.toLocaleString("pt-BR")}
+                    {INSTITUTIONAL_METRICS.activeProfessionals}
                   </p>
                   <p className="text-sm font-semibold text-foreground">
                     Profissionais Ativos
@@ -162,7 +120,7 @@ export default async function HomePage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground tabular-nums">
-                    +{metrics.totalClients.toLocaleString("pt-BR")}
+                    {INSTITUTIONAL_METRICS.clientsServed}
                   </p>
                   <p className="text-sm font-semibold text-foreground">
                     Clientes &amp; Tomadores Atendidos
@@ -180,18 +138,18 @@ export default async function HomePage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-4xl sm:text-5xl font-bold tracking-tight text-primary tabular-nums">
-                    {formatCompactBRL(metrics.avgTransaction)}
+                    {INSTITUTIONAL_METRICS.monthlyVolume}
                   </p>
                   <p className="text-sm font-semibold text-foreground">
-                    Ticket Médio por Transação
+                    Volume Médio Mensal
                   </p>
                 </div>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   Mais de{" "}
                   <strong className="text-foreground font-semibold tabular-nums">
-                    {formatCompactBRL(metrics.totalVolume)}
+                    {INSTITUTIONAL_METRICS.currentYearVolume}
                   </strong>{" "}
-                  movimentados com rastreabilidade fiscal, retenções calculadas e repasse conferido.
+                  movimentados no ano corrente com rastreabilidade fiscal, retenções calculadas e repasse conferido.
                 </p>
               </div>
             </div>
