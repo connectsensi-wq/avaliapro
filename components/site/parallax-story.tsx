@@ -188,150 +188,145 @@ export function ParallaxStory() {
         const alignRight = index % 2 === 1;
 
         return (
-        <section
-          key={chapter.id}
-          id={chapter.id}
-          data-story-section
-          data-story-first={index === 0 ? "true" : undefined}
-          className={`story-parallax-section relative min-h-[92svh] sm:min-h-[100svh] flex items-center ${
-            index === 0 ? "story-parallax-section-first" : ""
-          }`}
-        >
-          {/* Imagem Full-Bleed em Parallax */}
-          <div data-story-bg className="story-parallax-bg">
-            <Image
-              src={chapter.image}
-              alt={chapter.imageAlt}
-              fill
-              priority={index === 0}
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          </div>
-
-          {/* Vinheta editorial clara sutil acompanhando o lado do texto para destacar as imagens */}
-          <div
-            aria-hidden="true"
-            className={`absolute inset-0 ${
-              chapter.isFinale
-                ? "bg-gradient-to-r from-white/78 via-white/46 to-transparent dark:from-slate-950/85 dark:via-slate-950/55 dark:to-transparent"
-                : alignRight
-                  ? "bg-gradient-to-l from-white/78 via-white/46 to-transparent dark:from-slate-950/85 dark:via-slate-950/55 dark:to-transparent"
-                  : "bg-gradient-to-r from-white/78 via-white/46 to-transparent dark:from-slate-950/85 dark:via-slate-950/55 dark:to-transparent"
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-white/30 via-transparent to-white/20 dark:from-slate-950/60 dark:via-transparent dark:to-slate-950/30"
-          />
-
-          {/* Conteúdo Narrativo (alternando esquerda / direita) */}
-          <div
-            data-story-copy
-            className={`story-parallax-copy relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-14 py-28 sm:py-32 ${
-              alignRight ? "lg:pr-20" : ""
-            }`}
+          <section
+            key={chapter.id}
+            id={chapter.id}
+            data-story-section
+            data-story-first={index === 0 ? "true" : undefined}
+            className={`story-parallax-section relative min-h-[92svh] sm:min-h-[100svh] flex items-center ${index === 0 ? "story-parallax-section-first" : ""
+              }`}
           >
+            {/* Imagem Full-Bleed em Parallax */}
+            <div data-story-bg className="story-parallax-bg">
+              <Image
+                src={chapter.image}
+                alt={chapter.imageAlt}
+                fill
+                priority={index === 0}
+                sizes="100vw"
+                className="object-cover object-center"
+              />
+            </div>
+
+            {/* Vinheta editorial clara sutil acompanhando o lado do texto para destacar as imagens */}
             <div
-              className={`max-w-3xl space-y-6 ${
-                alignRight
+              aria-hidden="true"
+              className={`absolute inset-0 ${chapter.isFinale
+                ? "bg-gradient-to-r from-white/85 via-white/55 to-transparent dark:from-slate-950/85 dark:via-slate-950/55 dark:to-transparent"
+                : alignRight
+                  ? "bg-gradient-to-l from-white/85 via-white/55 to-transparent dark:from-slate-950/85 dark:via-slate-950/55 dark:to-transparent"
+                  : "bg-gradient-to-r from-white/85 via-white/55 to-transparent dark:from-slate-950/85 dark:via-slate-950/55 dark:to-transparent"
+                }`}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-white/30 via-transparent to-white/20 dark:from-slate-950/60 dark:via-transparent dark:to-slate-950/30"
+            />
+
+            {/* Conteúdo Narrativo (alternando esquerda / direita) */}
+            <div
+              data-story-copy
+              className={`story-parallax-copy relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-14 py-28 sm:py-32 ${alignRight ? "lg:pr-20" : ""
+                }`}
+            >
+              <div
+                className={`max-w-3xl space-y-6 ${alignRight
                   ? "ml-auto text-right flex flex-col items-end"
                   : "mr-auto text-left flex flex-col items-start"
-              }`}
-            >
-              {/* Eyebrow */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-700/20 dark:border-white/15 bg-white/85 dark:bg-slate-900/70 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-800 dark:text-emerald-300 shadow-2xs tabular-nums">
-                {chapter.isFinale && (
-                  <HeartHandshake className="size-3.5 text-emerald-700 dark:text-emerald-300" />
+                  }`}
+              >
+                {/* Eyebrow */}
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-700/20 dark:border-white/15 bg-white/85 dark:bg-slate-900/70 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-800 dark:text-emerald-300 shadow-2xs tabular-nums">
+                  {chapter.isFinale && (
+                    <HeartHandshake className="size-3.5 text-emerald-700 dark:text-emerald-300" />
+                  )}
+                  <span>{chapter.eyebrow}</span>
+                </div>
+
+                {/* Headline */}
+                {index === 0 ? (
+                  <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-slate-950 dark:text-white leading-[1.12] drop-shadow-[0_1px_14px_rgba(255,255,255,0.85)] dark:drop-shadow-none">
+                    {chapter.headline}{" "}
+                    <span className="text-emerald-700 dark:text-emerald-300">
+                      {chapter.highlight}
+                    </span>
+                  </h1>
+                ) : (
+                  <h2 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-tight text-slate-950 dark:text-white leading-[1.14] drop-shadow-[0_1px_14px_rgba(255,255,255,0.85)] dark:drop-shadow-none">
+                    {chapter.headline}{" "}
+                    <span className="text-emerald-700 dark:text-emerald-300">
+                      {chapter.highlight}
+                    </span>
+                  </h2>
                 )}
-                <span>{chapter.eyebrow}</span>
+
+                {/* Subcopy */}
+                <p className="text-base sm:text-lg lg:text-xl text-slate-800 dark:text-slate-200/90 font-normal leading-relaxed max-w-2xl drop-shadow-[0_1px_10px_rgba(255,255,255,0.9)] dark:drop-shadow-none">
+                  {chapter.subcopy}
+                </p>
+
+                {/* Ações no capítulo 1 (dica de rolagem) e no capítulo 7 (virada VisionMED) */}
+                {index === 0 && (
+                  <div className="pt-4 flex flex-wrap items-center gap-4">
+                    <a
+                      href="#capitulo-2"
+                      className="inline-flex items-center gap-2 rounded-full border border-slate-300/90 dark:border-white/20 bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 backdrop-blur-md px-5 py-2.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-white shadow-xs transition-colors"
+                    >
+                      Continue lendo a sua história
+                      <ArrowDown className="size-4 text-emerald-700 dark:text-emerald-300" />
+                    </a>
+                    <Link
+                      href="/contato"
+                      className="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200 underline-offset-4 hover:underline transition-colors"
+                    >
+                      Falar com a VisionMED
+                    </Link>
+                  </div>
+                )}
+
+                {chapter.isFinale && (
+                  <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+                    <Link href="/contato">
+                      <Button
+                        size="lg"
+                        className="w-full sm:w-auto h-12 px-7 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm shadow-md gap-2"
+                      >
+                        Quero simplificar minha rotina PJ
+                        <ArrowRight className="size-4" />
+                      </Button>
+                    </Link>
+                    <Link href="/servicos">
+                      <Button
+                        size="lg"
+                        variant="outline"
+                        className="w-full sm:w-auto h-12 px-7 rounded-full border-slate-300 dark:border-white/25 bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 text-slate-900 dark:text-white backdrop-blur-md font-medium text-sm"
+                      >
+                        Conhecer nossos serviços
+                      </Button>
+                    </Link>
+                  </div>
+                )}
               </div>
-
-              {/* Headline */}
-              {index === 0 ? (
-                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-slate-950 dark:text-white leading-[1.12] drop-shadow-[0_1px_14px_rgba(255,255,255,0.85)] dark:drop-shadow-none">
-                  {chapter.headline}{" "}
-                  <span className="text-emerald-700 dark:text-emerald-300">
-                    {chapter.highlight}
-                  </span>
-                </h1>
-              ) : (
-                <h2 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-tight text-slate-950 dark:text-white leading-[1.14] drop-shadow-[0_1px_14px_rgba(255,255,255,0.85)] dark:drop-shadow-none">
-                  {chapter.headline}{" "}
-                  <span className="text-emerald-700 dark:text-emerald-300">
-                    {chapter.highlight}
-                  </span>
-                </h2>
-              )}
-
-              {/* Subcopy */}
-              <p className="text-base sm:text-lg lg:text-xl text-slate-800 dark:text-slate-200/90 font-normal leading-relaxed max-w-2xl drop-shadow-[0_1px_10px_rgba(255,255,255,0.9)] dark:drop-shadow-none">
-                {chapter.subcopy}
-              </p>
-
-              {/* Ações no capítulo 1 (dica de rolagem) e no capítulo 7 (virada VisionMED) */}
-              {index === 0 && (
-                <div className="pt-4 flex flex-wrap items-center gap-4">
-                  <a
-                    href="#capitulo-2"
-                    className="inline-flex items-center gap-2 rounded-full border border-slate-300/90 dark:border-white/20 bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 backdrop-blur-md px-5 py-2.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-white shadow-xs transition-colors"
-                  >
-                    Continue lendo a sua história
-                    <ArrowDown className="size-4 text-emerald-700 dark:text-emerald-300" />
-                  </a>
-                  <Link
-                    href="/contato"
-                    className="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-200 underline-offset-4 hover:underline transition-colors"
-                  >
-                    Falar com a VisionMED
-                  </Link>
-                </div>
-              )}
-
-              {chapter.isFinale && (
-                <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
-                  <Link href="/contato">
-                    <Button
-                      size="lg"
-                      className="w-full sm:w-auto h-12 px-7 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm shadow-md gap-2"
-                    >
-                      Quero simplificar minha rotina PJ
-                      <ArrowRight className="size-4" />
-                    </Button>
-                  </Link>
-                  <Link href="/servicos">
-                    <Button
-                      size="lg"
-                      variant="outline"
-                      className="w-full sm:w-auto h-12 px-7 rounded-full border-slate-300 dark:border-white/25 bg-white/85 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 text-slate-900 dark:text-white backdrop-blur-md font-medium text-sm"
-                    >
-                      Conhecer nossos serviços
-                    </Button>
-                  </Link>
-                </div>
-              )}
             </div>
-          </div>
 
-          {/* Indicador minimalista de capítulo na borda direita (Desktop) */}
-          <div
-            aria-hidden="true"
-            className="hidden lg:flex flex-col items-center gap-2 absolute right-8 top-1/2 -translate-y-1/2 z-10"
-          >
-            {STORY_CHAPTERS.map((c, dotIdx) => (
-              <a
-                key={c.id}
-                href={`#${c.id}`}
-                tabIndex={-1}
-                className={`rounded-full transition-all duration-300 ${
-                  dotIdx === index
+            {/* Indicador minimalista de capítulo na borda direita (Desktop) */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:flex flex-col items-center gap-2 absolute right-8 top-1/2 -translate-y-1/2 z-10"
+            >
+              {STORY_CHAPTERS.map((c, dotIdx) => (
+                <a
+                  key={c.id}
+                  href={`#${c.id}`}
+                  tabIndex={-1}
+                  className={`rounded-full transition-all duration-300 ${dotIdx === index
                     ? "h-6 w-1.5 bg-emerald-600 dark:bg-emerald-400"
                     : "size-1.5 bg-slate-900/25 hover:bg-slate-900/55 dark:bg-white/30 dark:hover:bg-white/60"
-                }`}
-              />
-            ))}
-          </div>
-        </section>
+                    }`}
+                />
+              ))}
+            </div>
+          </section>
         );
       })}
     </div>
