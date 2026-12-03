@@ -7,11 +7,19 @@ const matchers = Object.keys(routeAccess).map((route) => ({
   allowedRoles: routeAccess[route],
 }));
 
+const isSignUpRoute = createRouteMatcher(["/sign-up(.*)"]);
 const isAuthRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
 
 export default clerkMiddleware(async (auth, req) => {
   const { userId, sessionClaims } = await auth();
   const url = new URL(req.url);
+
+  // Bloqueia acesso público à criação de conta (/sign-up) -> contas são criadas apenas pelo admin
+  if (isSignUpRoute(req)) {
+    return NextResponse.redirect(
+      new URL(userId ? "/" : "/sign-in", url.origin)
+    );
+  }
 
   const rawRole = (
     (sessionClaims?.metadata as { role?: string } | undefined)?.role || ""
