@@ -390,9 +390,9 @@ export function buildTinusGerarNfseXml(input: TinusRpsBuildInput): {
     const xLocIncid = (input.ibscbs.xLocalidadeIncid || "OLINDA/PE").toUpperCase();
 
     // Regra E1555 (NT 009): vTotNF = vLiq (em 2026); a partir de 2027 = vLiq + vCBS + vIBSTot.
-    // Na TINUS Olinda (ABRASF 2.03 -> Padrão Nacional v1.01), o vTotalRet/vLiq gerado pela prefeitura
-    // soma apenas ISS retido + INSS + IRRF + CSLL (ValorPis e ValorCofins no grupo piscofins não entram
-    // no abatimento do vLiq da TINUS, mesmo com tpRetPisCofins = 3).
+    // Na TINUS Olinda (ABRASF 2.03 -> Padrão Nacional v1.01 / NT 007), ValorCsll (<vRetCSLL>) carrega
+    // as Contribuições Sociais Retidas consolidadas (PIS + COFINS + CSLL = CSRF), de modo que
+    // vTotalRet = ISS retido + INSS + IRRF + CSRF e vLiq = vServ - descontos - vTotalRet.
     const issRetVal = v.issRetained ? (valorIss ?? 0) : 0;
     const totalRet = round2(
       issRetVal +

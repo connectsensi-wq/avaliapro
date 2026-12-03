@@ -139,24 +139,6 @@ export function ParallaxStory() {
         const bg = section.querySelector<HTMLElement>("[data-story-bg]");
         if (!bg) return;
         const rect = section.getBoundingClientRect();
-        const isFirst = section.dataset.storyFirst === "true";
-
-        if (isFirst) {
-          const exitProgress = Math.max(
-            0,
-            Math.min(1, -rect.top / Math.max(1, rect.height))
-          );
-          const offsetPct = -6 + exitProgress * 20;
-          const scale = 1.1 + exitProgress * 0.05;
-          bg.style.transform = `translate3d(0, ${offsetPct.toFixed(2)}%, 0) scale(${scale.toFixed(3)})`;
-          const copy = section.querySelector<HTMLElement>("[data-story-copy]");
-          if (copy) {
-            copy.style.transform = `translate3d(0, ${(-exitProgress * 56).toFixed(1)}px, 0)`;
-            copy.style.opacity = String(Math.max(0.12, 1 - exitProgress * 0.88));
-          }
-          return;
-        }
-
         const progress = (vh - rect.top) / (vh + rect.height);
         const clamped = Math.max(0, Math.min(1, progress));
         const offsetPct = (clamped - 0.5) * 16;
@@ -208,9 +190,7 @@ export function ParallaxStory() {
             key={chapter.id}
             id={chapter.id}
             data-story-section
-            data-story-first={index === 0 ? "true" : undefined}
-            className={`story-parallax-section relative min-h-[92svh] sm:min-h-[100svh] flex items-center ${index === 0 ? "story-parallax-section-first" : ""
-              }`}
+            className="story-parallax-section relative min-h-[92svh] sm:min-h-[100svh] flex items-center"
           >
             {/* Imagem Full-Bleed em Parallax */}
             <div data-story-bg className="story-parallax-bg">
@@ -242,8 +222,9 @@ export function ParallaxStory() {
             {/* Conteúdo Narrativo (alternando esquerda / direita) */}
             <div
               data-story-copy
-              className={`story-parallax-copy relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-14 py-28 sm:py-32 ${alignRight ? "lg:pr-20" : ""
-                }`}
+              className={`story-parallax-copy relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-14 py-28 sm:py-32 ${
+                alignRight ? "lg:pr-20" : ""
+              }`}
             >
               <div
                 className={`max-w-3xl space-y-6 ${alignRight
@@ -260,21 +241,12 @@ export function ParallaxStory() {
                 </div>
 
                 {/* Headline */}
-                {index === 0 ? (
-                  <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-slate-950 dark:text-white leading-[1.12] drop-shadow-[0_1px_14px_rgba(255,255,255,0.85)] dark:drop-shadow-none">
-                    {chapter.headline}{" "}
-                    <span className="text-emerald-700 dark:text-emerald-300">
-                      {chapter.highlight}
-                    </span>
-                  </h1>
-                ) : (
-                  <h2 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-tight text-slate-950 dark:text-white leading-[1.14] drop-shadow-[0_1px_14px_rgba(255,255,255,0.85)] dark:drop-shadow-none">
-                    {chapter.headline}{" "}
-                    <span className="text-emerald-700 dark:text-emerald-300">
-                      {chapter.highlight}
-                    </span>
-                  </h2>
-                )}
+                <h2 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-tight text-slate-950 dark:text-white leading-[1.14] drop-shadow-[0_1px_14px_rgba(255,255,255,0.85)] dark:drop-shadow-none">
+                  {chapter.headline}{" "}
+                  <span className="text-emerald-700 dark:text-emerald-300">
+                    {chapter.highlight}
+                  </span>
+                </h2>
 
                 {/* Subcopy */}
                 <p className="text-base sm:text-lg lg:text-xl text-slate-800 dark:text-slate-200/90 font-normal leading-relaxed max-w-2xl drop-shadow-[0_1px_10px_rgba(255,255,255,0.9)] dark:drop-shadow-none">

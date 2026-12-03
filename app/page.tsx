@@ -3,6 +3,7 @@ import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { getRole } from "@/utils/roles";
 import { SiteNavbar } from "@/components/site/site-navbar";
+import { HeroProposal } from "@/components/site/hero-proposal";
 import { ParallaxStory } from "@/components/site/parallax-story";
 import { PortalShowcase } from "@/components/site/portal-showcase";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -19,10 +20,10 @@ import {
 } from "lucide-react";
 
 const INSTITUTIONAL_METRICS = {
-  activeProfessionals: "+180",
-  clientsServed: "+900",
-  monthlyVolume: "+1,1 milhão",
-  currentYearVolume: "R$ 13,8 milhões",
+  activeProfessionals: "+500",
+  clientsServed: "+1.000",
+  monthlyVolume: "+3,1 milhão",
+  currentYearVolume: "R$ 37,6 milhões",
 } as const;
 
 const SERVICES_SUMMARY = [
@@ -70,6 +71,9 @@ export default async function HomePage() {
       />
 
       <main className="flex-1">
+        {/* Seção Inicial: Proposta de Valor da VisionMED */}
+        <HeroProposal />
+
         {/* Seções 1 a 7: Narrativa Emocional em Parallax Full-Bleed */}
         <ParallaxStory />
 

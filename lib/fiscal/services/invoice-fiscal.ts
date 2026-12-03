@@ -588,7 +588,9 @@ async function executeEmitInvoiceNfse(
         vCofins: cofinsValue || undefined,
         vInss: inssValue || undefined,
         vIr: irValue || undefined,
-        vCsll: csllValue || undefined,
+        // NT 007 / Padrão Nacional (TINUS): ValorCsll -> <vRetCSLL> ("Contribuições Sociais - Retidas")
+        // recebe a soma consolidada de PIS + COFINS + CSLL retidos (CSRF 4,65%), abatendo corretamente o vLiq.
+        vCsll: csrfSum || undefined,
         pAliqPis: hasPisCofins ? pisRateSvc : undefined,
         pAliqCofins: hasPisCofins ? cofinsRateSvc : undefined,
         vBcPisCofins: hasPisCofins ? totalServiceValue : undefined,
@@ -680,7 +682,8 @@ async function executeEmitInvoiceNfse(
         pAliq: issRatePercent,
         vRetCP: inssValue || undefined,
         vRetIRRF: irValue || undefined,
-        vRetCSLL: csllValue || undefined,
+        // NT 007 / Padrão Nacional: <vRetCSLL> ("Contribuições Sociais - Retidas") = PIS + COFINS + CSLL retidos
+        vRetCSLL: csrfSum || undefined,
         piscofins: hasPisCofins
           ? {
               cst: pisCofinsCst,

@@ -4,7 +4,14 @@ import { getRole } from "@/utils/roles";
 import { SiteNavbar } from "@/components/site/site-navbar";
 import { SiteFooter } from "@/components/site/site-footer";
 import { ContactForm } from "@/components/site/contact-form";
-import { Clock, Mail, MapPin, MessageSquare } from "lucide-react";
+import {
+  Clock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  MessageSquare,
+} from "lucide-react";
+import { SITE_CONTACT } from "@/lib/site-contact";
 
 export const metadata = {
   title: "Contato | VisionMED Contabilidade em Saúde",
@@ -55,15 +62,32 @@ export default async function ContatoPage() {
                 <div className="space-y-4 text-sm">
                   <div className="flex items-start gap-3">
                     <div className="size-9 rounded-lg bg-accent text-primary flex items-center justify-center shrink-0">
+                      <MessageCircle className="size-4" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground">WhatsApp</p>
+                      <a
+                        href={SITE_CONTACT.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-muted-foreground hover:text-primary transition-colors tabular-nums"
+                      >
+                        {SITE_CONTACT.whatsappDisplay}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <div className="size-9 rounded-lg bg-accent text-primary flex items-center justify-center shrink-0">
                       <Mail className="size-4" />
                     </div>
                     <div>
                       <p className="font-medium text-foreground">E-mail</p>
                       <a
-                        href="mailto:contato@visionmed.com.br"
+                        href={`mailto:${SITE_CONTACT.email}`}
                         className="text-muted-foreground hover:text-primary transition-colors"
                       >
-                        contato@visionmed.com.br
+                        {SITE_CONTACT.email}
                       </a>
                     </div>
                   </div>
@@ -73,11 +97,11 @@ export default async function ContatoPage() {
                       <MapPin className="size-4" />
                     </div>
                     <div>
-                      <p className="font-medium text-foreground">Localização</p>
-                      <p className="text-muted-foreground">
-                        Recife &amp; Olinda — Pernambuco
+                      <p className="font-medium text-foreground">Endereço</p>
+                      <p className="text-muted-foreground leading-relaxed">
+                        {SITE_CONTACT.addressLine1}
                         <br />
-                        Atendimento digital para profissionais em todo o Brasil
+                        {SITE_CONTACT.addressLine2}
                       </p>
                     </div>
                   </div>

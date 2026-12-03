@@ -5,9 +5,10 @@ import {
   ArrowUpRight,
   Mail,
   MapPin,
-  Phone,
+  MessageCircle,
   ShieldCheck,
 } from "lucide-react";
+import { SITE_CONTACT } from "@/lib/site-contact";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -133,7 +134,7 @@ export function SiteFooter() {
           </div>
 
           {/* Atendimento */}
-          <div className="lg:col-span-3 space-y-4">
+          <div className="lg:col-span-3 space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
               Atendimento
             </h3>
@@ -141,26 +142,28 @@ export function SiteFooter() {
               <li className="flex items-start gap-2.5">
                 <MapPin className="size-4 text-primary shrink-0 mt-0.5" />
                 <span>
-                  Recife &amp; Olinda — Pernambuco, atendimento nacional para profissionais de saúde
+                  {SITE_CONTACT.addressFull}
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="size-4 text-primary shrink-0" />
                 <a
-                  href="mailto:contato@visionmed.com.br"
+                  href={`mailto:${SITE_CONTACT.email}`}
                   className="hover:text-foreground transition-colors"
                 >
-                  contato@visionmed.com.br
+                  {SITE_CONTACT.email}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="size-4 text-primary shrink-0" />
-                <Link
-                  href="/contato"
-                  className="hover:text-foreground transition-colors"
+                <MessageCircle className="size-4 text-primary shrink-0" />
+                <a
+                  href={SITE_CONTACT.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-foreground transition-colors tabular-nums"
                 >
-                  Agendar conversa com especialista
-                </Link>
+                  WhatsApp: {SITE_CONTACT.whatsappDisplay}
+                </a>
               </li>
             </ul>
           </div>
