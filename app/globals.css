@@ -401,5 +401,38 @@
       animation: story-copy-reveal linear both;
       animation-timeline: --story-section;
     }
+
+    /* Seção 1 já inicia visível no topo (scrollY = 0), então usa todo o range de exit */
+    @keyframes story-bg-parallax-first {
+      from {
+        transform: translate3d(0, -6%, 0) scale(1.1);
+      }
+      to {
+        transform: translate3d(0, 14%, 0) scale(1.15);
+      }
+    }
+
+    @keyframes story-copy-exit-first {
+      from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        opacity: 0.12;
+        transform: translate3d(0, -56px, 0);
+      }
+    }
+
+    .story-parallax-section-first .story-parallax-bg {
+      animation: story-bg-parallax-first linear both;
+      animation-timeline: --story-section;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .story-parallax-section-first .story-parallax-copy {
+      animation: story-copy-exit-first linear both;
+      animation-timeline: --story-section;
+      animation-range: exit 0% exit 100%;
+    }
   }
 }
