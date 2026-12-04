@@ -245,7 +245,8 @@ export function buildDpsXmlV101(input: DpsBuildInput): {
         : input.tomador.documentType === "NIF"
           ? tag("NIF", docClean)
           : tag("CNPJ", docClean);
-    tomaXml = `<toma>${docTag}${tag("IM", input.tomador.im)}${tag(
+    const tomaImClean = input.tomador.im?.replace(/\D/g, "") || undefined;
+    tomaXml = `<toma>${docTag}${tag("IM", tomaImClean)}${tag(
       "xNome",
       input.tomador.xNome
     )}${buildAddressXml(input.tomador.end)}${tag(
