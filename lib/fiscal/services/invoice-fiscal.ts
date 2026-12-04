@@ -481,10 +481,6 @@ async function executeEmitInvoiceNfse(
   });
 
   const valTotTributos = leiTransp.totalMonetary;
-  const tinusDiscriminacao =
-    leiTransp.text && !serviceDescription.includes("12.741/2012")
-      ? `${serviceDescription} | ${leiTransp.text}`
-      : serviceDescription;
 
   // Mapeamento para Sefin Nacional (dps-builder.ts: 1=monetário, 2=percentuais, 3=indTotTrib=0, 4=pTotTribSN)
   const sefinTotTribMode: 1 | 2 | 3 | 4 =
@@ -573,7 +569,7 @@ async function executeEmitInvoiceNfse(
         cTribMun: serviceRow?.c_trib_mun ?? undefined,
         cnae: svcCodes.cnae,
         cNbs: svcCodes.cNbs,
-        xDescServ: tinusDiscriminacao,
+        xDescServ: serviceDescription,
         cLocPrestacao: servicePrestMunCode,
         cMunIncidencia: companyMunCode,
         tribIssqn,
