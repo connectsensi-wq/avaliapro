@@ -64,6 +64,7 @@ export async function GET(req: Request) {
           client_id: true,
           invoice_number: true,
           issue_date: true,
+          competence_date: true,
           tax_retained: true,
           operation_nature: true,
           service_code: true,
@@ -237,6 +238,9 @@ export async function POST(req: Request) {
         client_id: body.client_id,
         invoice_number: invoiceNumber,
         issue_date: new Date(body.issue_date),
+        competence_date: body.competence_date
+          ? new Date(body.competence_date)
+          : new Date(body.issue_date),
         tax_retained: Boolean(body.tax_retained),
         operation_nature: body.operation_nature,
         service_code: String(body.service_code),

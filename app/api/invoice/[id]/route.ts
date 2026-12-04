@@ -258,6 +258,11 @@ export async function PUT(
       data: {
         invoice_number: body.invoice_number,
         issue_date: body.issue_date ? new Date(body.issue_date) : undefined,
+        competence_date: body.competence_date
+          ? new Date(body.competence_date)
+          : body.issue_date
+            ? new Date(body.issue_date)
+            : undefined,
         tax_retained: body.tax_retained,
         operation_nature: body.operation_nature,
         service_code: body.service_code,

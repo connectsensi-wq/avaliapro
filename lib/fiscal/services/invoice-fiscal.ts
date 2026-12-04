@@ -530,12 +530,14 @@ async function executeEmitInvoiceNfse(
 
   let signedPayloadXml = "";
 
+  const competenceDate = invoice.competence_date || invoice.issue_date;
+
   if (providerKey === "tinus_olinda") {
     const built = buildTinusGerarNfseXml({
       rpsNumber,
       rpsSeries,
       issueDate: invoice.issue_date,
-      competenceDate: invoice.issue_date,
+      competenceDate,
       prestador: {
         cnpj: companyDoc,
         im: company.municipal_registration,
@@ -621,7 +623,7 @@ async function executeEmitInvoiceNfse(
       dhEmi: new Date(),
       serie: rpsSeries.padStart(5, "0"),
       nDPS: rpsNumber,
-      dCompet: invoice.issue_date,
+      dCompet: competenceDate,
       cLocEmi: companyMunCode,
       prestador: {
         cnpj: companyDoc,

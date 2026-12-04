@@ -16,6 +16,7 @@ export interface Invoice {
   client_id: string;
   invoice_number: string;
   issue_date: string;
+  competence_date?: string | null;
   tax_retained: boolean;
   operation_nature: OperationNature;
   service_code: string;

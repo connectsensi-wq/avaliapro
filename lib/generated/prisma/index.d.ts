@@ -9999,6 +9999,7 @@ export namespace Prisma {
     client_id: string | null
     invoice_number: string | null
     issue_date: Date | null
+    competence_date: Date | null
     tax_retained: boolean | null
     operation_nature: $Enums.OperationNature | null
     service_code: string | null
@@ -10048,6 +10049,7 @@ export namespace Prisma {
     client_id: string | null
     invoice_number: string | null
     issue_date: Date | null
+    competence_date: Date | null
     tax_retained: boolean | null
     operation_nature: $Enums.OperationNature | null
     service_code: string | null
@@ -10097,6 +10099,7 @@ export namespace Prisma {
     client_id: number
     invoice_number: number
     issue_date: number
+    competence_date: number
     tax_retained: number
     operation_nature: number
     service_code: number
@@ -10164,6 +10167,7 @@ export namespace Prisma {
     client_id?: true
     invoice_number?: true
     issue_date?: true
+    competence_date?: true
     tax_retained?: true
     operation_nature?: true
     service_code?: true
@@ -10213,6 +10217,7 @@ export namespace Prisma {
     client_id?: true
     invoice_number?: true
     issue_date?: true
+    competence_date?: true
     tax_retained?: true
     operation_nature?: true
     service_code?: true
@@ -10262,6 +10267,7 @@ export namespace Prisma {
     client_id?: true
     invoice_number?: true
     issue_date?: true
+    competence_date?: true
     tax_retained?: true
     operation_nature?: true
     service_code?: true
@@ -10398,6 +10404,7 @@ export namespace Prisma {
     client_id: string
     invoice_number: string
     issue_date: Date
+    competence_date: Date | null
     tax_retained: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -10466,6 +10473,7 @@ export namespace Prisma {
     client_id?: boolean
     invoice_number?: boolean
     issue_date?: boolean
+    competence_date?: boolean
     tax_retained?: boolean
     operation_nature?: boolean
     service_code?: boolean
@@ -10522,6 +10530,7 @@ export namespace Prisma {
     client_id?: boolean
     invoice_number?: boolean
     issue_date?: boolean
+    competence_date?: boolean
     tax_retained?: boolean
     operation_nature?: boolean
     service_code?: boolean
@@ -10573,6 +10582,7 @@ export namespace Prisma {
     client_id?: boolean
     invoice_number?: boolean
     issue_date?: boolean
+    competence_date?: boolean
     tax_retained?: boolean
     operation_nature?: boolean
     service_code?: boolean
@@ -10624,6 +10634,7 @@ export namespace Prisma {
     client_id?: boolean
     invoice_number?: boolean
     issue_date?: boolean
+    competence_date?: boolean
     tax_retained?: boolean
     operation_nature?: boolean
     service_code?: boolean
@@ -10667,7 +10678,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type InvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "client_id" | "invoice_number" | "issue_date" | "tax_retained" | "operation_nature" | "service_code" | "service_description" | "service_location" | "service_municipality_code" | "service_municipality_name" | "is_substitute" | "substitute_number" | "from_rps" | "rps_number" | "rps_date" | "base_amount" | "tax_rate" | "iss_amount" | "total_amount" | "total_retentions" | "observations" | "status" | "locked" | "fiscal_status" | "fiscal_provider" | "fiscal_environment" | "access_key" | "nfse_number" | "verification_code" | "rps_series" | "protocol" | "rejection_code" | "rejection_message" | "dps_xml" | "nfse_xml" | "cancellation_code" | "cancellation_reason" | "cancellation_xml" | "emitted_at" | "cancelled_at" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["invoice"]>
+  export type InvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "client_id" | "invoice_number" | "issue_date" | "competence_date" | "tax_retained" | "operation_nature" | "service_code" | "service_description" | "service_location" | "service_municipality_code" | "service_municipality_name" | "is_substitute" | "substitute_number" | "from_rps" | "rps_number" | "rps_date" | "base_amount" | "tax_rate" | "iss_amount" | "total_amount" | "total_retentions" | "observations" | "status" | "locked" | "fiscal_status" | "fiscal_provider" | "fiscal_environment" | "access_key" | "nfse_number" | "verification_code" | "rps_series" | "protocol" | "rejection_code" | "rejection_message" | "dps_xml" | "nfse_xml" | "cancellation_code" | "cancellation_reason" | "cancellation_xml" | "emitted_at" | "cancelled_at" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["invoice"]>
   export type InvoiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     client?: boolean | ClientDefaultArgs<ExtArgs>
@@ -10702,6 +10713,7 @@ export namespace Prisma {
       client_id: string
       invoice_number: string
       issue_date: Date
+      competence_date: Date | null
       tax_retained: boolean
       operation_nature: $Enums.OperationNature
       service_code: string
@@ -11177,6 +11189,7 @@ export namespace Prisma {
     readonly client_id: FieldRef<"Invoice", 'String'>
     readonly invoice_number: FieldRef<"Invoice", 'String'>
     readonly issue_date: FieldRef<"Invoice", 'DateTime'>
+    readonly competence_date: FieldRef<"Invoice", 'DateTime'>
     readonly tax_retained: FieldRef<"Invoice", 'Boolean'>
     readonly operation_nature: FieldRef<"Invoice", 'OperationNature'>
     readonly service_code: FieldRef<"Invoice", 'String'>
@@ -24060,6 +24073,7 @@ export namespace Prisma {
     client_id: 'client_id',
     invoice_number: 'invoice_number',
     issue_date: 'issue_date',
+    competence_date: 'competence_date',
     tax_retained: 'tax_retained',
     operation_nature: 'operation_nature',
     service_code: 'service_code',
@@ -25460,6 +25474,7 @@ export namespace Prisma {
     client_id?: StringFilter<"Invoice"> | string
     invoice_number?: StringFilter<"Invoice"> | string
     issue_date?: DateTimeFilter<"Invoice"> | Date | string
+    competence_date?: DateTimeNullableFilter<"Invoice"> | Date | string | null
     tax_retained?: BoolFilter<"Invoice"> | boolean
     operation_nature?: EnumOperationNatureFilter<"Invoice"> | $Enums.OperationNature
     service_code?: StringFilter<"Invoice"> | string
@@ -25515,6 +25530,7 @@ export namespace Prisma {
     client_id?: SortOrder
     invoice_number?: SortOrder
     issue_date?: SortOrder
+    competence_date?: SortOrderInput | SortOrder
     tax_retained?: SortOrder
     operation_nature?: SortOrder
     service_code?: SortOrder
@@ -25573,6 +25589,7 @@ export namespace Prisma {
     client_id?: StringFilter<"Invoice"> | string
     invoice_number?: StringFilter<"Invoice"> | string
     issue_date?: DateTimeFilter<"Invoice"> | Date | string
+    competence_date?: DateTimeNullableFilter<"Invoice"> | Date | string | null
     tax_retained?: BoolFilter<"Invoice"> | boolean
     operation_nature?: EnumOperationNatureFilter<"Invoice"> | $Enums.OperationNature
     service_code?: StringFilter<"Invoice"> | string
@@ -25628,6 +25645,7 @@ export namespace Prisma {
     client_id?: SortOrder
     invoice_number?: SortOrder
     issue_date?: SortOrder
+    competence_date?: SortOrderInput | SortOrder
     tax_retained?: SortOrder
     operation_nature?: SortOrder
     service_code?: SortOrder
@@ -25685,6 +25703,7 @@ export namespace Prisma {
     client_id?: StringWithAggregatesFilter<"Invoice"> | string
     invoice_number?: StringWithAggregatesFilter<"Invoice"> | string
     issue_date?: DateTimeWithAggregatesFilter<"Invoice"> | Date | string
+    competence_date?: DateTimeNullableWithAggregatesFilter<"Invoice"> | Date | string | null
     tax_retained?: BoolWithAggregatesFilter<"Invoice"> | boolean
     operation_nature?: EnumOperationNatureWithAggregatesFilter<"Invoice"> | $Enums.OperationNature
     service_code?: StringWithAggregatesFilter<"Invoice"> | string
@@ -27797,6 +27816,7 @@ export namespace Prisma {
     id?: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -27852,6 +27872,7 @@ export namespace Prisma {
     client_id: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -27903,6 +27924,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -27958,6 +27980,7 @@ export namespace Prisma {
     client_id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -28011,6 +28034,7 @@ export namespace Prisma {
     client_id: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -28058,6 +28082,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -28107,6 +28132,7 @@ export namespace Prisma {
     client_id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -30259,6 +30285,7 @@ export namespace Prisma {
     client_id?: SortOrder
     invoice_number?: SortOrder
     issue_date?: SortOrder
+    competence_date?: SortOrder
     tax_retained?: SortOrder
     operation_nature?: SortOrder
     service_code?: SortOrder
@@ -30316,6 +30343,7 @@ export namespace Prisma {
     client_id?: SortOrder
     invoice_number?: SortOrder
     issue_date?: SortOrder
+    competence_date?: SortOrder
     tax_retained?: SortOrder
     operation_nature?: SortOrder
     service_code?: SortOrder
@@ -30365,6 +30393,7 @@ export namespace Prisma {
     client_id?: SortOrder
     invoice_number?: SortOrder
     issue_date?: SortOrder
+    competence_date?: SortOrder
     tax_retained?: SortOrder
     operation_nature?: SortOrder
     service_code?: SortOrder
@@ -33159,6 +33188,7 @@ export namespace Prisma {
     id?: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -33212,6 +33242,7 @@ export namespace Prisma {
     client_id: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -33549,6 +33580,7 @@ export namespace Prisma {
     client_id?: StringFilter<"Invoice"> | string
     invoice_number?: StringFilter<"Invoice"> | string
     issue_date?: DateTimeFilter<"Invoice"> | Date | string
+    competence_date?: DateTimeNullableFilter<"Invoice"> | Date | string | null
     tax_retained?: BoolFilter<"Invoice"> | boolean
     operation_nature?: EnumOperationNatureFilter<"Invoice"> | $Enums.OperationNature
     service_code?: StringFilter<"Invoice"> | string
@@ -34421,6 +34453,7 @@ export namespace Prisma {
     id?: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -34474,6 +34507,7 @@ export namespace Prisma {
     companyId: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -35555,6 +35589,7 @@ export namespace Prisma {
     id?: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -35609,6 +35644,7 @@ export namespace Prisma {
     client_id: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -35766,6 +35802,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -35820,6 +35857,7 @@ export namespace Prisma {
     client_id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -35967,6 +36005,7 @@ export namespace Prisma {
     id?: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -36021,6 +36060,7 @@ export namespace Prisma {
     client_id: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -36087,6 +36127,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -36141,6 +36182,7 @@ export namespace Prisma {
     client_id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -36280,6 +36322,7 @@ export namespace Prisma {
     id?: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -36334,6 +36377,7 @@ export namespace Prisma {
     client_id: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -36624,6 +36668,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -36678,6 +36723,7 @@ export namespace Prisma {
     client_id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -36948,6 +36994,7 @@ export namespace Prisma {
     id?: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -37002,6 +37049,7 @@ export namespace Prisma {
     client_id: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -37288,6 +37336,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -37342,6 +37391,7 @@ export namespace Prisma {
     client_id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -38203,6 +38253,7 @@ export namespace Prisma {
     client_id: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -38555,6 +38606,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -38608,6 +38660,7 @@ export namespace Prisma {
     client_id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -38660,6 +38713,7 @@ export namespace Prisma {
     client_id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -39011,6 +39065,7 @@ export namespace Prisma {
     companyId: string
     invoice_number: string
     issue_date: Date | string
+    competence_date?: Date | string | null
     tax_retained?: boolean
     operation_nature: $Enums.OperationNature
     service_code: string
@@ -39093,6 +39148,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -39146,6 +39202,7 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string
@@ -39198,6 +39255,7 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     invoice_number?: StringFieldUpdateOperationsInput | string
     issue_date?: DateTimeFieldUpdateOperationsInput | Date | string
+    competence_date?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     tax_retained?: BoolFieldUpdateOperationsInput | boolean
     operation_nature?: EnumOperationNatureFieldUpdateOperationsInput | $Enums.OperationNature
     service_code?: StringFieldUpdateOperationsInput | string

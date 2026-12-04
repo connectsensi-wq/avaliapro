@@ -341,6 +341,7 @@ model Invoice {
   client_id                 String
   invoice_number            String
   issue_date                DateTime
+  competence_date           DateTime?
   tax_retained              Boolean         @default(false)
   operation_nature          OperationNature
   service_code              String

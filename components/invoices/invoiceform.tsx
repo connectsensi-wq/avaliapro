@@ -24,6 +24,7 @@ import { toast } from "sonner";
 interface InvoiceFormState {
   invoice_number: string;
   issue_date: string;
+  competence_date: string;
   client_id: string;
   tax_retained: boolean;
   operation_nature: string;
@@ -75,6 +76,11 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     issue_date: invoice?.issue_date
       ? new Date(invoice.issue_date).toISOString().split("T")[0]
       : new Date().toISOString().split("T")[0],
+    competence_date: invoice?.competence_date
+      ? new Date(invoice.competence_date).toISOString().split("T")[0]
+      : invoice?.issue_date
+        ? new Date(invoice.issue_date).toISOString().split("T")[0]
+        : new Date().toISOString().split("T")[0],
     client_id: invoice?.client_id || "",
     tax_retained: invoice?.tax_retained || false,
     operation_nature: invoice?.operation_nature || "tributacao_no_municipio",
@@ -333,8 +339,8 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     }
 
     const requiredFields = isNewOrDraftOrRejected
-      ? ["issue_date", "operation_nature", "service_code", "service_location"]
-      : ["invoice_number", "issue_date", "operation_nature", "service_code", "service_location"];
+      ? ["issue_date", "competence_date", "operation_nature", "service_code", "service_location"]
+      : ["invoice_number", "issue_date", "competence_date", "operation_nature", "service_code", "service_location"];
 
     const emptyField = requiredFields.find(
       (field) => !formData[field as keyof typeof formData]
@@ -455,7 +461,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
             <FileText className="w-4 h-4 text-primary" /> Dados Básicos da NFS-e
           </CardTitle>
         </CardHeader>
-        <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <CardContent className="pt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="invoice_number" className="text-xs font-medium text-muted-foreground">
               Número do Documento {isNewOrDraftOrRejected ? "(Automático ao emitir)" : "*"}
@@ -473,13 +479,27 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="issue_date" className="text-xs font-medium text-muted-foreground">
-              Data de Emissão *
+              Emissão *
             </Label>
             <Input
               id="issue_date"
               type="date"
               value={toInputDate(formData.issue_date)}
               onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })}
+              required
+              disabled={isAuthorized}
+              className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm tabular-nums"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="competence_date" className="text-xs font-medium text-muted-foreground">
+              Competência *
+            </Label>
+            <Input
+              id="competence_date"
+              type="date"
+              value={toInputDate(formData.competence_date)}
+              onChange={(e) => setFormData({ ...formData, competence_date: e.target.value })}
               required
               disabled={isAuthorized}
               className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm tabular-nums"
