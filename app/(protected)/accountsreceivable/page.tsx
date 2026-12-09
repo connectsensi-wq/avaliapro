@@ -196,29 +196,8 @@ export default function AccountsReceivablePage() {
     });
   }, [receivables]);
 
-  // Contadores por status (antes do filtro de status, para os botões do Group)
-  const statusCounts = useMemo(() => {
-    let pending = 0;
-    let partial = 0;
-    let paid = 0;
-    let divergence = 0;
-    for (const item of processedAccounts) {
-      if (item.acc.status === "pending" || item.acc.status === "overdue")
-        pending += 1;
-      else if (item.acc.status === "partially_paid") partial += 1;
-      else if (item.acc.status === "paid") paid += 1;
-      if (item.summary.hasRetentionDivergence) divergence += 1;
-    }
-    return {
-      all: processedAccounts.length,
-      pending,
-      partial,
-      paid,
-      divergence,
-    };
-  }, [processedAccounts]);
-
-  const filteredItems = useMemo(() => {
+  // Base filtrada por busca de texto e período (sem o filtro de status)
+  const contextFilteredAccounts = useMemo(() => {
     const term = deferredSearch.toLowerCase().trim();
     const cleanedMoneyTerm = term
       .replace(/^r\$\s*/i, "")
@@ -228,6 +207,44 @@ export default function AccountsReceivablePage() {
       : cleanedMoneyTerm;
 
     return processedAccounts.filter((item) => {
+      const matchesSearch =
+        !term ||
+        item._search.includes(term) ||
+        (normalizedAmountTerm.length > 0 &&
+          item._netAmountStr.includes(normalizedAmountTerm));
+
+      const matchesDate =
+        (!startDate || item._dateStr >= startDate) &&
+        (!endDate || item._dateStr <= endDate);
+
+      return matchesSearch && matchesDate;
+    });
+  }, [processedAccounts, deferredSearch, startDate, endDate]);
+
+  // Contadores por status considerando todo o contexto de filtro (texto + período)
+  const statusCounts = useMemo(() => {
+    let pending = 0;
+    let partial = 0;
+    let paid = 0;
+    let divergence = 0;
+    for (const item of contextFilteredAccounts) {
+      if (item.acc.status === "pending" || item.acc.status === "overdue")
+        pending += 1;
+      else if (item.acc.status === "partially_paid") partial += 1;
+      else if (item.acc.status === "paid") paid += 1;
+      if (item.summary.hasRetentionDivergence) divergence += 1;
+    }
+    return {
+      all: contextFilteredAccounts.length,
+      pending,
+      partial,
+      paid,
+      divergence,
+    };
+  }, [contextFilteredAccounts]);
+
+  const filteredItems = useMemo(() => {
+    return contextFilteredAccounts.filter((item) => {
       if (
         statusFilter === "pending" &&
         item.acc.status !== "pending" &&
@@ -246,19 +263,9 @@ export default function AccountsReceivablePage() {
       )
         return false;
 
-      const matchesSearch =
-        !term ||
-        item._search.includes(term) ||
-        (normalizedAmountTerm.length > 0 &&
-          item._netAmountStr.includes(normalizedAmountTerm));
-
-      const matchesDate =
-        (!startDate || item._dateStr >= startDate) &&
-        (!endDate || item._dateStr <= endDate);
-
-      return matchesSearch && matchesDate;
+      return true;
     });
-  }, [processedAccounts, deferredSearch, statusFilter, startDate, endDate]);
+  }, [contextFilteredAccounts, statusFilter]);
 
   // Resetar para página 1 quando filtros mudam
   useEffect(() => {

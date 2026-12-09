@@ -242,14 +242,33 @@ export default function AccountsPayablePage() {
     });
   }, [payables]);
 
-  // Contadores para filtros
+  // Base filtrada por busca de texto e período (sem o filtro de status)
+  const contextFilteredPayables = useMemo(() => {
+    const term = deferredSearch.toLowerCase().trim();
+    const normalizedAmountTerm = term.replace(",", ".");
+
+    return processedPayables.filter((item) => {
+      const matchesSearch =
+        !term ||
+        item._search.includes(term) ||
+        item._amountStr.includes(normalizedAmountTerm);
+
+      const matchesDate =
+        (!startDate || item._dateStr >= startDate) &&
+        (!endDate || item._dateStr <= endDate);
+
+      return matchesSearch && matchesDate;
+    });
+  }, [processedPayables, deferredSearch, startDate, endDate]);
+
+  // Contadores para filtros considerando todo o contexto (texto + período)
   const counts = useMemo(() => {
     let authorized = 0;
     let waitingClient = 0;
     let partial = 0;
     let paid = 0;
 
-    for (const item of processedPayables) {
+    for (const item of contextFilteredPayables) {
       if (item.calculated.isAuthorizedForPayout) authorized += 1;
       else if (item.acc.status !== "paid" && item.acc.status !== "cancelled")
         waitingClient += 1;
@@ -259,19 +278,16 @@ export default function AccountsPayablePage() {
     }
 
     return {
-      all: processedPayables.length,
+      all: contextFilteredPayables.length,
       authorized,
       waitingClient,
       partial,
       paid,
     };
-  }, [processedPayables]);
+  }, [contextFilteredPayables]);
 
   const filteredItems = useMemo(() => {
-    const term = deferredSearch.toLowerCase().trim();
-    const normalizedAmountTerm = term.replace(",", ".");
-
-    return processedPayables.filter((item) => {
+    return contextFilteredPayables.filter((item) => {
       if (
         statusFilter === "authorized" &&
         !item.calculated.isAuthorizedForPayout
@@ -291,18 +307,9 @@ export default function AccountsPayablePage() {
         return false;
       if (statusFilter === "paid" && item.acc.status !== "paid") return false;
 
-      const matchesSearch =
-        !term ||
-        item._search.includes(term) ||
-        item._amountStr.includes(normalizedAmountTerm);
-
-      const matchesDate =
-        (!startDate || item._dateStr >= startDate) &&
-        (!endDate || item._dateStr <= endDate);
-
-      return matchesSearch && matchesDate;
+      return true;
     });
-  }, [processedPayables, deferredSearch, statusFilter, startDate, endDate]);
+  }, [contextFilteredPayables, statusFilter]);
 
   // Separação em duas listas: Autorizados (recebidos do cliente e pendentes de repasse) vs Demais
   const authorizedItems = useMemo(
