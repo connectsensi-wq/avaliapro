@@ -510,16 +510,11 @@ async function executeEmitInvoiceNfse(
     "PE"
   ).toUpperCase();
 
-  // Regra E1521 (Anexo VII LC 214/2025):
-  // - 030101: serviço presencial no estabelecimento do prestador -> cLocalidadeIncid = município do prestador (companyMunCode)
-  // - 030102: serviço presencial no endereço do adquirente (tomador) -> cLocalidadeIncid = município do tomador (clientMunCode)
-  // - 030104: serviço presencial em local diverso (nem prestador nem tomador) -> cLocalidadeIncid = local da prestação (servicePrestMunCode)
+  // Regra E1521 / E999 (Anexo VII NT 009 / LC 214/2025):
+  // Na NT 009 existem apenas 030101 (estabelecimento do fornecedor) e 030102 (endereço do adquirente/tomador).
+  // 030104 não consta no Anexo VII da NT 009 e gera [E999] Erro não catalogado no ADN.
   const effectiveCIndOp =
-    servicePrestMunCode !== companyMunCode
-      ? servicePrestMunCode === clientMunCode
-        ? "030102"
-        : "030104"
-      : svcCodes.cIndOp;
+    servicePrestMunCode !== companyMunCode ? "030102" : svcCodes.cIndOp;
 
   const effectiveCLocalidadeIncid =
     effectiveCIndOp === "030102"
@@ -527,6 +522,13 @@ async function executeEmitInvoiceNfse(
       : effectiveCIndOp === "030101"
         ? companyMunCode
         : servicePrestMunCode;
+
+  const effectiveXLocalidadeIncid =
+    effectiveCIndOp === "030102"
+      ? `${(client.city || servicePrestMunName).trim().toUpperCase()}/${(client.state?.toString() || servicePrestUf).toUpperCase()}`
+      : effectiveCIndOp === "030101"
+        ? `${(company.city || "OLINDA").trim().toUpperCase()}/${(company.state?.toString() || "PE").toUpperCase()}`
+        : `${servicePrestMunName.toUpperCase()}/${servicePrestUf}`;
 
   let signedPayloadXml = "";
 
@@ -605,7 +607,7 @@ async function executeEmitInvoiceNfse(
             cst: svcCodes.cstIbsCbs,
             cClassTrib: svcCodes.cClassTrib,
             cLocalidadeIncid: effectiveCLocalidadeIncid,
-            xLocalidadeIncid: `${servicePrestMunName.toUpperCase()}/${servicePrestUf}`,
+            xLocalidadeIncid: effectiveXLocalidadeIncid,
           }
         : undefined,
     });
