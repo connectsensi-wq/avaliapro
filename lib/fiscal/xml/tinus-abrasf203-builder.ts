@@ -147,11 +147,20 @@ function money(val: number): string {
 }
 
 /**
- * Converte cTribNac (6 digitos, ex: 041601) para ItemListaServico LC 116 (ex: 04.16).
+ * Converte cTribNac (6 digitos) para ItemListaServico aceito pela TINUS Olinda:
+ * - Desdobro 01 (ex: 041601, 040101, 040801) -> XX.XX (ex: 04.16)
+ * - Demais desdobros (ex: 040802 Fisioterapia, 040803 Fonoaudiologia) -> XX.XX.XX (ex: 04.08.03)
+ *   para evitar que a TINUS converta tudo para o primeiro subitem (.01).
  */
 export function cTribNacToLc116(cTribNac: string): string {
   const clean = cTribNac.replace(/\D/g, "").padStart(6, "0");
-  return `${clean.slice(0, 2)}.${clean.slice(2, 4)}`;
+  const item = clean.slice(0, 2);
+  const subitem = clean.slice(2, 4);
+  const desdobro = clean.slice(4, 6);
+  if (desdobro && desdobro !== "00" && desdobro !== "01") {
+    return `${item}.${subitem}.${desdobro}`;
+  }
+  return `${item}.${subitem}`;
 }
 
 /**
