@@ -265,7 +265,11 @@ export function buildTinusGerarNfseXml(input: TinusRpsBuildInput): {
     codTribMun
   )}${tag("CodigoNbs", cNbsClean)}${tag(
     "Discriminacao",
-    input.servico.xDescServ.slice(0, 2000)
+    input.servico.xDescServ
+      .replace(/[\r\n]+/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .trim()
+      .slice(0, 2000)
   )}${tag("CodigoMunicipio", cMunPrest)}${tag(
     "ExigibilidadeISS",
     mapExigibilidadeIss({
