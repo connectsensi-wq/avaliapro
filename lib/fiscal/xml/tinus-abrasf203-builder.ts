@@ -147,20 +147,13 @@ function money(val: number): string {
 }
 
 /**
- * Converte cTribNac (6 digitos) para ItemListaServico aceito pela TINUS Olinda:
- * - Desdobro 01 (ex: 041601, 040101, 040801) -> XX.XX (ex: 04.16)
- * - Demais desdobros (ex: 040802 Fisioterapia, 040803 Fonoaudiologia) -> XX.XX.XX (ex: 04.08.03)
- *   para evitar que a TINUS converta tudo para o primeiro subitem (.01).
+ * Converte cTribNac (6 digitos, ex: 040803) para ItemListaServico LC 116 (ex: 04.08).
+ * Na TINUS Olinda (WSNFSE203), ItemListaServico usa 4 digitos (XX.XX) e o desdobramento
+ * nacional de 6 digitos (ex: 040803) deve ir em CodigoTributacaoMunicipio.
  */
 export function cTribNacToLc116(cTribNac: string): string {
   const clean = cTribNac.replace(/\D/g, "").padStart(6, "0");
-  const item = clean.slice(0, 2);
-  const subitem = clean.slice(2, 4);
-  const desdobro = clean.slice(4, 6);
-  if (desdobro && desdobro !== "00" && desdobro !== "01") {
-    return `${item}.${subitem}.${desdobro}`;
-  }
-  return `${item}.${subitem}`;
+  return `${clean.slice(0, 2)}.${clean.slice(2, 4)}`;
 }
 
 /**
@@ -206,11 +199,16 @@ export function buildTinusGerarNfseXml(input: TinusRpsBuildInput): {
     input.prestador.simplesRegime === "ME_EPP" ||
     input.prestador.simplesRegime === "MEI";
 
-  const itemLc116 = cTribNacToLc116(input.servico.cTribNac);
+  const cTribNacClean = input.servico.cTribNac.replace(/\D/g, "").padStart(6, "0");
+  const itemLc116 = cTribNacToLc116(cTribNacClean);
   const cnaeDigits = input.servico.cnae?.replace(/\D/g, "") || "";
-  // Regra TINUS Olinda: se CodigoCnae informado e CodigoTributacaoMunicipio vazio, usa o mesmo valor
+  // Na TINUS Olinda (WSNFSE203), quando c_trib_mun está vazio ou "000", envia o cTribNac de 6 dígitos
+  // (ex: 040803 Fonoaudiologia, 040802 Fisioterapia) em CodigoTributacaoMunicipio para distinguir o subitem.
+  const explicitTribMun = input.servico.cTribMun?.trim();
   const codTribMun =
-    input.servico.cTribMun?.trim() || (cnaeDigits ? cnaeDigits : undefined);
+    explicitTribMun && explicitTribMun !== "000"
+      ? explicitTribMun
+      : cTribNacClean;
   const cNbsClean = input.servico.cNbs?.replace(/\D/g, "").slice(0, 9) || undefined;
   const cMunPrest = input.servico.cLocPrestacao.replace(/\D/g, "").padStart(7, "0");
   const cMunIncid = (input.servico.cMunIncidencia || cMunPrest)
