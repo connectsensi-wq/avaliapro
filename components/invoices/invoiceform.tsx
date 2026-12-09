@@ -7,18 +7,18 @@ import { Label } from "../ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "../ui/command";
+import { InlineCombobox, InlineComboboxItem } from "../ui/inline-combobox";
 import { Checkbox } from "../ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Textarea } from "../ui/textarea";
-import { Plus, Trash2, Lock, Search, FileText, UserCheck, Calculator, Send, Save, AlertTriangle } from "lucide-react";
+import { Plus, Trash2, Lock, FileText, Calculator, Send, Save, AlertTriangle } from "lucide-react";
 import { Invoice, InvoiceServiceItem } from "@/src/types/invoice";
 import { Client } from "@/src/types/client";
 import { Professional } from "@/src/types/professional";
 import { Service } from "@/src/types/entities";
-import { OperationNature, YesNo } from "@/src/types/enums";
+import { OperationNature } from "@/src/types/enums";
 import { AccountsPayable } from "@/src/types/payment";
-import { falseTruetoSimNao, formatDocument, operationNatures, round2, states, toBRLDecimal, toInputDate, toYesNoEnum, yesNoToSimNao } from "@/lib/utils";
+import { falseTruetoSimNao, formatDocument, operationNatures, round2, toBRLDecimal, toInputDate, toYesNoEnum, yesNoToSimNao } from "@/lib/utils";
 import { toast } from "sonner";
 
 interface InvoiceFormState {
@@ -53,20 +53,10 @@ interface InvoiceFormProps {
   onBusyChange?: (busy: { active: boolean; title: string; subtitle?: string }) => void;
 }
 
-const operationNatureMap: Record<string, OperationNature> = {
-  "Imune": "imune",
-  "Isento": "isento",
-  "Tributação no município": "tributacao_no_municipio",
-  "Tributação fora do município": "tributacao_fora_do_municipio",
-  "Exigibilidade suspensa por decisão judicial": "exigibilidade_suspensa_judicial",
-  "Exigibilidade suspensa por procedimento administrativo": "exigibilidade_suspensa_administrativa"
-};
-
 export default function InvoiceForm({ invoice, clients, professionals, services, onSave, onCancel, onBusyChange }: InvoiceFormProps) {
   const [savingAction, setSavingAction] = useState<"idle" | "draft" | "emit" | "update">("idle");
   const isSaving = savingAction !== "idle";
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-  const [openClientSearch, setOpenClientSearch] = useState(false);
   const [openMunSearch, setOpenMunSearch] = useState(false);
   const [munQuery, setMunQuery] = useState("");
   const [munOptions, setMunOptions] = useState<Array<{ code: string; name: string; uf: string }>>([]);
@@ -156,6 +146,42 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
   const selectedService = useMemo(
     () => services.find((s) => s.code.toString() === formData.service_code) || null,
     [services, formData.service_code]
+  );
+
+  const clientComboboxItems = useMemo<InlineComboboxItem[]>(
+    () =>
+      clients.map((client) => ({
+        value: client.id,
+        label: client.name,
+        sublabel: formatDocument(client.document, client.document_type),
+        searchText: `${client.fantasy_name ?? ""} ${client.document ?? ""}`,
+      })),
+    [clients]
+  );
+
+  const munComboboxItems = useMemo<InlineComboboxItem[]>(
+    () =>
+      munOptions.map((m) => ({
+        value: m.code,
+        label: `${m.name} / ${m.uf}`,
+        badge: `IBGE: ${m.code}`,
+        searchText: `${m.name} ${m.uf} ${m.code}`,
+      })),
+    [munOptions]
+  );
+
+  const professionalComboboxItems = useMemo<InlineComboboxItem[]>(
+    () =>
+      professionals
+        .filter((prof) => prof.status === "active")
+        .map((prof) => ({
+          value: prof.id,
+          label: prof.name,
+          sublabel: prof.cpf ? formatDocument(prof.cpf, "cpf") : undefined,
+          badge: prof.registration_number || undefined,
+          searchText: `${prof.cpf ?? ""} ${prof.registration_number ?? ""}`,
+        })),
+    [professionals]
   );
 
   const handleClientChange = (clientId: string) => {
@@ -273,25 +299,6 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     );
   }, [retentions, totalServiceValue]);
 
-  const accountsPayable = serviceItems.map(item => {
-    const professional = professionals.find(p => p.id === item.professional_id);
-    const adminFeePercentage = professional?.admin_fee_percentage || 0;
-    const adminFeeAmount = round2((item.service_value * adminFeePercentage) / 100);
-    const netAmount = round2(item.service_value - adminFeeAmount);
-
-    return {
-      professional_id: item.professional_id,
-      document: formData.invoice_number,
-      description: item.description,
-      gross_amount: round2(item.service_value),
-      admin_fee_percentage: round2(adminFeePercentage),
-      admin_fee_amount: adminFeeAmount,
-      amount: round2(netAmount),
-      due_date: new Date(formData.issue_date).toISOString(),
-      status: "pending",
-    } as AccountsPayable;
-  });
-
   const isAuthorized = invoice?.fiscal_status === "authorized";
   const authorizedTotalAmount = round2(invoice?.total_amount ?? 0);
   const authorizedDiff = round2(totalServiceValue - authorizedTotalAmount);
@@ -377,11 +384,24 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
           : "Aguarde enquanto os dados são gravados.",
     });
 
-    let receivableAmount = round2((totalServiceValue || 0) - totalRetentions);
+    const accountsPayable = serviceItems.map((item) => {
+      const professional = professionals.find((p) => p.id === item.professional_id);
+      const adminFeePercentage = professional?.admin_fee_percentage || 0;
+      const adminFeeAmount = round2((item.service_value * adminFeePercentage) / 100);
+      const netAmount = round2(item.service_value - adminFeeAmount);
 
-    if (formData.tax_retained) {
-      receivableAmount -= (issAmount || 0);
-    }
+      return {
+        professional_id: item.professional_id,
+        document: formData.invoice_number,
+        description: item.description,
+        gross_amount: round2(item.service_value),
+        admin_fee_percentage: round2(adminFeePercentage),
+        admin_fee_amount: adminFeeAmount,
+        amount: round2(netAmount),
+        due_date: new Date(formData.issue_date).toISOString(),
+        status: "pending",
+      } as AccountsPayable;
+    });
 
     const invoicePartial: Partial<Invoice> = {
       ...formData,
@@ -557,60 +577,26 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
             </CardHeader>
             <CardContent className="pt-4 space-y-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Tomador do Serviço *</Label>
-
-                <div
-                  className="border border-border rounded-xl p-3 bg-background text-foreground text-sm cursor-pointer hover:border-primary/50 transition-colors flex items-center justify-between"
-                  onClick={() => setOpenClientSearch(!openClientSearch)}
-                >
-                  {selectedClient ? (
-                    <span className="font-semibold text-foreground">
-                      {selectedClient.name}{" "}
-                      <span className="tabular-nums text-xs text-primary ml-1">
-                        ({formatDocument(selectedClient.document, selectedClient.document_type)})
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Selecionar / Buscar cliente...</span>
-                  )}
-                  <Search className="w-4 h-4 text-primary shrink-0" />
-                </div>
-
-                {openClientSearch && (
-                  <div className="mt-2 border border-border rounded-xl bg-background text-foreground shadow-2xl max-h-80 overflow-auto">
-                    <Command className="bg-background text-foreground">
-                      <CommandInput placeholder="Buscar por nome ou documento..." className="text-sm" />
-                      <CommandList>
-                        <CommandEmpty className="p-4 text-xs text-muted-foreground text-center">
-                          Nenhum cliente encontrado.
-                        </CommandEmpty>
-
-                        <CommandGroup>
-                          {clients.map((client) => (
-                            <CommandItem
-                              key={client.id}
-                              onSelect={() => {
-                                handleClientChange(client.id);
-                                setSelectedClient(client);
-                                setOpenClientSearch(false);
-                              }}
-                              className="group cursor-pointer data-[selected=true]:bg-[#003833] data-[selected=true]:text-white hover:bg-[#003833] py-2.5 px-3 border-b border-border/40 last:border-b-0"
-                            >
-                              <div className="flex flex-col items-start w-full">
-                                <span className="font-semibold text-foreground group-data-[selected=true]:text-white group-hover:text-white text-sm">
-                                  {client.name}
-                                </span>
-                                <span className="text-xs tabular-nums text-primary group-data-[selected=true]:text-[#00F5A0] group-hover:text-[#00F5A0]">
-                                  {formatDocument(client.document, client.document_type)}
-                                </span>
-                              </div>
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
-                      </CommandList>
-                    </Command>
-                  </div>
-                )}
+                <Label htmlFor="client_search" className="text-xs font-medium text-muted-foreground">
+                  Tomador do Serviço *
+                </Label>
+                <InlineCombobox
+                  id="client_search"
+                  items={clientComboboxItems}
+                  value={selectedClient?.id || ""}
+                  displayValue={
+                    selectedClient
+                      ? `${selectedClient.name} (${formatDocument(selectedClient.document, selectedClient.document_type)})`
+                      : ""
+                  }
+                  onSelect={(item) => handleClientChange(item.value)}
+                  onClear={() => {
+                    setSelectedClient(null);
+                    setFormData((prev) => ({ ...prev, client_id: "" }));
+                  }}
+                  placeholder="Buscar por nome, fantasia ou CNPJ/CPF..."
+                  emptyMessage="Nenhum cliente encontrado."
+                />
               </div>
 
               {selectedClient && (
@@ -728,80 +714,45 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-muted-foreground">
+                <div className="space-y-1.5 min-w-0">
+                  <Label htmlFor="service_municipality_search" className="text-xs font-medium text-muted-foreground">
                     Local da Prestação do Serviço (Município / UF — Todo o Brasil) *
                   </Label>
-                  <div
-                    className="border border-border rounded-xl px-3 py-2 bg-background text-foreground text-sm cursor-pointer hover:border-primary/50 transition-colors flex items-center justify-between min-h-[40px]"
-                    onClick={() => setOpenMunSearch(!openMunSearch)}
-                  >
-                    {formData.service_municipality_name ? (
-                      <span className="font-semibold text-foreground truncate">
-                        {formData.service_municipality_name} / {formData.service_location} / BR{" "}
-                        <span className="tabular-nums text-xs text-primary ml-1">
-                          ({formData.service_municipality_code})
-                        </span>
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground text-xs">
-                        Buscar município da prestação (ex: Paulo Afonso, Olinda)...
-                      </span>
-                    )}
-                    <Search className="w-4 h-4 text-primary shrink-0 ml-2" />
-                  </div>
-
-                  {openMunSearch && (
-                    <div className="mt-2 border border-border rounded-xl bg-background text-foreground shadow-2xl max-h-72 overflow-auto">
-                      <Command shouldFilter={false} className="bg-background text-foreground">
-                        <CommandInput
-                          placeholder="Digite o nome do município, UF ou código IBGE..."
-                          value={munQuery}
-                          onValueChange={setMunQuery}
-                          className="text-sm"
-                        />
-                        <CommandList>
-                          {isLoadingMun ? (
-                            <div className="p-4 text-xs text-muted-foreground text-center">
-                              Buscando municípios do IBGE...
-                            </div>
-                          ) : munOptions.length === 0 ? (
-                            <CommandEmpty className="p-4 text-xs text-muted-foreground text-center">
-                              Nenhum município encontrado.
-                            </CommandEmpty>
-                          ) : (
-                            <CommandGroup>
-                              {munOptions.map((m) => (
-                                <CommandItem
-                                  key={m.code}
-                                  value={m.code}
-                                  onSelect={() => {
-                                    setFormData((prev) => ({
-                                      ...prev,
-                                      service_municipality_code: m.code,
-                                      service_municipality_name: m.name,
-                                      service_location: m.uf,
-                                    }));
-                                    setOpenMunSearch(false);
-                                  }}
-                                  className="group cursor-pointer data-[selected=true]:bg-[#003833] data-[selected=true]:text-white hover:bg-[#003833] py-2 px-3 border-b border-border/40 last:border-b-0"
-                                >
-                                  <div className="flex items-center justify-between w-full">
-                                    <span className="font-semibold text-foreground group-data-[selected=true]:text-white group-hover:text-white text-xs">
-                                      {m.name} / {m.uf}
-                                    </span>
-                                    <span className="text-[11px] tabular-nums text-primary group-data-[selected=true]:text-[#00F5A0] group-hover:text-[#00F5A0]">
-                                      IBGE: {m.code}
-                                    </span>
-                                  </div>
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                          )}
-                        </CommandList>
-                      </Command>
-                    </div>
-                  )}
+                  <InlineCombobox
+                    id="service_municipality_search"
+                    items={munComboboxItems}
+                    value={formData.service_municipality_code}
+                    displayValue={
+                      formData.service_municipality_name
+                        ? `${formData.service_municipality_name} / ${formData.service_location} / BR (${formData.service_municipality_code})`
+                        : ""
+                    }
+                    shouldFilter={false}
+                    isLoading={isLoadingMun}
+                    loadingMessage="Buscando municípios do IBGE..."
+                    emptyMessage="Nenhum município encontrado."
+                    placeholder="Buscar município, UF ou código IBGE..."
+                    onOpenChange={setOpenMunSearch}
+                    onQueryChange={setMunQuery}
+                    onSelect={(item) => {
+                      const found = munOptions.find((m) => m.code === item.value);
+                      if (found) {
+                        setFormData((prev) => ({
+                          ...prev,
+                          service_municipality_code: found.code,
+                          service_municipality_name: found.name,
+                          service_location: found.uf,
+                        }));
+                      }
+                    }}
+                    onClear={() => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        service_municipality_code: "",
+                        service_municipality_name: "",
+                      }));
+                    }}
+                  />
                 </div>
               </div>
 
@@ -901,7 +852,7 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
               )}
 
               <div className="space-y-4 p-4 border border-border rounded-xl bg-secondary/30">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-medium text-muted-foreground">Valor do Serviço *</Label>
                     <Input
@@ -915,29 +866,29 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
                         })
                       }
                       placeholder="0,00"
-                      className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm tabular-nums"
+                      className="h-10 bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm tabular-nums"
                     />
                   </div>
-                  <div className="md:col-span-2 space-y-1.5">
-                    <Label className="text-xs font-medium text-muted-foreground">Adicione o Profissional *</Label>
-                    <Select value={currentService.professional_id} onValueChange={handleProfessionalChange}>
-                      <SelectTrigger className="bg-background border-border text-foreground rounded-xl text-sm">
-                        <SelectValue placeholder="Selecione um profissional..." />
-                      </SelectTrigger>
-                      <SelectContent className="bg-popover border-border text-foreground rounded-xl">
-                        {professionals
-                          .filter((prof) => prof.status === "active")
-                          .map((prof) => (
-                            <SelectItem
-                              key={prof.id}
-                              value={prof.id}
-                              className="focus:bg-primary focus:text-white text-xs"
-                            >
-                              {prof.name}
-                            </SelectItem>
-                          ))}
-                      </SelectContent>
-                    </Select>
+                  <div className="space-y-1.5 min-w-0">
+                    <Label htmlFor="professional_search" className="text-xs font-medium text-muted-foreground">
+                      Adicione o Profissional *
+                    </Label>
+                    <InlineCombobox
+                      id="professional_search"
+                      items={professionalComboboxItems}
+                      value={currentService.professional_id}
+                      displayValue={currentService.professional_name || ""}
+                      onSelect={(item) => handleProfessionalChange(item.value)}
+                      onClear={() =>
+                        setCurrentService((prev) => ({
+                          ...prev,
+                          professional_id: "",
+                          professional_name: "",
+                        }))
+                      }
+                      placeholder="Buscar profissional por nome, CPF ou registro..."
+                      emptyMessage="Nenhum profissional encontrado."
+                    />
                   </div>
                 </div>
                 <div className="space-y-1.5">

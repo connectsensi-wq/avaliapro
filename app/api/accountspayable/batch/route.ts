@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
         for (const payable of payables) {
           // Cria parcela única com o valor completo da conta
-          const installment = await tx.paymentPayableInstallment.create({
+          await tx.paymentPayableInstallment.create({
             data: {
               accounts_payable_id: payable.id,
               amount_paid: payable.amount,

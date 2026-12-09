@@ -113,14 +113,6 @@ export function toBRLDecimal(value: any): string {
   });
 }
 
-export function parseLocalDate(dateValue: string | Date | null | undefined) {
-  if (!dateValue) return null;
-  if (dateValue instanceof Date) return dateValue; // já é uma data válida
-
-  const [year, month, day] = dateValue.split("-").map(Number);
-  return new Date(year, month - 1, day); // cria no horário local
-}
-
 export const formatDate = (dateString: string) => {
   if (!dateString) return "";
   const [year, month, day] = dateString.split("T")[0].split("-");

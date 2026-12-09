@@ -253,14 +253,33 @@ export default function InvoicesPage() {
     });
   }, [invoices]);
 
-  // Contadores por categoria fiscal
+  // Base filtrada por busca de texto e período (sem o filtro de status fiscal)
+  const contextFilteredInvoices = useMemo(() => {
+    const term = deferredSearch.trim().toLowerCase();
+    const normalizedAmount = term.replace(",", ".");
+
+    return processedInvoices.filter(({ _search, _amountStr, _dateKey }) => {
+      if (term && !_search.includes(term) && !_amountStr.includes(normalizedAmount)) {
+        return false;
+      }
+
+      if (!showAllHistory) {
+        if (startDate && _dateKey < startDate) return false;
+        if (endDate && _dateKey > endDate) return false;
+      }
+
+      return true;
+    });
+  }, [processedInvoices, deferredSearch, startDate, endDate, showAllHistory]);
+
+  // Contadores por categoria fiscal considerando todo o contexto de filtro (texto + período)
   const counts = useMemo(() => {
     let authorized = 0;
     let draft = 0;
     let rejected = 0;
     let cancelled = 0;
 
-    for (const { inv } of processedInvoices) {
+    for (const { inv } of contextFilteredInvoices) {
       if (inv.status === "cancelada" || inv.fiscal_status === "cancelled") {
         cancelled += 1;
       } else if (inv.fiscal_status === "draft") {
@@ -273,20 +292,17 @@ export default function InvoicesPage() {
     }
 
     return {
-      all: processedInvoices.length,
+      all: contextFilteredInvoices.length,
       authorized,
       draft,
       rejected,
       cancelled,
     };
-  }, [processedInvoices]);
+  }, [contextFilteredInvoices]);
 
   const filteredInvoices = useMemo(() => {
-    const term = deferredSearch.trim().toLowerCase();
-    const normalizedAmount = term.replace(",", ".");
-
-    return processedInvoices
-      .filter(({ inv, _search, _amountStr, _dateKey }) => {
+    return contextFilteredInvoices
+      .filter(({ inv }) => {
         const isCancelled =
           inv.status === "cancelada" || inv.fiscal_status === "cancelled";
         const isDraft = inv.fiscal_status === "draft";
@@ -298,26 +314,10 @@ export default function InvoicesPage() {
         if (fiscalFilter === "rejected" && !isRejected) return false;
         if (fiscalFilter === "cancelled" && !isCancelled) return false;
 
-        if (term && !_search.includes(term) && !_amountStr.includes(normalizedAmount)) {
-          return false;
-        }
-
-        if (!showAllHistory) {
-          if (startDate && _dateKey < startDate) return false;
-          if (endDate && _dateKey > endDate) return false;
-        }
-
         return true;
       })
       .map((item) => item.inv);
-  }, [
-    processedInvoices,
-    deferredSearch,
-    fiscalFilter,
-    startDate,
-    endDate,
-    showAllHistory,
-  ]);
+  }, [contextFilteredInvoices, fiscalFilter]);
 
   useEffect(() => {
     setPage(1);
