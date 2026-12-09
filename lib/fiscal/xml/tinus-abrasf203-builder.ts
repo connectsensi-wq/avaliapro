@@ -199,16 +199,12 @@ export function buildTinusGerarNfseXml(input: TinusRpsBuildInput): {
     input.prestador.simplesRegime === "ME_EPP" ||
     input.prestador.simplesRegime === "MEI";
 
-  const cTribNacClean = input.servico.cTribNac.replace(/\D/g, "").padStart(6, "0");
-  const itemLc116 = cTribNacToLc116(cTribNacClean);
+  const itemLc116 = cTribNacToLc116(input.servico.cTribNac);
   const cnaeDigits = input.servico.cnae?.replace(/\D/g, "") || "";
-  // Na TINUS Olinda (WSNFSE203), quando c_trib_mun está vazio ou "000", envia o cTribNac de 6 dígitos
-  // (ex: 040803 Fonoaudiologia, 040802 Fisioterapia) em CodigoTributacaoMunicipio para distinguir o subitem.
-  const explicitTribMun = input.servico.cTribMun?.trim();
+  // Regra TINUS Olinda: envia c_trib_mun (ex: "000"); se vazio e CNAE informado, usa CNAE.
+  // Enviar cTribNac (ex: "040101") neste campo gera [E999] Erro não catalogado na TINUS Olinda.
   const codTribMun =
-    explicitTribMun && explicitTribMun !== "000"
-      ? explicitTribMun
-      : cTribNacClean;
+    input.servico.cTribMun?.trim() || (cnaeDigits ? cnaeDigits : undefined);
   const cNbsClean = input.servico.cNbs?.replace(/\D/g, "").slice(0, 9) || undefined;
   const cMunPrest = input.servico.cLocPrestacao.replace(/\D/g, "").padStart(7, "0");
   const cMunIncid = (input.servico.cMunIncidencia || cMunPrest)
