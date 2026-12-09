@@ -510,30 +510,21 @@ async function executeEmitInvoiceNfse(
     "PE"
   ).toUpperCase();
 
-  // Regra E1521 (Anexo VII / Anexo C LC 214/2025):
-  // - 030101: serviço presencial no estabelecimento do prestador -> cLocalidadeIncid = companyMunCode
-  // - 030102: serviço presencial no endereço do tomador -> cLocalidadeIncid = clientMunCode
-  // - 030104: serviço presencial em local diverso (nem prestador nem tomador) -> cLocalidadeIncid = servicePrestMunCode
+  // Regra de cIndOp e cLocalidadeIncid (NT 009 — apenas códigos válidos 030101 e 030102;
+  // 030103 e 030104 foram descontinuados nos Releases 1-3 em produção desde 08/12/2026):
+  // - 030101: município da prestação = estabelecimento do prestador -> cLocalidadeIncid = companyMunCode
+  // - 030102: município da prestação != estabelecimento do prestador (tomador ou 3º município)
+  //           -> cLocalidadeIncid = servicePrestMunCode (município escolhido para a prestação)
   const effectiveCIndOp =
-    servicePrestMunCode !== companyMunCode
-      ? servicePrestMunCode === clientMunCode
-        ? "030102"
-        : "030104"
-      : svcCodes.cIndOp;
+    servicePrestMunCode === companyMunCode ? "030101" : "030102";
 
   const effectiveCLocalidadeIncid =
-    effectiveCIndOp === "030102"
-      ? clientMunCode
-      : effectiveCIndOp === "030101"
-        ? companyMunCode
-        : servicePrestMunCode;
+    effectiveCIndOp === "030101" ? companyMunCode : servicePrestMunCode;
 
   const effectiveXLocalidadeIncid =
-    effectiveCIndOp === "030102"
-      ? `${(client.city || servicePrestMunName).trim().toUpperCase()}/${(client.state?.toString() || servicePrestUf).toUpperCase()}`
-      : effectiveCIndOp === "030101"
-        ? `${(company.city || "OLINDA").trim().toUpperCase()}/${(company.state?.toString() || "PE").toUpperCase()}`
-        : `${servicePrestMunName.toUpperCase()}/${servicePrestUf}`;
+    effectiveCIndOp === "030101"
+      ? `${(company.city || "OLINDA").trim().toUpperCase()}/${(company.state?.toString() || "PE").toUpperCase()}`
+      : `${servicePrestMunName.toUpperCase()}/${servicePrestUf}`;
 
   let signedPayloadXml = "";
 
