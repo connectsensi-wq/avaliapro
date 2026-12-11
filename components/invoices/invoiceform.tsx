@@ -40,6 +40,7 @@ interface InvoiceFormState {
   rps_date: string;
   tax_rate: number;
   observations: string;
+  complementary_info: string;
   locked: boolean;
 }
 
@@ -87,7 +88,8 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
     rps_number: invoice?.rps_number || "",
     rps_date: invoice?.rps_date || "",
     tax_rate: invoice?.tax_rate || 2,
-    observations: invoice?.observations || "",
+    observations: (invoice?.observations || "").slice(0, 730),
+    complementary_info: (invoice?.complementary_info || "").slice(0, 1200),
     locked: invoice?.locked || false,
   });
 
@@ -1242,14 +1244,56 @@ export default function InvoiceForm({ invoice, clients, professionals, services,
               </div>
 
               <div className="space-y-1.5 pt-2">
-                <Label className="text-xs font-medium text-muted-foreground">Observações da NFS-e</Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="observations" className="text-xs font-medium text-muted-foreground">
+                    Observações da NFS-e
+                  </Label>
+                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                    {formData.observations.length} / 730
+                  </span>
+                </div>
                 <Textarea
+                  id="observations"
                   value={formData.observations}
-                  onChange={(e) => setFormData({ ...formData, observations: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      observations: e.target.value.slice(0, 730),
+                    })
+                  }
+                  maxLength={730}
                   rows={3}
                   placeholder="Observações adicionais para a nota fiscal..."
                   className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm min-h-[80px]"
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="complementary_info" className="text-xs font-medium text-muted-foreground">
+                    Informações Complementares
+                  </Label>
+                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                    {formData.complementary_info.length} / 1200
+                  </span>
+                </div>
+                <Textarea
+                  id="complementary_info"
+                  value={formData.complementary_info}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      complementary_info: e.target.value.slice(0, 1200),
+                    })
+                  }
+                  maxLength={1200}
+                  rows={4}
+                  placeholder="Informações complementares que constarão na NFS-e..."
+                  className="bg-background border-border text-foreground focus:ring-1 focus:ring-ring rounded-xl text-sm min-h-[100px]"
+                />
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  O texto de <strong>Valor Aproximado dos Tributos (Lei 12.741/2012)</strong> será adicionado automaticamente ao final deste campo na emissão / DANFSe.
+                </p>
               </div>
             </CardContent>
           </Card>

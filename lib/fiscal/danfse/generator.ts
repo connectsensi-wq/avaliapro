@@ -728,9 +728,12 @@ export async function generateDanfsePdf(input: DanfseRenderInput): Promise<Buffe
   // BLOCO 12 — INFORMACOES COMPLEMENTARES
   // ===========================================================================
   const footerH = 34;
+  const footerTopY = bottomEdge + footerH;
+  const availableCompH = Math.max(20, y - 22 - footerTopY - 4);
+  const maxCompLines = Math.max(5, Math.floor(availableCompH / 8.5));
   drawText(page, "INFORMAÇÕES COMPLEMENTARES", padX, y - 11, 7.2, true);
   if (nfse.xInfComp) {
-    const compLines = wrapText(nfse.xInfComp, fontRegular, 6.8, CONTENT_W - 14, 5);
+    const compLines = wrapText(nfse.xInfComp, fontRegular, 6.8, CONTENT_W - 14, maxCompLines);
     compLines.forEach((line, idx) => {
       drawText(page, line, padX, y - 22 - idx * 8.5, 6.8);
     });
@@ -741,7 +744,6 @@ export async function generateDanfsePdf(input: DanfseRenderInput): Promise<Buffe
   // ===========================================================================
   // BLOCO 13 — RODAPE (CANHOTO DE CIENTIFICACAO)
   // ===========================================================================
-  const footerTopY = bottomEdge + footerH;
   drawHLine(footerTopY, 0.8);
 
   const div1X = MARGIN + 142;
@@ -832,7 +834,15 @@ export async function generateDanfsePdfForInvoice(
     throw new Error("Não foi possível interpretar o XML autorizado da NFS-e.");
   }
 
-  // Garante o texto da Lei 12.741/2012 no bloco "INFORMAÇÕES COMPLEMENTARES" da DANFSe
+  // Inclui Informações Complementares editáveis antes do texto da Lei 12.741/2012
+  const userComp = invoice.complementary_info?.trim().slice(0, 1200) || "";
+  if (userComp && !(parsed.xInfComp || "").includes(userComp)) {
+    parsed.xInfComp = parsed.xInfComp
+      ? `${userComp}\n${parsed.xInfComp}`
+      : userComp;
+  }
+
+  // Garante o texto da Lei 12.741/2012 ao final do bloco "INFORMAÇÕES COMPLEMENTARES" da DANFSe
   const serviceNumericCode = Number(invoice.service_code.replace(/\D/g, ""));
   const serviceRow = Number.isFinite(serviceNumericCode)
     ? await db.service.findFirst({

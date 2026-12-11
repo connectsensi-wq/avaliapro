@@ -366,8 +366,9 @@ model Invoice {
   total_amount     Float
   total_retentions Float
 
-  observations     String?
-  status           InvoiceStatus   @default(regular)
+  observations       String?
+  complementary_info String?         @db.Text
+  status             InvoiceStatus   @default(regular)
   locked           Boolean?
 
   // 🔹 Campos Fiscais NFS-e (null em notas históricas/legadas)

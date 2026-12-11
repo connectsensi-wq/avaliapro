@@ -10018,6 +10018,7 @@ export namespace Prisma {
     total_amount: number | null
     total_retentions: number | null
     observations: string | null
+    complementary_info: string | null
     status: $Enums.InvoiceStatus | null
     locked: boolean | null
     fiscal_status: $Enums.FiscalStatus | null
@@ -10068,6 +10069,7 @@ export namespace Prisma {
     total_amount: number | null
     total_retentions: number | null
     observations: string | null
+    complementary_info: string | null
     status: $Enums.InvoiceStatus | null
     locked: boolean | null
     fiscal_status: $Enums.FiscalStatus | null
@@ -10118,6 +10120,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations: number
+    complementary_info: number
     status: number
     locked: number
     fiscal_status: number
@@ -10186,6 +10189,7 @@ export namespace Prisma {
     total_amount?: true
     total_retentions?: true
     observations?: true
+    complementary_info?: true
     status?: true
     locked?: true
     fiscal_status?: true
@@ -10236,6 +10240,7 @@ export namespace Prisma {
     total_amount?: true
     total_retentions?: true
     observations?: true
+    complementary_info?: true
     status?: true
     locked?: true
     fiscal_status?: true
@@ -10286,6 +10291,7 @@ export namespace Prisma {
     total_amount?: true
     total_retentions?: true
     observations?: true
+    complementary_info?: true
     status?: true
     locked?: true
     fiscal_status?: true
@@ -10423,6 +10429,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations: string | null
+    complementary_info: string | null
     status: $Enums.InvoiceStatus
     locked: boolean | null
     fiscal_status: $Enums.FiscalStatus | null
@@ -10492,6 +10499,7 @@ export namespace Prisma {
     total_amount?: boolean
     total_retentions?: boolean
     observations?: boolean
+    complementary_info?: boolean
     status?: boolean
     locked?: boolean
     fiscal_status?: boolean
@@ -10549,6 +10557,7 @@ export namespace Prisma {
     total_amount?: boolean
     total_retentions?: boolean
     observations?: boolean
+    complementary_info?: boolean
     status?: boolean
     locked?: boolean
     fiscal_status?: boolean
@@ -10601,6 +10610,7 @@ export namespace Prisma {
     total_amount?: boolean
     total_retentions?: boolean
     observations?: boolean
+    complementary_info?: boolean
     status?: boolean
     locked?: boolean
     fiscal_status?: boolean
@@ -10653,6 +10663,7 @@ export namespace Prisma {
     total_amount?: boolean
     total_retentions?: boolean
     observations?: boolean
+    complementary_info?: boolean
     status?: boolean
     locked?: boolean
     fiscal_status?: boolean
@@ -10678,7 +10689,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type InvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "client_id" | "invoice_number" | "issue_date" | "competence_date" | "tax_retained" | "operation_nature" | "service_code" | "service_description" | "service_location" | "service_municipality_code" | "service_municipality_name" | "is_substitute" | "substitute_number" | "from_rps" | "rps_number" | "rps_date" | "base_amount" | "tax_rate" | "iss_amount" | "total_amount" | "total_retentions" | "observations" | "status" | "locked" | "fiscal_status" | "fiscal_provider" | "fiscal_environment" | "access_key" | "nfse_number" | "verification_code" | "rps_series" | "protocol" | "rejection_code" | "rejection_message" | "dps_xml" | "nfse_xml" | "cancellation_code" | "cancellation_reason" | "cancellation_xml" | "emitted_at" | "cancelled_at" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["invoice"]>
+  export type InvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "client_id" | "invoice_number" | "issue_date" | "competence_date" | "tax_retained" | "operation_nature" | "service_code" | "service_description" | "service_location" | "service_municipality_code" | "service_municipality_name" | "is_substitute" | "substitute_number" | "from_rps" | "rps_number" | "rps_date" | "base_amount" | "tax_rate" | "iss_amount" | "total_amount" | "total_retentions" | "observations" | "complementary_info" | "status" | "locked" | "fiscal_status" | "fiscal_provider" | "fiscal_environment" | "access_key" | "nfse_number" | "verification_code" | "rps_series" | "protocol" | "rejection_code" | "rejection_message" | "dps_xml" | "nfse_xml" | "cancellation_code" | "cancellation_reason" | "cancellation_xml" | "emitted_at" | "cancelled_at" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["invoice"]>
   export type InvoiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     client?: boolean | ClientDefaultArgs<ExtArgs>
@@ -10732,6 +10743,7 @@ export namespace Prisma {
       total_amount: number
       total_retentions: number
       observations: string | null
+      complementary_info: string | null
       status: $Enums.InvoiceStatus
       locked: boolean | null
       fiscal_status: $Enums.FiscalStatus | null
@@ -11208,6 +11220,7 @@ export namespace Prisma {
     readonly total_amount: FieldRef<"Invoice", 'Float'>
     readonly total_retentions: FieldRef<"Invoice", 'Float'>
     readonly observations: FieldRef<"Invoice", 'String'>
+    readonly complementary_info: FieldRef<"Invoice", 'String'>
     readonly status: FieldRef<"Invoice", 'InvoiceStatus'>
     readonly locked: FieldRef<"Invoice", 'Boolean'>
     readonly fiscal_status: FieldRef<"Invoice", 'FiscalStatus'>
@@ -24092,6 +24105,7 @@ export namespace Prisma {
     total_amount: 'total_amount',
     total_retentions: 'total_retentions',
     observations: 'observations',
+    complementary_info: 'complementary_info',
     status: 'status',
     locked: 'locked',
     fiscal_status: 'fiscal_status',
@@ -25493,6 +25507,7 @@ export namespace Prisma {
     total_amount?: FloatFilter<"Invoice"> | number
     total_retentions?: FloatFilter<"Invoice"> | number
     observations?: StringNullableFilter<"Invoice"> | string | null
+    complementary_info?: StringNullableFilter<"Invoice"> | string | null
     status?: EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus
     locked?: BoolNullableFilter<"Invoice"> | boolean | null
     fiscal_status?: EnumFiscalStatusNullableFilter<"Invoice"> | $Enums.FiscalStatus | null
@@ -25549,6 +25564,7 @@ export namespace Prisma {
     total_amount?: SortOrder
     total_retentions?: SortOrder
     observations?: SortOrderInput | SortOrder
+    complementary_info?: SortOrderInput | SortOrder
     status?: SortOrder
     locked?: SortOrderInput | SortOrder
     fiscal_status?: SortOrderInput | SortOrder
@@ -25608,6 +25624,7 @@ export namespace Prisma {
     total_amount?: FloatFilter<"Invoice"> | number
     total_retentions?: FloatFilter<"Invoice"> | number
     observations?: StringNullableFilter<"Invoice"> | string | null
+    complementary_info?: StringNullableFilter<"Invoice"> | string | null
     status?: EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus
     locked?: BoolNullableFilter<"Invoice"> | boolean | null
     fiscal_status?: EnumFiscalStatusNullableFilter<"Invoice"> | $Enums.FiscalStatus | null
@@ -25664,6 +25681,7 @@ export namespace Prisma {
     total_amount?: SortOrder
     total_retentions?: SortOrder
     observations?: SortOrderInput | SortOrder
+    complementary_info?: SortOrderInput | SortOrder
     status?: SortOrder
     locked?: SortOrderInput | SortOrder
     fiscal_status?: SortOrderInput | SortOrder
@@ -25722,6 +25740,7 @@ export namespace Prisma {
     total_amount?: FloatWithAggregatesFilter<"Invoice"> | number
     total_retentions?: FloatWithAggregatesFilter<"Invoice"> | number
     observations?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    complementary_info?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
     status?: EnumInvoiceStatusWithAggregatesFilter<"Invoice"> | $Enums.InvoiceStatus
     locked?: BoolNullableWithAggregatesFilter<"Invoice"> | boolean | null
     fiscal_status?: EnumFiscalStatusNullableWithAggregatesFilter<"Invoice"> | $Enums.FiscalStatus | null
@@ -27835,6 +27854,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -27891,6 +27911,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -27943,6 +27964,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -27999,6 +28021,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -28053,6 +28076,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -28101,6 +28125,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -28151,6 +28176,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -30304,6 +30330,7 @@ export namespace Prisma {
     total_amount?: SortOrder
     total_retentions?: SortOrder
     observations?: SortOrder
+    complementary_info?: SortOrder
     status?: SortOrder
     locked?: SortOrder
     fiscal_status?: SortOrder
@@ -30362,6 +30389,7 @@ export namespace Prisma {
     total_amount?: SortOrder
     total_retentions?: SortOrder
     observations?: SortOrder
+    complementary_info?: SortOrder
     status?: SortOrder
     locked?: SortOrder
     fiscal_status?: SortOrder
@@ -30412,6 +30440,7 @@ export namespace Prisma {
     total_amount?: SortOrder
     total_retentions?: SortOrder
     observations?: SortOrder
+    complementary_info?: SortOrder
     status?: SortOrder
     locked?: SortOrder
     fiscal_status?: SortOrder
@@ -33207,6 +33236,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -33261,6 +33291,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -33599,6 +33630,7 @@ export namespace Prisma {
     total_amount?: FloatFilter<"Invoice"> | number
     total_retentions?: FloatFilter<"Invoice"> | number
     observations?: StringNullableFilter<"Invoice"> | string | null
+    complementary_info?: StringNullableFilter<"Invoice"> | string | null
     status?: EnumInvoiceStatusFilter<"Invoice"> | $Enums.InvoiceStatus
     locked?: BoolNullableFilter<"Invoice"> | boolean | null
     fiscal_status?: EnumFiscalStatusNullableFilter<"Invoice"> | $Enums.FiscalStatus | null
@@ -34472,6 +34504,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -34526,6 +34559,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -35608,6 +35642,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -35663,6 +35698,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -35821,6 +35857,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -35876,6 +35913,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -36024,6 +36062,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -36079,6 +36118,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -36146,6 +36186,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -36201,6 +36242,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -36341,6 +36383,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -36396,6 +36439,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -36687,6 +36731,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -36742,6 +36787,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -37013,6 +37059,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -37068,6 +37115,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -37355,6 +37403,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -37410,6 +37459,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -38272,6 +38322,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -38625,6 +38676,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -38679,6 +38731,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -38732,6 +38785,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -39084,6 +39138,7 @@ export namespace Prisma {
     total_amount: number
     total_retentions: number
     observations?: string | null
+    complementary_info?: string | null
     status?: $Enums.InvoiceStatus
     locked?: boolean | null
     fiscal_status?: $Enums.FiscalStatus | null
@@ -39167,6 +39222,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -39221,6 +39277,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null
@@ -39274,6 +39331,7 @@ export namespace Prisma {
     total_amount?: FloatFieldUpdateOperationsInput | number
     total_retentions?: FloatFieldUpdateOperationsInput | number
     observations?: NullableStringFieldUpdateOperationsInput | string | null
+    complementary_info?: NullableStringFieldUpdateOperationsInput | string | null
     status?: EnumInvoiceStatusFieldUpdateOperationsInput | $Enums.InvoiceStatus
     locked?: NullableBoolFieldUpdateOperationsInput | boolean | null
     fiscal_status?: NullableEnumFiscalStatusFieldUpdateOperationsInput | $Enums.FiscalStatus | null

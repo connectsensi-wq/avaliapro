@@ -35,6 +35,7 @@ export interface Invoice {
   total_amount: number;
   total_retentions: number;
   observations?: string;
+  complementary_info?: string | null;
   status: InvoiceStatus;
   locked: boolean;
 

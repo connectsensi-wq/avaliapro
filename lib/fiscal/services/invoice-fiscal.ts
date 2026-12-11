@@ -362,7 +362,7 @@ async function executeEmitInvoiceNfse(
     .join("; ");
 
   const serviceDescription =
-    invoice.observations?.trim() ||
+    invoice.observations?.trim().slice(0, 730) ||
     invoice.service_description?.trim() ||
     itemsDesc ||
     serviceRow?.description ||
@@ -481,6 +481,11 @@ async function executeEmitInvoiceNfse(
   });
 
   const valTotTributos = leiTransp.totalMonetary;
+  const userComplementaryInfo = invoice.complementary_info?.trim().slice(0, 1200) || "";
+  const fullComplementaryInfo = [userComplementaryInfo, leiTransp.text]
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, 2000);
 
   // Mapeamento para Sefin Nacional (dps-builder.ts: 1=monetário, 2=percentuais, 3=indTotTrib=0, 4=pTotTribSN)
   const sefinTotTribMode: 1 | 2 | 3 | 4 =
@@ -653,7 +658,7 @@ async function executeEmitInvoiceNfse(
         cTribMun: serviceRow?.c_trib_mun ?? undefined,
         cNBS: svcCodes.cNbs,
         xDescServ: serviceDescription,
-        xInfComp: leiTransp.text ?? undefined,
+        xInfComp: fullComplementaryInfo || undefined,
       },
       valores: {
         vServ: totalServiceValue,

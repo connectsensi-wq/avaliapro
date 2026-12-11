@@ -83,6 +83,7 @@ export async function GET(req: Request) {
           total_amount: true,
           total_retentions: true,
           observations: true,
+          complementary_info: true,
           status: true,
           locked: true,
 
@@ -258,7 +259,8 @@ export async function POST(req: Request) {
         iss_amount: sanitizeNumber(body.iss_amount),
         total_amount: sanitizeNumber(body.total_amount),
         total_retentions: sanitizeNumber(body.total_retentions),
-        observations: body.observations || null,
+        observations: body.observations ? String(body.observations).slice(0, 730) : null,
+        complementary_info: body.complementary_info ? String(body.complementary_info).slice(0, 1200) : null,
         status: "regular",
         locked: false,
         fiscal_status: "draft",

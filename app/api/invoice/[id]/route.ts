@@ -276,7 +276,18 @@ export async function PUT(
         rps_number: body.rps_number,
         rps_date: body.rps_date ? new Date(body.rps_date) : null,
         tax_rate: sanitizeNumber(body.tax_rate),
-        observations: body.observations,
+        observations:
+          body.observations !== undefined
+            ? body.observations
+              ? String(body.observations).slice(0, 730)
+              : null
+            : undefined,
+        complementary_info:
+          body.complementary_info !== undefined
+            ? body.complementary_info
+              ? String(body.complementary_info).slice(0, 1200)
+              : null
+            : undefined,
         locked: body.locked,
         base_amount: sanitizeNumber(body.base_amount),
         iss_amount: sanitizeNumber(body.iss_amount),
