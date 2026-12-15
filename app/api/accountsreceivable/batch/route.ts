@@ -3,6 +3,13 @@ import db from "@/lib/db";
 import { getClerkUserName, getBRTDate } from "@/lib/get-user-name";
 import { getInvoiceHighlightedRetentions } from "@/lib/receivable-utils";
 
+export const maxDuration = 60;
+
+const TX_OPTIONS = {
+  maxWait: 10000,
+  timeout: 30000,
+};
+
 const round2 = (value: number): number =>
   Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
@@ -19,19 +26,46 @@ export async function POST(req: Request) {
       );
     }
 
+    const uniqueIds = Array.from(new Set(ids.map((id) => String(id))));
     const userName = await getClerkUserName();
     const now = getBRTDate();
 
     if (action === "pay") {
       const paymentDate = payment_date ? new Date(payment_date) : now;
+      const obsText =
+        observations?.trim() ||
+        (ignoreRetentions
+          ? "Baixa completa em lote (bruto integral sem retenções)"
+          : "Baixa completa em lote");
 
-      const result = await db.$transaction(async (tx) => {
-        // Busca as contas a receber com NFS-e e retenções destacadas
+      const count = await db.$transaction(async (tx) => {
+        // 1) Busca apenas os campos necessários para validação e cálculo das retenções
         const receivables = await tx.accountsReceivable.findMany({
-          where: { id: { in: ids } },
-          include: {
-            installments: true,
-            invoice: { include: { retentions: true } },
+          where: { id: { in: uniqueIds } },
+          select: {
+            id: true,
+            amount: true,
+            status: true,
+            invoice_id: true,
+            installments: { select: { id: true } },
+            invoice: {
+              select: {
+                total_amount: true,
+                base_amount: true,
+                tax_retained: true,
+                iss_amount: true,
+                retentions: {
+                  select: {
+                    inss: true,
+                    irpj: true,
+                    csll: true,
+                    cofins: true,
+                    pis_pasep: true,
+                    other_retentions: true,
+                  },
+                },
+              },
+            },
           },
         });
 
@@ -41,14 +75,31 @@ export async function POST(req: Request) {
 
         // Validação: Todas as contas devem estar totalmente em aberto
         const hasInvalidForPay = receivables.some(
-          (r) => r.status !== "pending" || (r.installments && r.installments.length > 0)
+          (r) => r.status !== "pending" || r.installments.length > 0
         );
 
         if (hasInvalidForPay) {
           throw new Error("Selecione apenas Contas em aberto.");
         }
 
-        const updatedAccounts = [];
+        // Pré-calcula retenções e líquido por conta em memória
+        const computedByReceivableId = new Map<
+          string,
+          {
+            grossTotal: number;
+            amountPaidNet: number;
+            appliedRet: {
+              irrf: number;
+              pis: number;
+              cofins: number;
+              csll: number;
+              inss: number;
+              iss: number;
+              other: number;
+              total: number;
+            };
+          }
+        >();
 
         for (const receivable of receivables) {
           const highlighted = getInvoiceHighlightedRetentions(receivable.invoice);
@@ -57,71 +108,79 @@ export async function POST(req: Request) {
             ? { irrf: 0, pis: 0, cofins: 0, csll: 0, inss: 0, iss: 0, other: 0, total: 0 }
             : highlighted;
           const amountPaidNet = round2(Math.max(0, grossTotal - appliedRet.total));
-
-          // Cria parcela única com líquido recebido + retenções efetivas (da NFS-e ou zeradas se ignoreRetentions)
-          await tx.paymentInstallment.create({
-            data: {
-              accounts_receivable_id: receivable.id,
-              amount_paid: amountPaidNet,
-              discount: 0,
-              payment_date: paymentDate,
-              observations:
-                observations?.trim() ||
-                (ignoreRetentions
-                  ? "Baixa completa em lote (bruto integral sem retenções)"
-                  : "Baixa completa em lote"),
-              created_at: now,
-              updated_at: now,
-              ...(userName ? { created_by: userName, updated_by: userName } : {}),
-              retention: {
-                create: {
-                  gross_settled: grossTotal,
-                  irrf: appliedRet.irrf,
-                  pis: appliedRet.pis,
-                  cofins: appliedRet.cofins,
-                  csll: appliedRet.csll,
-                  inss: appliedRet.inss,
-                  iss: appliedRet.iss,
-                  other: appliedRet.other,
-                  total_retentions: appliedRet.total,
-                  created_at: now,
-                  updated_at: now,
-                },
-              },
-            },
+          computedByReceivableId.set(receivable.id, {
+            grossTotal,
+            amountPaidNet,
+            appliedRet,
           });
-
-          // Atualiza a conta para paga
-          const updated = await tx.accountsReceivable.update({
-            where: { id: receivable.id },
-            data: {
-              status: "paid",
-              payment_date: paymentDate,
-            },
-            include: {
-              client: true,
-              company: true,
-              invoice: { include: { retentions: true } },
-              installments: { include: { retention: true } },
-            },
-          });
-
-          // Se tiver invoice associada, trava a invoice
-          if (receivable.invoice_id) {
-            await tx.invoice.update({
-              where: { id: receivable.invoice_id },
-              data: { locked: true },
-            });
-          }
-
-          updatedAccounts.push(updated);
         }
 
-        return updatedAccounts;
-      });
+        // 2) Insere todas as parcelas em 1 único INSERT retornando os IDs gerados
+        const createdInstallments = await tx.paymentInstallment.createManyAndReturn({
+          data: receivables.map((receivable) => ({
+            accounts_receivable_id: receivable.id,
+            amount_paid: computedByReceivableId.get(receivable.id)!.amountPaidNet,
+            discount: 0,
+            payment_date: paymentDate,
+            observations: obsText,
+            created_at: now,
+            updated_at: now,
+            ...(userName ? { created_by: userName, updated_by: userName } : {}),
+          })),
+          select: {
+            id: true,
+            accounts_receivable_id: true,
+          },
+        });
+
+        // 3) Insere todas as retenções em 1 único INSERT em lote
+        await tx.receivableRetention.createMany({
+          data: createdInstallments.map((inst) => {
+            const calc = computedByReceivableId.get(inst.accounts_receivable_id)!;
+            return {
+              payment_installment_id: inst.id,
+              gross_settled: calc.grossTotal,
+              irrf: calc.appliedRet.irrf,
+              pis: calc.appliedRet.pis,
+              cofins: calc.appliedRet.cofins,
+              csll: calc.appliedRet.csll,
+              inss: calc.appliedRet.inss,
+              iss: calc.appliedRet.iss,
+              other: calc.appliedRet.other,
+              total_retentions: calc.appliedRet.total,
+              created_at: now,
+              updated_at: now,
+            };
+          }),
+        });
+
+        // 4) Atualiza todas as contas a receber para pagas em 1 único UPDATE em lote
+        const targetIds = receivables.map((r) => r.id);
+        await tx.accountsReceivable.updateMany({
+          where: { id: { in: targetIds } },
+          data: {
+            status: "paid",
+            payment_date: paymentDate,
+          },
+        });
+
+        // 5) Trava todas as invoices vinculadas em 1 único UPDATE em lote
+        const invoiceIds = receivables
+          .map((r) => r.invoice_id)
+          .filter((invId): invId is string => Boolean(invId));
+
+        if (invoiceIds.length > 0) {
+          await tx.invoice.updateMany({
+            where: { id: { in: invoiceIds } },
+            data: { locked: true },
+          });
+        }
+
+        return receivables.length;
+      }, TX_OPTIONS);
 
       return NextResponse.json(
-        { success: true, count: result.length, accounts: result },
+        { success: true, count },
         { status: 200 }
       );
     }
@@ -129,8 +188,13 @@ export async function POST(req: Request) {
     if (action === "delete" || action === "delete_installments") {
       await db.$transaction(async (tx) => {
         const receivables = await tx.accountsReceivable.findMany({
-          where: { id: { in: ids } },
-          include: { installments: true },
+          where: { id: { in: uniqueIds } },
+          select: {
+            id: true,
+            status: true,
+            invoice_id: true,
+            installments: { select: { id: true } },
+          },
         });
 
         if (receivables.length === 0) {
@@ -139,21 +203,23 @@ export async function POST(req: Request) {
 
         // Validação: Todas as contas devem estar totalmente baixadas (possuir baixas)
         const hasInvalidForDelete = receivables.some(
-          (r) => r.status !== "paid" || !r.installments || r.installments.length === 0
+          (r) => r.status !== "paid" || r.installments.length === 0
         );
 
         if (hasInvalidForDelete) {
           throw new Error("Você está tentando excluir contas que não possuem baixas.");
         }
 
-        // Exclui todas as parcelas das contas selecionadas
+        const targetIds = receivables.map((r) => r.id);
+
+        // Exclui todas as parcelas das contas selecionadas (cascade remove ReceivableRetention)
         await tx.paymentInstallment.deleteMany({
-          where: { accounts_receivable_id: { in: ids } },
+          where: { accounts_receivable_id: { in: targetIds } },
         });
 
         // Reseta o status das contas para pendente e limpa payment_date
         await tx.accountsReceivable.updateMany({
-          where: { id: { in: ids } },
+          where: { id: { in: targetIds } },
           data: {
             status: "pending",
             payment_date: null,
@@ -171,10 +237,10 @@ export async function POST(req: Request) {
             data: { locked: false },
           });
         }
-      });
+      }, TX_OPTIONS);
 
       return NextResponse.json(
-        { success: true, count: ids.length, affectedIds: ids },
+        { success: true, count: uniqueIds.length, affectedIds: uniqueIds },
         { status: 200 }
       );
     }
@@ -204,10 +270,17 @@ export async function DELETE(req: Request) {
       );
     }
 
+    const uniqueIds = Array.from(new Set(ids.map((id) => String(id))));
+
     await db.$transaction(async (tx) => {
       const receivables = await tx.accountsReceivable.findMany({
-        where: { id: { in: ids } },
-        include: { installments: true },
+        where: { id: { in: uniqueIds } },
+        select: {
+          id: true,
+          status: true,
+          invoice_id: true,
+          installments: { select: { id: true } },
+        },
       });
 
       if (receivables.length === 0) {
@@ -216,21 +289,23 @@ export async function DELETE(req: Request) {
 
       // Validação: Todas as contas devem estar totalmente baixadas
       const hasInvalidForDelete = receivables.some(
-        (r) => r.status !== "paid" || !r.installments || r.installments.length === 0
+        (r) => r.status !== "paid" || r.installments.length === 0
       );
 
       if (hasInvalidForDelete) {
         throw new Error("Você está tentando excluir contas que não possuem baixas.");
       }
 
+      const targetIds = receivables.map((r) => r.id);
+
       // Exclui todas as parcelas das contas selecionadas
       await tx.paymentInstallment.deleteMany({
-        where: { accounts_receivable_id: { in: ids } },
+        where: { accounts_receivable_id: { in: targetIds } },
       });
 
       // Reseta o status das contas para pendente e limpa payment_date
       await tx.accountsReceivable.updateMany({
-        where: { id: { in: ids } },
+        where: { id: { in: targetIds } },
         data: {
           status: "pending",
           payment_date: null,
@@ -248,10 +323,10 @@ export async function DELETE(req: Request) {
           data: { locked: false },
         });
       }
-    });
+    }, TX_OPTIONS);
 
     return NextResponse.json(
-      { success: true, count: ids.length, affectedIds: ids },
+      { success: true, count: uniqueIds.length, affectedIds: uniqueIds },
       { status: 200 }
     );
   } catch (err: any) {

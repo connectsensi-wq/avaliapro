@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import db from "@/lib/db";
 import { getClerkUserName, getBRTDate } from "@/lib/get-user-name";
-import { notifyProfessionalOnPayablePaid } from "@/lib/professional-notifications";
+import { notifyProfessionalsOnPayablesPaidBatch } from "@/lib/professional-notifications";
+
+export const maxDuration = 60;
+
+const TX_OPTIONS = {
+  maxWait: 10000,
+  timeout: 30000,
+};
 
 export async function POST(req: Request) {
   try {
@@ -15,17 +22,33 @@ export async function POST(req: Request) {
       );
     }
 
+    const uniqueIds = Array.from(new Set(ids.map((id) => String(id))));
     const userName = await getClerkUserName();
     const now = getBRTDate();
 
     if (action === "pay") {
       const paymentDate = payment_date ? new Date(payment_date) : now;
+      const obsText = observations?.trim() || "Baixa completa em lote";
 
-      const result = await db.$transaction(async (tx) => {
-        // Busca as contas a pagar com suas parcelas
+      const settledPayables = await db.$transaction(async (tx) => {
+        // 1) Busca apenas os campos necessários para validação, baixa e notificação
         const payables = await tx.accountsPayable.findMany({
-          where: { id: { in: ids } },
-          include: { installments: true },
+          where: { id: { in: uniqueIds } },
+          select: {
+            id: true,
+            companyId: true,
+            professional_id: true,
+            invoice_id: true,
+            document: true,
+            amount: true,
+            status: true,
+            installments: { select: { id: true } },
+            invoice: {
+              select: {
+                client: { select: { name: true } },
+              },
+            },
+          },
         });
 
         if (payables.length === 0) {
@@ -34,75 +57,56 @@ export async function POST(req: Request) {
 
         // Validação: Todas as contas devem estar totalmente em aberto
         const hasInvalidForPay = payables.some(
-          (p) => p.status !== "pending" || (p.installments && p.installments.length > 0)
+          (p) => p.status !== "pending" || p.installments.length > 0
         );
 
         if (hasInvalidForPay) {
-          throw new Error("Selecione a penas Contas em aberto.");
+          throw new Error("Selecione apenas Contas em aberto.");
         }
 
-        const updatedAccounts = [];
+        const targetIds = payables.map((p) => p.id);
 
-        for (const payable of payables) {
-          // Cria parcela única com o valor completo da conta
-          await tx.paymentPayableInstallment.create({
-            data: {
-              accounts_payable_id: payable.id,
-              amount_paid: payable.amount,
-              discount: 0,
-              payment_date: paymentDate,
-              observations: observations?.trim() || "Baixa completa em lote",
-              created_at: now,
-              updated_at: now,
-              ...(userName ? { created_by: userName, updated_by: userName } : {}),
-            },
-          });
+        // 2) Insere todas as parcelas em um único INSERT em lote
+        await tx.paymentPayableInstallment.createMany({
+          data: payables.map((payable) => ({
+            accounts_payable_id: payable.id,
+            amount_paid: payable.amount,
+            discount: 0,
+            payment_date: paymentDate,
+            observations: obsText,
+            created_at: now,
+            updated_at: now,
+            ...(userName ? { created_by: userName, updated_by: userName } : {}),
+          })),
+        });
 
-          // Atualiza a conta para paga
-          const updated = await tx.accountsPayable.update({
-            where: { id: payable.id },
-            data: {
-              status: "paid",
-              payment_date: paymentDate,
-            },
-            include: {
-              installments: true,
-              professional: true,
-              invoice: {
-                include: {
-                  client: true,
-                  accounts_receivable: {
-                    include: {
-                      installments: true,
-                    },
-                  },
-                },
-              },
-            },
-          });
+        // 3) Atualiza todas as contas para pagas em um único UPDATE em lote
+        await tx.accountsPayable.updateMany({
+          where: { id: { in: targetIds } },
+          data: {
+            status: "paid",
+            payment_date: paymentDate,
+          },
+        });
 
-          updatedAccounts.push(updated);
-        }
+        return payables;
+      }, TX_OPTIONS);
 
-        return updatedAccounts;
-      });
-
-      await Promise.all(
-        result.map((acc) =>
-          notifyProfessionalOnPayablePaid({
-            companyId: acc.companyId,
-            professionalId: acc.professional_id,
-            invoiceId: acc.invoice_id,
-            document: acc.document,
-            clientName: acc.invoice?.client?.name || null,
-            amountPaid: acc.amount,
-            paymentDate,
-          })
-        )
+      // Notificações em lote (1 único INSERT, fora da transação principal)
+      await notifyProfessionalsOnPayablesPaidBatch(
+        settledPayables.map((acc) => ({
+          companyId: acc.companyId,
+          professionalId: acc.professional_id,
+          invoiceId: acc.invoice_id,
+          document: acc.document,
+          clientName: acc.invoice?.client?.name || null,
+          amountPaid: acc.amount,
+          paymentDate,
+        }))
       );
 
       return NextResponse.json(
-        { success: true, count: result.length, accounts: result },
+        { success: true, count: settledPayables.length },
         { status: 200 }
       );
     }
@@ -110,8 +114,12 @@ export async function POST(req: Request) {
     if (action === "delete" || action === "delete_installments") {
       await db.$transaction(async (tx) => {
         const payables = await tx.accountsPayable.findMany({
-          where: { id: { in: ids } },
-          include: { installments: true },
+          where: { id: { in: uniqueIds } },
+          select: {
+            id: true,
+            status: true,
+            installments: { select: { id: true } },
+          },
         });
 
         if (payables.length === 0) {
@@ -120,30 +128,32 @@ export async function POST(req: Request) {
 
         // Validação: Todas as contas devem estar totalmente baixadas (possuir baixas)
         const hasInvalidForDelete = payables.some(
-          (p) => p.status !== "paid" || !p.installments || p.installments.length === 0
+          (p) => p.status !== "paid" || p.installments.length === 0
         );
 
         if (hasInvalidForDelete) {
           throw new Error("Você está tentando excluir contas que não possuem baixas.");
         }
 
+        const targetIds = payables.map((p) => p.id);
+
         // Exclui todas as parcelas das contas selecionadas
         await tx.paymentPayableInstallment.deleteMany({
-          where: { accounts_payable_id: { in: ids } },
+          where: { accounts_payable_id: { in: targetIds } },
         });
 
         // Reseta o status das contas para pendente e limpa payment_date
         await tx.accountsPayable.updateMany({
-          where: { id: { in: ids } },
+          where: { id: { in: targetIds } },
           data: {
             status: "pending",
             payment_date: null,
           },
         });
-      });
+      }, TX_OPTIONS);
 
       return NextResponse.json(
-        { success: true, count: ids.length, affectedIds: ids },
+        { success: true, count: uniqueIds.length, affectedIds: uniqueIds },
         { status: 200 }
       );
     }
@@ -173,10 +183,16 @@ export async function DELETE(req: Request) {
       );
     }
 
+    const uniqueIds = Array.from(new Set(ids.map((id) => String(id))));
+
     await db.$transaction(async (tx) => {
       const payables = await tx.accountsPayable.findMany({
-        where: { id: { in: ids } },
-        include: { installments: true },
+        where: { id: { in: uniqueIds } },
+        select: {
+          id: true,
+          status: true,
+          installments: { select: { id: true } },
+        },
       });
 
       if (payables.length === 0) {
@@ -185,30 +201,32 @@ export async function DELETE(req: Request) {
 
       // Validação: Todas as contas devem estar totalmente baixadas
       const hasInvalidForDelete = payables.some(
-        (p) => p.status !== "paid" || !p.installments || p.installments.length === 0
+        (p) => p.status !== "paid" || p.installments.length === 0
       );
 
       if (hasInvalidForDelete) {
         throw new Error("Você está tentando excluir contas que não possuem baixas.");
       }
 
+      const targetIds = payables.map((p) => p.id);
+
       // Exclui todas as parcelas das contas selecionadas
       await tx.paymentPayableInstallment.deleteMany({
-        where: { accounts_payable_id: { in: ids } },
+        where: { accounts_payable_id: { in: targetIds } },
       });
 
       // Reseta o status das contas para pendente e limpa payment_date
       await tx.accountsPayable.updateMany({
-        where: { id: { in: ids } },
+        where: { id: { in: targetIds } },
         data: {
           status: "pending",
           payment_date: null,
         },
       });
-    });
+    }, TX_OPTIONS);
 
     return NextResponse.json(
-      { success: true, count: ids.length, affectedIds: ids },
+      { success: true, count: uniqueIds.length, affectedIds: uniqueIds },
       { status: 200 }
     );
   } catch (err: any) {

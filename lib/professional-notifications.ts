@@ -90,3 +90,54 @@ export async function notifyProfessionalOnPayablePaid(params: {
     console.error("Erro ao criar notificação de repasse para profissional:", err);
   }
 }
+
+/**
+ * Cria mensagens curtas em lote (1 único INSERT) quando múltiplas contas a pagar são baixadas.
+ * Nunca lança erro para não interromper o fluxo principal de baixa financeira.
+ */
+export async function notifyProfessionalsOnPayablesPaidBatch(
+  items: Array<{
+    companyId: string;
+    professionalId?: string | null;
+    invoiceId?: string | null;
+    document?: string | null;
+    clientName?: string | null;
+    amountPaid: number;
+    paymentDate: Date | string;
+  }>
+) {
+  try {
+    if (!items || items.length === 0) return;
+
+    const records = items
+      .filter((item) => Boolean(item.professionalId))
+      .map((item) => {
+        const doc = item.document || "—";
+        const dateObj =
+          item.paymentDate instanceof Date
+            ? item.paymentDate
+            : new Date(item.paymentDate);
+        const dateLabel = isNaN(dateObj.getTime())
+          ? ""
+          : dateObj.toLocaleDateString("pt-BR", { timeZone: "UTC" });
+
+        const clientPart = item.clientName ? ` (${item.clientName})` : "";
+        const datePart = dateLabel ? ` em ${dateLabel}` : "";
+
+        return {
+          professional_id: item.professionalId!,
+          companyId: item.companyId,
+          invoice_id: item.invoiceId || null,
+          type: "PAYABLE_PAID",
+          title: `Repasse realizado — NFS-e #${doc}`,
+          message: `Repasse de R$ ${toBRLDecimal(Number(item.amountPaid || 0).toFixed(2))} referente à NFS-e #${doc}${clientPart} foi baixado${datePart}.`,
+        };
+      });
+
+    if (records.length > 0) {
+      await db.professionalNotification.createMany({ data: records });
+    }
+  } catch (err) {
+    console.error("Erro ao criar notificações de repasse em lote:", err);
+  }
+}
