@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, useUser } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -109,6 +109,7 @@ const STEPS = [
 ] as const;
 
 export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
+  const { user: clerkUser } = useUser();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -381,7 +382,12 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
     }
   };
 
-  const firstName = professionalName.split(" ")[0] || "Profissional";
+  const displayName =
+    [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(" ").trim() ||
+    clerkUser?.fullName?.trim() ||
+    clerkUser?.username ||
+    professionalName.split(/\s+/).slice(0, 2).join(" ") ||
+    "Profissional";
   const progressPercent = (step / 3) * 100;
 
   return (
@@ -437,7 +443,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                 Primeiro Acesso • Etapa {step} de 3
               </div>
               <h1 className="text-xl font-bold tracking-tight text-foreground">
-                Olá, {firstName}!
+                Olá, {displayName}!
               </h1>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Complete seus dados para liberar o acesso ao seu painel de produção e repasses.

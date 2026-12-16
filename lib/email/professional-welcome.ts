@@ -57,7 +57,7 @@ export async function sendProfessionalWelcomeEmail({
   }
 
   const portalBaseUrl = getPortalBaseUrl();
-  const loginUrl = `${portalBaseUrl}/sign-in`;
+  const loginUrl = `${portalBaseUrl}/sign-in?redirect_url=/professional`;
   const firstName =
     (professionalName || "Profissional").trim().split(/\s+/)[0] || "Profissional";
 

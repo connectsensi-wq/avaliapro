@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, useUser } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { Frame, FramePanel } from "@/components/coss/frame";
@@ -22,6 +22,7 @@ import { MessagesSheet } from "@/components/professional/messages-sheet";
 import { OnboardingWizard } from "@/components/professional/onboarding-wizard";
 
 export default function ProfessionalDashboard() {
+  const { user: clerkUser } = useUser();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -161,8 +162,12 @@ export default function ProfessionalDashboard() {
     fetchYearData(selectedYear, true);
   }, [fetchYearData, selectedYear]);
 
-  const firstName =
-    (data?.professionalName || "Profissional").split(" ")[0] || "Profissional";
+  const displayName =
+    [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(" ").trim() ||
+    clerkUser?.fullName?.trim() ||
+    clerkUser?.username ||
+    data?.professionalName ||
+    "Profissional";
 
   if (!isInitialLoading && data?.onboardingRequired) {
     return <OnboardingWizard onComplete={handleOnboardingComplete} />;
@@ -263,7 +268,7 @@ export default function ProfessionalDashboard() {
                     Portal do Profissional
                   </p>
                   <h1 className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight leading-snug">
-                    Bem-vindo, {data?.professionalName || firstName}
+                    Bem-vindo, {displayName}
                   </h1>
                   {data?.specialtyName && (
                     <p className="text-xs text-muted-foreground mt-0.5">

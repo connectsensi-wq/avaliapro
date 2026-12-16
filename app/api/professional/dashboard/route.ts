@@ -49,7 +49,8 @@ async function resolveLoggedProfessionals() {
   const clerkEmail = user?.emailAddresses?.[0]?.emailAddress?.trim().toLowerCase();
   const clerkName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() ||
-    user?.fullName ||
+    user?.fullName?.trim() ||
+    user?.username ||
     null;
 
   // Fallback seguro por e-mail caso o cadastro antigo ainda não tenha clerkUserId gravado
@@ -124,7 +125,7 @@ export async function GET(req: Request) {
       return NextResponse.json({
         linked: true,
         onboardingRequired: true,
-        professionalName: primaryProf.name,
+        professionalName: clerkName || primaryProf.name,
         specialtyName: primaryProf.specialty?.name || null,
         selectedYear,
         availableYears: [selectedYear],
@@ -365,7 +366,8 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       linked: true,
-      professionalName: primaryProf.name,
+      onboardingRequired: false,
+      professionalName: clerkName || primaryProf.name,
       specialtyName: primaryProf.specialty?.name || null,
       selectedYear,
       availableYears,

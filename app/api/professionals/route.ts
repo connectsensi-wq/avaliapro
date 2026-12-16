@@ -149,19 +149,19 @@ export async function POST(req: Request) {
         }
       }
 
-      // 3. Se não existe no Clerk, cria o novo usuário
+      // 3. Se não existe no Clerk, cria o novo usuário (1º e 2º nome)
       if (!clerkUserId) {
-        const names = (data.name || "").trim().split(" ");
+        const names = (data.name || "").trim().split(/\s+/).filter(Boolean);
         const firstName = names[0] || "Profissional";
-        const lastName = names.length > 1 ? names[names.length - 1] : "";
+        const lastName = names.length > 1 ? names[1] : undefined;
         const tempPassword = generateTempPassword();
 
         try {
           const user = await client.users.createUser({
             emailAddress: data.email ? [data.email] : undefined,
-            firstName: firstName,
-            username: targetUsername,
-            lastName: lastName,
+            firstName,
+            ...(lastName ? { lastName } : {}),
+            ...(targetUsername ? { username: targetUsername } : {}),
             password: tempPassword,
             publicMetadata: { role: "professional" },
           });

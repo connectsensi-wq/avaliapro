@@ -48,6 +48,7 @@ export async function PUT(
     delete data.company;
     delete data.invoiceServiceItems;
     delete data.accounts_payable;
+    delete data.onboarding_completed;
 
     // Sanitiza strings vazias para null
     if (!data.specialtyId) data.specialtyId = null;

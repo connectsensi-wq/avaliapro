@@ -277,11 +277,10 @@ export async function POST(
       );
     }
 
-    // 3. Cria uma nova conta no Clerk a partir do e-mail
-    const nameParts = (professional.name || "").trim().split(/\s+/);
+    // 3. Cria uma nova conta no Clerk a partir do e-mail (1º e 2º nome)
+    const nameParts = (professional.name || "").trim().split(/\s+/).filter(Boolean);
     const firstName = nameParts[0] || "Profissional";
-    const lastName =
-      nameParts.length > 1 ? nameParts.slice(1).join(" ") : undefined;
+    const lastName = nameParts.length > 1 ? nameParts[1] : undefined;
 
     const cleanCpf = (professional.cpf || "").replace(/\D/g, "");
     let targetUsername: string | undefined = cleanCpf

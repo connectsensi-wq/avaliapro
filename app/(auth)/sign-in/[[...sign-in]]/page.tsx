@@ -13,6 +13,7 @@ export default function Page() {
       </div>
 
       <SignIn
+        fallbackRedirectUrl="/portal"
         appearance={{
           variables: {
             colorPrimary: "#059669",
