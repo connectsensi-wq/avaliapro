@@ -17,9 +17,11 @@ import {
   FramePanel,
   FrameTitle,
 } from "@/components/coss/frame";
+import { EmptyState } from "@/components/coss/linear-list";
 import { BarChart3 } from "lucide-react";
 import { toBRLDecimal } from "@/lib/utils";
 import { MonthlyPoint } from "./types";
+import { DashboardEmptyIllustration } from "./empty-state-illustrations";
 
 interface ProductionChartProps {
   selectedYear: number;
@@ -32,6 +34,10 @@ export const ProductionChart = React.memo(function ProductionChart({
   monthlyProduction,
   isUpdating = false,
 }: ProductionChartProps) {
+  const hasProduction = monthlyProduction.some(
+    (point) => Number(point.production || 0) > 0
+  );
+
   return (
     <Frame className="relative overflow-hidden">
       {isUpdating && (
@@ -63,6 +69,20 @@ export const ProductionChart = React.memo(function ProductionChart({
       </FrameHeader>
 
       <FramePanel className="p-3 sm:p-4">
+        {!hasProduction ? (
+          <div
+            className={`transition-opacity duration-200 ${
+              isUpdating ? "opacity-60" : "opacity-100"
+            }`}
+          >
+            <EmptyState
+              className="py-6"
+              illustration={<DashboardEmptyIllustration className="w-28 h-28" />}
+              title={`Sem produção em ${selectedYear}`}
+              description="Assim que houver NFS-e emitida com sua participação neste ano, o gráfico mensal aparecerá aqui."
+            />
+          </div>
+        ) : (
         <div
           className={`h-52 w-full transition-opacity duration-200 ${
             isUpdating ? "opacity-60" : "opacity-100"
@@ -118,6 +138,7 @@ export const ProductionChart = React.memo(function ProductionChart({
             </BarChart>
           </ResponsiveContainer>
         </div>
+        )}
       </FramePanel>
     </Frame>
   );

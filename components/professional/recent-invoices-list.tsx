@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { RecentInvoiceItem } from "./types";
+import { BillEmptyIllustration } from "./empty-state-illustrations";
 
 interface RecentInvoicesListProps {
   invoices: RecentInvoiceItem[];
@@ -53,7 +54,7 @@ export const RecentInvoicesList = React.memo(function RecentInvoicesList({
         {invoices.length === 0 ? (
           <EmptyState
             className="py-10"
-            icon={<FileText className="size-5" />}
+            illustration={<BillEmptyIllustration className="w-28 h-28" />}
             title="Nenhuma nota emitida"
             description="Quando uma NFS-e for emitida com sua participação, ela aparecerá aqui."
           />

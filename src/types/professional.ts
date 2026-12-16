@@ -47,6 +47,7 @@ export interface Professional {
 
   admin_fee_percentage: number;
   status: Status;
+  onboarding_completed?: boolean;
 
   // 🔹 Certificado Digital
   certificate_type?: "A1" | "A3" | string | null;

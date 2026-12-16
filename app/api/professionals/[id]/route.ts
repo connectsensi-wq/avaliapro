@@ -24,6 +24,8 @@ export async function PUT(
     // Converte datas se existirem
     if (data.birthday) {
       data.birthday = new Date(data.birthday);
+    } else if (data.birthday === "" || data.birthday === null) {
+      data.birthday = null;
     }
     if (data.certificate_valid_from) {
       data.certificate_valid_from = new Date(data.certificate_valid_from);
@@ -53,6 +55,14 @@ export async function PUT(
     if (!data.pix_key_type) data.pix_key_type = null;
     if (!data.address_type) data.address_type = null;
     if (!data.state) data.state = null;
+    if (data.phone !== undefined) {
+      const cleanPhone = String(data.phone || "").replace(/\D/g, "");
+      data.phone = cleanPhone || null;
+    }
+    if (data.cep !== undefined) {
+      const cleanCep = String(data.cep || "").replace(/\D/g, "");
+      data.cep = cleanCep || null;
+    }
     if (data.admin_fee_percentage !== undefined) {
       data.admin_fee_percentage = parseFloat(data.admin_fee_percentage) || 0;
     }

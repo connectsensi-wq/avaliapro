@@ -1,7 +1,19 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import db from "@/lib/db";
 import { clerkClient } from "@clerk/nextjs/server";
 import { getClerkUserName, getBRTDate } from "@/lib/get-user-name";
+import { sendProfessionalWelcomeEmail } from "@/lib/email/professional-welcome";
+
+function generateTempPassword(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  const bytes = crypto.randomBytes(8);
+  let randomPart = "";
+  for (let i = 0; i < 8; i++) {
+    randomPart += chars[bytes[i] % chars.length];
+  }
+  return `Vm#${randomPart}!9`;
+}
 
 
 // GET /api/professionals
@@ -50,6 +62,8 @@ export async function POST(req: Request) {
     // Converter datas
     if (data.birthday) {
       data.birthday = new Date(data.birthday);
+    } else {
+      data.birthday = null;
     }
     if (data.certificate_valid_from) {
       data.certificate_valid_from = new Date(data.certificate_valid_from);
@@ -68,8 +82,31 @@ export async function POST(req: Request) {
     if (!data.pix_key_type) data.pix_key_type = null;
     if (!data.address_type) data.address_type = null;
     if (!data.state) data.state = null;
+    if (data.phone !== undefined) {
+      const cleanPhone = String(data.phone || "").replace(/\D/g, "");
+      data.phone = cleanPhone || null;
+    }
+    if (data.cep !== undefined) {
+      const cleanCep = String(data.cep || "").replace(/\D/g, "");
+      data.cep = cleanCep || null;
+    }
     if (data.admin_fee_percentage !== undefined) {
       data.admin_fee_percentage = parseFloat(data.admin_fee_percentage) || 0;
+    }
+
+    // Auto-gera código sequencial se não informado no cadastro prévio
+    if (!data.code || String(data.code).trim() === "") {
+      const existingCodes = await db.professional.findMany({
+        where: { companyId: data.companyId },
+        select: { code: true },
+      });
+      const maxCode = existingCodes.reduce((max, item) => {
+        const num = parseInt(String(item.code || "").replace(/\D/g, ""), 10);
+        return Number.isFinite(num) && num > max ? num : max;
+      }, 0);
+      data.code = String(maxCode + 1);
+    } else {
+      data.code = String(data.code).trim();
     }
 
     const cleanCpf = (data.cpf || "").replace(/\D/g, "");
@@ -77,6 +114,8 @@ export async function POST(req: Request) {
 
     // 🔹 Consultar Clerk primeiramente por username e por e-mail antes de tentar criar novo usuário
     let clerkUserId: string | null = null;
+    let createdNewClerkUser = false;
+    let createdTempPassword: string | null = null;
     try {
       const client = await clerkClient();
 
@@ -115,6 +154,7 @@ export async function POST(req: Request) {
         const names = (data.name || "").trim().split(" ");
         const firstName = names[0] || "Profissional";
         const lastName = names.length > 1 ? names[names.length - 1] : "";
+        const tempPassword = generateTempPassword();
 
         try {
           const user = await client.users.createUser({
@@ -122,10 +162,12 @@ export async function POST(req: Request) {
             firstName: firstName,
             username: targetUsername,
             lastName: lastName,
-            password: "Vision@2025Secure", // senha temporária padrão
+            password: tempPassword,
             publicMetadata: { role: "professional" },
           });
           clerkUserId = user.id;
+          createdNewClerkUser = true;
+          createdTempPassword = tempPassword;
           console.log(`[Clerk] Novo usuário criado com sucesso: ${clerkUserId}`);
         } catch (createErr: any) {
           console.warn("[Clerk] Aviso ao tentar criar usuário:", createErr?.message || createErr);
@@ -147,16 +189,30 @@ export async function POST(req: Request) {
     const now = getBRTDate();
 
     // 🔹 Criar profissional no banco de dados com clerkUserId vinculado
+    // Novos cadastros iniciam com onboarding_completed = false para o profissional completar no 1º acesso
     const professional = await db.professional.create({
       data: {
         ...data,
         clerkUserId: clerkUserId,
+        onboarding_completed:
+          typeof data.onboarding_completed === "boolean"
+            ? data.onboarding_completed
+            : false,
         created_at: now,
         updated_at: now,
         ...(userName ? { created_by: userName, updated_by: userName } : {}),
       },
       include: { specialty: true },
     });
+
+    // Envia e-mail personalizado de boas-vindas se uma nova conta Clerk foi criada
+    if (createdNewClerkUser && data.email) {
+      await sendProfessionalWelcomeEmail({
+        professionalName: professional.name,
+        email: data.email,
+        temporaryPassword: createdTempPassword,
+      });
+    }
 
     return NextResponse.json(professional, { status: 201 });
   } catch (error) {

@@ -1,0 +1,19 @@
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <ellipse opacity="0.12" cx="90" cy="174.6" rx="90" ry="5.4" fill="#059669"/>
+  <!-- Dashboard window frame -->
+  <rect x="27" y="18" width="121" height="101" rx="14" stroke="#059669" stroke-width="3.6"/>
+  <line x1="27" y1="41" x2="148" y2="41" stroke="#059669" stroke-width="3.6"/>
+  <circle cx="43.5" cy="29.5" r="4.8" fill="#059669"/>
+  <circle cx="57.5" cy="29.5" r="4.8" fill="#059669"/>
+  <!-- Gauge / speedometer arc + needle -->
+  <path d="M56.5 93C56.5 75.603 70.603 61.5 88 61.5C94.9 61.5 101.28 63.72 106.47 67.49L95.2 81.4C93.15 79.88 90.68 79 88 79C80.268 79 74 85.268 74 93C74 94.38 72.88 95.5 71.5 95.5H59C57.62 95.5 56.5 94.38 56.5 93Z" fill="#059669"/>
+  <path d="M112.9 73.7C117.04 79.04 119.5 85.74 119.5 93C119.5 94.38 118.38 95.5 117 95.5H104.5C103.12 95.5 102 94.38 102 93C102 90.38 101.28 87.93 100.03 85.83L112.9 73.7Z" fill="#059669"/>
+  <path d="M84.2 88.6L107.8 61.8C109.1 60.3 111.4 60.4 112.5 62C113.4 63.3 113.3 65 112.2 66.2L93.5 95.2C91.7 97.9 87.9 98.4 85.4 96.2C83.1 94.2 82.6 90.8 84.2 88.6Z" fill="#059669"/>
+  <!-- Overlapping right-side alert circle badge -->
+  <circle cx="151" cy="76.5" r="23.4" fill="#FFFFFF" stroke="#059669" stroke-width="3.6"/>
+  <rect x="147.6" y="61.5" width="6.8" height="17" rx="3.4" stroke="#059669" stroke-width="3.2"/>
+  <circle cx="151" cy="87.8" r="3.4" stroke="#059669" stroke-width="3.2"/>
+  <!-- Bottom-left accent sparks -->
+  <rect x="7" y="121" width="16.5" height="7" rx="3.5" transform="rotate(-22 7 121)" stroke="#059669" stroke-width="3.4"/>
+  <rect x="20" y="139" width="16.5" height="7" rx="3.5" transform="rotate(-55 20 139)" stroke="#059669" stroke-width="3.4"/>
+</svg>

@@ -22,6 +22,7 @@ export interface RecentInvoiceItem {
 
 export interface DashboardPayload {
   linked: boolean;
+  onboardingRequired?: boolean;
   professionalName: string;
   specialtyName: string | null;
   selectedYear: number;

@@ -242,38 +242,40 @@ export default function ProfessionalForm({
     e.preventDefault();
     if (isSaving) return;
 
-    setIsSaving(true);
-    const requiredFields = [
-      "code",
-      "name",
-      "cpf",
-      "specialtyId",
-      "registration_number",
-      "phone",
-      "email",
-      "birthday",
-      "address_type",
-      "street",
-      "number",
-      "neighborhood",
-      "city",
-      "cep",
-      "state",
-      "admin_fee_percentage",
-    ];
-
-    const emptyField = requiredFields.find(
-      (field) => !formData[field as keyof Partial<Professional>]
-    );
-
-    if (emptyField) {
-      toast.error("Por favor, preencha todos os campos obrigatórios (*)");
-      setIsSaving(false);
+    const cleanCpf = (formData.cpf || "").replace(/\D/g, "");
+    if (!formData.name?.trim()) {
+      toast.error("Informe o Nome Completo do profissional.");
+      return;
+    }
+    if (cleanCpf.length !== 11) {
+      toast.error("Informe um CPF válido com 11 dígitos.");
+      return;
+    }
+    if (!formData.email?.trim() || !formData.email.includes("@")) {
+      toast.error("Informe um E-mail válido para o acesso do profissional.");
+      return;
+    }
+    const fee = Number(formData.admin_fee_percentage);
+    if (
+      formData.admin_fee_percentage === undefined ||
+      formData.admin_fee_percentage === null ||
+      Number.isNaN(fee) ||
+      fee < 0 ||
+      fee > 100
+    ) {
+      toast.error("Informe uma Taxa Administrativa válida (0 a 100%).");
       return;
     }
 
+    setIsSaving(true);
     try {
-      await onSave(formData);
+      await onSave({
+        ...formData,
+        cpf: cleanCpf,
+        phone: (formData.phone || "").replace(/\D/g, "") || null,
+        cep: (formData.cep || "").replace(/\D/g, "") || null,
+        admin_fee_percentage: fee,
+      });
     } catch (error) {
       console.error("Erro ao salvar:", error);
     } finally {
@@ -295,20 +297,20 @@ export default function ProfessionalForm({
   const existingCpfMatch =
     !professional?.id && cleanTypedCpf.length === 11
       ? existingProfessionals.find(
-          (p) => (p.cpf || "").replace(/\D/g, "") === cleanTypedCpf
-        )
+        (p) => (p.cpf || "").replace(/\D/g, "") === cleanTypedCpf
+      )
       : null;
 
   const existingEmailMatch =
     !professional?.id &&
-    formData.email &&
-    formData.email.includes("@") &&
-    !existingCpfMatch
+      formData.email &&
+      formData.email.includes("@") &&
+      !existingCpfMatch
       ? existingProfessionals.find(
-          (p) =>
-            p.email?.toLowerCase().trim() ===
-            formData.email?.toLowerCase().trim()
-        )
+        (p) =>
+          p.email?.toLowerCase().trim() ===
+          formData.email?.toLowerCase().trim()
+      )
       : null;
 
   const certValidTo = formData.certificate_valid_to
@@ -362,16 +364,20 @@ export default function ProfessionalForm({
                 </FrameTitle>
               </FrameHeader>
               <FramePanel className="p-4 space-y-4 min-w-0">
+                <div className="rounded-lg bg-primary/5 border border-primary/15 px-3 py-2 text-xs text-muted-foreground">
+                  Para <strong className="text-foreground">cadastro prévio</strong>, apenas{" "}
+                  <strong className="text-foreground">Nome Completo, CPF, E-mail e Taxa Administrativa</strong>{" "}
+                  são obrigatórios. Os demais dados poderão ser preenchidos pelo profissional no primeiro acesso.
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   <div className="space-y-1.5 sm:col-span-1">
-                    <Label className={labelClass}>
-                      Código <span className="text-destructive">*</span>
-                    </Label>
+                    <Label className={labelClass}>Código (auto)</Label>
                     <Input
                       type="number"
+                      placeholder="Auto"
                       value={formData.code || ""}
                       onChange={(e) => handleChange("code", e.target.value)}
-                      required
                       disabled={!!professional?.code}
                       className={inputClass}
                     />
@@ -425,13 +431,10 @@ export default function ProfessionalForm({
                   </div>
 
                   <div className="space-y-1.5 min-w-0">
-                    <Label className={labelClass}>
-                      Especialidade <span className="text-destructive">*</span>
-                    </Label>
+                    <Label className={labelClass}>Especialidade</Label>
                     <Select
                       value={formData.specialtyId?.toString() || ""}
                       onValueChange={(v) => handleChange("specialtyId", v)}
-                      required
                     >
                       <SelectTrigger className={selectTriggerClass}>
                         <SelectValue placeholder="Selecione uma especialidade..." />
@@ -448,52 +451,6 @@ export default function ProfessionalForm({
                         ))}
                       </SelectContent>
                     </Select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="space-y-1.5">
-                    <Label className={labelClass}>
-                      Registro Profissional{" "}
-                      <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      value={formData.registration_number || ""}
-                      onChange={(e) =>
-                        handleChange("registration_number", e.target.value)
-                      }
-                      required
-                      className={inputClass}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className={labelClass}>
-                      Telefone <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      value={formatPhone(formData.phone || "")}
-                      onChange={(e) =>
-                        handleChange(
-                          "phone",
-                          e.target.value.replace(/\D/g, "").slice(0, 11)
-                        )
-                      }
-                      required
-                      className={inputClass}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className={labelClass}>
-                      Data de Nascimento{" "}
-                      <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      type="date"
-                      value={formData.birthday || ""}
-                      onChange={(e) => handleChange("birthday", e.target.value)}
-                      required
-                      className={inputClass}
-                    />
                   </div>
                 </div>
 
@@ -525,6 +482,41 @@ export default function ProfessionalForm({
                     </div>
                   )}
                 </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className={labelClass}>Registro Profissional</Label>
+                    <Input
+                      value={formData.registration_number || ""}
+                      onChange={(e) =>
+                        handleChange("registration_number", e.target.value)
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className={labelClass}>Telefone</Label>
+                    <Input
+                      value={formatPhone(formData.phone || "")}
+                      onChange={(e) =>
+                        handleChange(
+                          "phone",
+                          e.target.value.replace(/\D/g, "").slice(0, 11)
+                        )
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className={labelClass}>Data de Nascimento</Label>
+                    <Input
+                      type="date"
+                      value={formData.birthday || ""}
+                      onChange={(e) => handleChange("birthday", e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
               </FramePanel>
             </Frame>
           </TabsContent>
@@ -537,12 +529,10 @@ export default function ProfessionalForm({
                   Endereço Residencial
                 </FrameTitle>
               </FrameHeader>
-              <FramePanel className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label className={labelClass}>
-                    CEP <span className="text-destructive">*</span>
-                  </Label>
-                  <div className="flex gap-2">
+              <FramePanel className="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3.5 min-w-0">
+                <div className="space-y-1.5 sm:col-span-12">
+                  <Label className={labelClass}>CEP</Label>
+                  <div className="flex gap-1.5 sm:max-w-[210px]">
                     <Input
                       placeholder="00000-000"
                       value={formData.cep || ""}
@@ -553,43 +543,35 @@ export default function ProfessionalForm({
                           handleSearchCep();
                         }
                       }}
-                      required
-                      className={`${inputClass} flex-1`}
+                      className={`${inputClass} flex-1 min-w-0`}
                     />
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
+                      size="icon"
                       onClick={handleSearchCep}
                       disabled={isSearchingCep}
-                      className="h-9 px-3.5 rounded-lg text-xs font-medium shrink-0"
+                      title="Buscar CEP"
+                      aria-label="Buscar CEP"
+                      className="h-9 w-9 rounded-lg shrink-0"
                     >
                       {isSearchingCep ? (
-                        <>
-                          <Loader2 className="size-3.5 mr-1.5 animate-spin text-primary" />
-                          Buscando...
-                        </>
+                        <Loader2 className="size-4 animate-spin text-primary" />
                       ) : (
-                        <>
-                          <Search className="size-3.5 mr-1.5 text-primary" />
-                          Buscar CEP
-                        </>
+                        <Search className="size-4 text-primary" />
                       )}
                     </Button>
                   </div>
                 </div>
 
-                <div className="space-y-1.5 min-w-0">
-                  <Label className={labelClass}>
-                    Tipo de Endereço <span className="text-destructive">*</span>
-                  </Label>
+                <div className="space-y-1.5 sm:col-span-3 min-w-0">
+                  <Label className={labelClass}>Tipo</Label>
                   <Select
                     value={formData.address_type?.toString() || ""}
                     onValueChange={(v) => handleChange("address_type", v)}
-                    required
                   >
                     <SelectTrigger className={selectTriggerClass}>
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Tipo..." />
                     </SelectTrigger>
                     <SelectContent className={selectContentClass}>
                       {addressTypes.map((a) => (
@@ -605,31 +587,25 @@ export default function ProfessionalForm({
                   </Select>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label className={labelClass}>
-                    Logradouro <span className="text-destructive">*</span>
-                  </Label>
+                <div className="space-y-1.5 sm:col-span-9">
+                  <Label className={labelClass}>Logradouro</Label>
                   <Input
                     value={formData.street || ""}
                     onChange={(e) => handleChange("street", e.target.value)}
-                    required
                     className="h-9 bg-background border-border text-foreground rounded-lg text-sm"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label className={labelClass}>
-                    Número <span className="text-destructive">*</span>
-                  </Label>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label className={labelClass}>Número</Label>
                   <Input
                     value={formData.number || ""}
                     onChange={(e) => handleChange("number", e.target.value)}
-                    required
                     className={inputClass}
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 sm:col-span-5">
                   <Label className={labelClass}>Complemento</Label>
                   <Input
                     value={formData.complement || ""}
@@ -638,43 +614,34 @@ export default function ProfessionalForm({
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label className={labelClass}>
-                    Bairro <span className="text-destructive">*</span>
-                  </Label>
+                <div className="space-y-1.5 sm:col-span-5">
+                  <Label className={labelClass}>Bairro</Label>
                   <Input
                     value={formData.neighborhood || ""}
                     onChange={(e) =>
                       handleChange("neighborhood", e.target.value)
                     }
-                    required
                     className="h-9 bg-background border-border text-foreground rounded-lg text-sm"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label className={labelClass}>
-                    Cidade <span className="text-destructive">*</span>
-                  </Label>
+                <div className="space-y-1.5 sm:col-span-7">
+                  <Label className={labelClass}>Cidade</Label>
                   <Input
                     value={formData.city || ""}
                     onChange={(e) => handleChange("city", e.target.value)}
-                    required
                     className="h-9 bg-background border-border text-foreground rounded-lg text-sm"
                   />
                 </div>
 
-                <div className="space-y-1.5 sm:col-span-2 min-w-0">
-                  <Label className={labelClass}>
-                    Estado <span className="text-destructive">*</span>
-                  </Label>
+                <div className="space-y-1.5 sm:col-span-5 min-w-0">
+                  <Label className={labelClass}>Estado</Label>
                   <Select
                     value={formData.state?.toString() || ""}
                     onValueChange={(v) => handleChange("state", v)}
-                    required
                   >
                     <SelectTrigger className={selectTriggerClass}>
-                      <SelectValue placeholder="Selecione um estado..." />
+                      <SelectValue placeholder="UF" />
                     </SelectTrigger>
                     <SelectContent className={selectContentClass}>
                       {states.map((s) => (
@@ -923,8 +890,8 @@ export default function ProfessionalForm({
                       <span className="text-xs font-medium text-foreground tabular-nums">
                         {formData.certificate_valid_from
                           ? new Date(
-                              formData.certificate_valid_from
-                            ).toLocaleDateString("pt-BR")
+                            formData.certificate_valid_from
+                          ).toLocaleDateString("pt-BR")
                           : "N/A"}{" "}
                         até {certValidTo.toLocaleDateString("pt-BR")}
                         {certDiffDays !== null && certDiffDays >= 0 && (
@@ -1172,8 +1139,8 @@ export default function ProfessionalForm({
           {isSaving
             ? "Salvando..."
             : professional?.id
-            ? "Salvar Alterações"
-            : "Criar Profissional"}
+              ? "Salvar Alterações"
+              : "Criar Profissional"}
         </Button>
       </div>
     </form>

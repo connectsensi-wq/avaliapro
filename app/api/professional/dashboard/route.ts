@@ -21,7 +21,14 @@ const round2 = (v: number) => Math.round((Number(v || 0) + Number.EPSILON) * 100
 
 async function resolveLoggedProfessionals() {
   const { userId } = await auth();
-  if (!userId) return { userId: null, professionals: [], clerkName: null };
+  if (!userId) {
+    return {
+      userId: null,
+      isProfessionalRole: false,
+      professionals: [],
+      clerkName: null,
+    };
+  }
 
   let professionals = await db.professional.findMany({
     where: { clerkUserId: userId },
@@ -30,12 +37,15 @@ async function resolveLoggedProfessionals() {
       name: true,
       companyId: true,
       email: true,
+      onboarding_completed: true,
       specialty: { select: { name: true } },
       company: { select: { id: true, name: true, fantasy_name: true } },
     },
   });
 
   const user = await currentUser();
+  const role = (user?.publicMetadata as { role?: string } | undefined)?.role;
+  const isProfessionalRole = role === "professional";
   const clerkEmail = user?.emailAddresses?.[0]?.emailAddress?.trim().toLowerCase();
   const clerkName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() ||
@@ -53,6 +63,7 @@ async function resolveLoggedProfessionals() {
         name: true,
         companyId: true,
         email: true,
+        onboarding_completed: true,
         specialty: { select: { name: true } },
         company: { select: { id: true, name: true, fantasy_name: true } },
       },
@@ -69,12 +80,13 @@ async function resolveLoggedProfessionals() {
     }
   }
 
-  return { userId, professionals, clerkName };
+  return { userId, isProfessionalRole, professionals, clerkName };
 }
 
 export async function GET(req: Request) {
   try {
-    const { userId, professionals, clerkName } = await resolveLoggedProfessionals();
+    const { userId, isProfessionalRole, professionals, clerkName } =
+      await resolveLoggedProfessionals();
     if (!userId) {
       return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
     }
@@ -87,6 +99,7 @@ export async function GET(req: Request) {
     if (professionals.length === 0) {
       return NextResponse.json({
         linked: false,
+        onboardingRequired: false,
         professionalName: clerkName || "Profissional",
         specialtyName: null,
         selectedYear,
@@ -103,8 +116,31 @@ export async function GET(req: Request) {
       });
     }
 
-    const professionalIds = professionals.map((p) => p.id);
     const primaryProf = professionals[0];
+    const onboardingRequired =
+      isProfessionalRole && professionals.some((p) => !p.onboarding_completed);
+
+    if (onboardingRequired) {
+      return NextResponse.json({
+        linked: true,
+        onboardingRequired: true,
+        professionalName: primaryProf.name,
+        specialtyName: primaryProf.specialty?.name || null,
+        selectedYear,
+        availableYears: [selectedYear],
+        annualProduction: 0,
+        annualNetReceived: 0,
+        monthlyProduction: MONTH_LABELS.map((label, idx) => ({
+          month: idx + 1,
+          label,
+          production: 0,
+        })),
+        recentInvoices: [],
+        unreadNotificationsCount: 0,
+      });
+    }
+
+    const professionalIds = professionals.map((p) => p.id);
 
     const yearStart = new Date(Date.UTC(selectedYear, 0, 1, 0, 0, 0, 0));
     const yearEnd = new Date(Date.UTC(selectedYear, 11, 31, 23, 59, 59, 999));

@@ -19,6 +19,7 @@ import { ProductionChart } from "@/components/professional/production-chart";
 import { RecentInvoicesList } from "@/components/professional/recent-invoices-list";
 import { InvoiceDetailModal } from "@/components/professional/invoice-detail-modal";
 import { MessagesSheet } from "@/components/professional/messages-sheet";
+import { OnboardingWizard } from "@/components/professional/onboarding-wizard";
 
 export default function ProfessionalDashboard() {
   const { theme, setTheme } = useTheme();
@@ -155,8 +156,17 @@ export default function ProfessionalDashboard() {
     }).catch(() => { });
   }, []);
 
+  const handleOnboardingComplete = useCallback(() => {
+    yearCacheRef.current.clear();
+    fetchYearData(selectedYear, true);
+  }, [fetchYearData, selectedYear]);
+
   const firstName =
     (data?.professionalName || "Profissional").split(" ")[0] || "Profissional";
+
+  if (!isInitialLoading && data?.onboardingRequired) {
+    return <OnboardingWizard onComplete={handleOnboardingComplete} />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">

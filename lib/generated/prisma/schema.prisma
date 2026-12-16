@@ -247,6 +247,7 @@ model Professional {
   state                State?
   admin_fee_percentage Float        @default(0)
   status               Status       @default(active)
+  onboarding_completed Boolean      @default(true)
 
   // 🔹 Certificado Digital
   certificate_type          String?

@@ -38,12 +38,14 @@ export function LinearRow({
 
 export function EmptyState({
   icon,
+  illustration,
   title,
   description,
   action,
   className,
 }: {
   icon?: React.ReactNode;
+  illustration?: React.ReactNode;
   title: string;
   description?: string;
   action?: React.ReactNode;
@@ -56,10 +58,16 @@ export function EmptyState({
         className
       )}
     >
-      {icon && (
-        <div className="size-10 rounded-xl bg-muted border border-border flex items-center justify-center text-muted-foreground mb-1">
-          {icon}
+      {illustration ? (
+        <div className="mb-1 flex items-center justify-center">
+          {illustration}
         </div>
+      ) : (
+        icon && (
+          <div className="size-10 rounded-xl bg-muted border border-border flex items-center justify-center text-muted-foreground mb-1">
+            {icon}
+          </div>
+        )
       )}
       <p className="text-sm font-semibold text-foreground">{title}</p>
       {description && (

@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import db from "@/lib/db";
 import { getBRTDate, getClerkUserName } from "@/lib/get-user-name";
+import { sendProfessionalWelcomeEmail } from "@/lib/email/professional-welcome";
 
 async function requireAdmin() {
   const { userId, sessionClaims } = await auth();
@@ -316,6 +317,12 @@ export async function POST(
       },
     });
 
+    const emailResult = await sendProfessionalWelcomeEmail({
+      professionalName: professional.name,
+      email,
+      temporaryPassword,
+    });
+
     return NextResponse.json(
       {
         status: "created",
@@ -323,7 +330,11 @@ export async function POST(
         email,
         username: createdUser.username || null,
         temporaryPassword,
-        message: "Conta criada no Clerk e vinculada com sucesso.",
+        welcomeEmailSent: emailResult.sent,
+        welcomeEmailError: emailResult.error || null,
+        message: emailResult.sent
+          ? "Conta criada no Clerk e e-mail de acesso enviado ao profissional."
+          : "Conta criada no Clerk e vinculada (não foi possível enviar o e-mail de boas-vindas).",
       },
       { status: 201 }
     );

@@ -22,6 +22,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { NotificationItem } from "./types";
+import { MessageEmptyIllustration } from "./empty-state-illustrations";
 
 interface MessagesSheetProps {
   open: boolean;
@@ -82,7 +83,7 @@ export function MessagesSheet({
           ) : notifications.length === 0 ? (
             <EmptyState
               className="py-12"
-              icon={<MessageSquare className="size-5" />}
+              illustration={<MessageEmptyIllustration className="w-32 h-32" />}
               title="Nenhuma mensagem ainda"
               description="Você receberá avisos curtos aqui sempre que uma NFS-e for emitida ou um repasse for baixado."
             />

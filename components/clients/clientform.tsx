@@ -512,51 +512,64 @@ export default function ClientForm({
                   Endereço Comercial / Hospitalar
                 </FrameTitle>
               </FrameHeader>
-              <FramePanel className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label className={labelClass}>
-                    CEP <span className="text-destructive">*</span>
-                  </Label>
-                  <div className="flex gap-2">
+              <FramePanel className="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3.5 min-w-0">
+                <div className="sm:col-span-12 flex flex-col sm:flex-row gap-3.5">
+                  <div className="space-y-1.5 sm:w-[270px]">
+                    <Label className={labelClass}>
+                      CEP <span className="text-destructive">*</span>
+                    </Label>
+                    <div className="flex gap-1.5">
+                      <Input
+                        placeholder="00000-000"
+                        value={formData.cep || ""}
+                        onChange={(e) => handleChange("cep", e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleSearchCep();
+                          }
+                        }}
+                        required
+                        className={`${inputClass} flex-1 min-w-0`}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={handleSearchCep}
+                        disabled={isSearchingCep}
+                        title="Buscar CEP"
+                        aria-label="Buscar CEP"
+                        className="h-9 w-9 rounded-lg shrink-0"
+                      >
+                        {isSearchingCep ? (
+                          <Loader2 className="size-4 animate-spin text-primary" />
+                        ) : (
+                          <Search className="size-4 text-primary" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5 sm:w-[290px]">
+                    <Label className={labelClass}>Código IBGE (7 dígitos)</Label>
                     <Input
-                      placeholder="00000-000"
-                      value={formData.cep || ""}
-                      onChange={(e) => handleChange("cep", e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleSearchCep();
-                        }
-                      }}
-                      required
-                      className={`${inputClass} flex-1`}
+                      placeholder="Ex: 2609600"
+                      value={formData.municipality_code || ""}
+                      onChange={(e) =>
+                        handleChange(
+                          "municipality_code",
+                          e.target.value.replace(/\D/g, "").slice(0, 7)
+                        )
+                      }
+                      className={inputClass}
                     />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleSearchCep}
-                      disabled={isSearchingCep}
-                      className="h-9 px-3.5 rounded-lg text-xs font-medium shrink-0"
-                    >
-                      {isSearchingCep ? (
-                        <>
-                          <Loader2 className="size-3.5 mr-1.5 animate-spin text-primary" />
-                          Buscando...
-                        </>
-                      ) : (
-                        <>
-                          <Search className="size-3.5 mr-1.5 text-primary" />
-                          Buscar CEP
-                        </>
-                      )}
-                    </Button>
                   </div>
                 </div>
 
-                <div className="space-y-1.5 min-w-0">
+                <div className="space-y-1.5 sm:col-span-3 min-w-0">
                   <Label className={labelClass}>
-                    Tipo de Endereço <span className="text-destructive">*</span>
+                    Tipo <span className="text-destructive">*</span>
                   </Label>
                   <Select
                     value={formData.address_type || "rua"}
@@ -582,7 +595,7 @@ export default function ClientForm({
                   </Select>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 sm:col-span-9">
                   <Label className={labelClass}>
                     Logradouro <span className="text-destructive">*</span>
                   </Label>
@@ -594,7 +607,7 @@ export default function ClientForm({
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 sm:col-span-2">
                   <Label className={labelClass}>
                     Número <span className="text-destructive">*</span>
                   </Label>
@@ -606,7 +619,7 @@ export default function ClientForm({
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 sm:col-span-5">
                   <Label className={labelClass}>Complemento</Label>
                   <Input
                     value={formData.complement || ""}
@@ -615,7 +628,7 @@ export default function ClientForm({
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 sm:col-span-5">
                   <Label className={labelClass}>
                     Bairro <span className="text-destructive">*</span>
                   </Label>
@@ -629,7 +642,7 @@ export default function ClientForm({
                   />
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 sm:col-span-7">
                   <Label className={labelClass}>
                     Município <span className="text-destructive">*</span>
                   </Label>
@@ -641,14 +654,14 @@ export default function ClientForm({
                   />
                 </div>
 
-                <div className="space-y-1.5 min-w-0">
-                  <Label className={labelClass}>Estado (UF)</Label>
+                <div className="space-y-1.5 sm:col-span-5 min-w-0">
+                  <Label className={labelClass}>UF</Label>
                   <Select
                     value={formData.state || undefined}
                     onValueChange={(val) => handleChange("state", val as State)}
                   >
                     <SelectTrigger className={selectTriggerClass}>
-                      <SelectValue placeholder="Selecione um estado..." />
+                      <SelectValue placeholder="UF" />
                     </SelectTrigger>
                     <SelectContent className={selectContentClass}>
                       {states.map((s) => (
@@ -657,28 +670,11 @@ export default function ClientForm({
                           value={s.value}
                           className="text-xs"
                         >
-                          {s.label}
+                          {s.value} — {s.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className={labelClass}>
-                    Código IBGE do Município (7 dígitos)
-                  </Label>
-                  <Input
-                    placeholder="Preenchido pelo CEP (ex: 2609600)"
-                    value={formData.municipality_code || ""}
-                    onChange={(e) =>
-                      handleChange(
-                        "municipality_code",
-                        e.target.value.replace(/\D/g, "").slice(0, 7)
-                      )
-                    }
-                    className={inputClass}
-                  />
                 </div>
               </FramePanel>
             </Frame>
@@ -961,8 +957,8 @@ export default function ClientForm({
           {isSaving
             ? "Salvando..."
             : client?.id
-            ? "Salvar Alterações"
-            : "Criar Cliente"}
+              ? "Salvar Alterações"
+              : "Criar Cliente"}
         </Button>
       </div>
 
