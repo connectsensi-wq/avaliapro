@@ -249,6 +249,11 @@ model Professional {
   status               Status        @default(active)
   onboarding_completed Boolean       @default(false)
 
+  // 🔹 Documentos do Profissional (Google Cloud Storage object keys)
+  doc_residence_key    String?
+  doc_cnh_key          String?
+  doc_council_key      String?
+
   // 🔹 Certificado Digital
   certificate_type          String?
   certificate_subject       String?

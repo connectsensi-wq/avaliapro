@@ -5682,6 +5682,9 @@ export namespace Prisma {
     admin_fee_percentage: number | null
     status: $Enums.Status | null
     onboarding_completed: boolean | null
+    doc_residence_key: string | null
+    doc_cnh_key: string | null
+    doc_council_key: string | null
     certificate_type: string | null
     certificate_subject: string | null
     certificate_cpf: string | null
@@ -5724,6 +5727,9 @@ export namespace Prisma {
     admin_fee_percentage: number | null
     status: $Enums.Status | null
     onboarding_completed: boolean | null
+    doc_residence_key: string | null
+    doc_cnh_key: string | null
+    doc_council_key: string | null
     certificate_type: string | null
     certificate_subject: string | null
     certificate_cpf: string | null
@@ -5766,6 +5772,9 @@ export namespace Prisma {
     admin_fee_percentage: number
     status: number
     onboarding_completed: number
+    doc_residence_key: number
+    doc_cnh_key: number
+    doc_council_key: number
     certificate_type: number
     certificate_subject: number
     certificate_cpf: number
@@ -5818,6 +5827,9 @@ export namespace Prisma {
     admin_fee_percentage?: true
     status?: true
     onboarding_completed?: true
+    doc_residence_key?: true
+    doc_cnh_key?: true
+    doc_council_key?: true
     certificate_type?: true
     certificate_subject?: true
     certificate_cpf?: true
@@ -5860,6 +5872,9 @@ export namespace Prisma {
     admin_fee_percentage?: true
     status?: true
     onboarding_completed?: true
+    doc_residence_key?: true
+    doc_cnh_key?: true
+    doc_council_key?: true
     certificate_type?: true
     certificate_subject?: true
     certificate_cpf?: true
@@ -5902,6 +5917,9 @@ export namespace Prisma {
     admin_fee_percentage?: true
     status?: true
     onboarding_completed?: true
+    doc_residence_key?: true
+    doc_cnh_key?: true
+    doc_council_key?: true
     certificate_type?: true
     certificate_subject?: true
     certificate_cpf?: true
@@ -6031,6 +6049,9 @@ export namespace Prisma {
     admin_fee_percentage: number
     status: $Enums.Status
     onboarding_completed: boolean
+    doc_residence_key: string | null
+    doc_cnh_key: string | null
+    doc_council_key: string | null
     certificate_type: string | null
     certificate_subject: string | null
     certificate_cpf: string | null
@@ -6092,6 +6113,9 @@ export namespace Prisma {
     admin_fee_percentage?: boolean
     status?: boolean
     onboarding_completed?: boolean
+    doc_residence_key?: boolean
+    doc_cnh_key?: boolean
+    doc_council_key?: boolean
     certificate_type?: boolean
     certificate_subject?: boolean
     certificate_cpf?: boolean
@@ -6140,6 +6164,9 @@ export namespace Prisma {
     admin_fee_percentage?: boolean
     status?: boolean
     onboarding_completed?: boolean
+    doc_residence_key?: boolean
+    doc_cnh_key?: boolean
+    doc_council_key?: boolean
     certificate_type?: boolean
     certificate_subject?: boolean
     certificate_cpf?: boolean
@@ -6184,6 +6211,9 @@ export namespace Prisma {
     admin_fee_percentage?: boolean
     status?: boolean
     onboarding_completed?: boolean
+    doc_residence_key?: boolean
+    doc_cnh_key?: boolean
+    doc_council_key?: boolean
     certificate_type?: boolean
     certificate_subject?: boolean
     certificate_cpf?: boolean
@@ -6228,6 +6258,9 @@ export namespace Prisma {
     admin_fee_percentage?: boolean
     status?: boolean
     onboarding_completed?: boolean
+    doc_residence_key?: boolean
+    doc_cnh_key?: boolean
+    doc_council_key?: boolean
     certificate_type?: boolean
     certificate_subject?: boolean
     certificate_cpf?: boolean
@@ -6241,7 +6274,7 @@ export namespace Prisma {
     updated_at?: boolean
   }
 
-  export type ProfessionalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "code" | "clerkUserId" | "name" | "cpf" | "registration_number" | "specialtyId" | "phone" | "birthday" | "email" | "bank" | "agency" | "account" | "account_type" | "pix_key_type" | "pix_key" | "address_type" | "street" | "number" | "complement" | "neighborhood" | "city" | "cep" | "state" | "admin_fee_percentage" | "status" | "onboarding_completed" | "certificate_type" | "certificate_subject" | "certificate_cpf" | "certificate_issuer" | "certificate_serial_number" | "certificate_valid_from" | "certificate_valid_to" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["professional"]>
+  export type ProfessionalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "code" | "clerkUserId" | "name" | "cpf" | "registration_number" | "specialtyId" | "phone" | "birthday" | "email" | "bank" | "agency" | "account" | "account_type" | "pix_key_type" | "pix_key" | "address_type" | "street" | "number" | "complement" | "neighborhood" | "city" | "cep" | "state" | "admin_fee_percentage" | "status" | "onboarding_completed" | "doc_residence_key" | "doc_cnh_key" | "doc_council_key" | "certificate_type" | "certificate_subject" | "certificate_cpf" | "certificate_issuer" | "certificate_serial_number" | "certificate_valid_from" | "certificate_valid_to" | "created_by" | "updated_by" | "created_at" | "updated_at", ExtArgs["result"]["professional"]>
   export type ProfessionalInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     specialty?: boolean | Professional$specialtyArgs<ExtArgs>
@@ -6297,6 +6330,9 @@ export namespace Prisma {
       admin_fee_percentage: number
       status: $Enums.Status
       onboarding_completed: boolean
+      doc_residence_key: string | null
+      doc_cnh_key: string | null
+      doc_council_key: string | null
       certificate_type: string | null
       certificate_subject: string | null
       certificate_cpf: string | null
@@ -6764,6 +6800,9 @@ export namespace Prisma {
     readonly admin_fee_percentage: FieldRef<"Professional", 'Float'>
     readonly status: FieldRef<"Professional", 'Status'>
     readonly onboarding_completed: FieldRef<"Professional", 'Boolean'>
+    readonly doc_residence_key: FieldRef<"Professional", 'String'>
+    readonly doc_cnh_key: FieldRef<"Professional", 'String'>
+    readonly doc_council_key: FieldRef<"Professional", 'String'>
     readonly certificate_type: FieldRef<"Professional", 'String'>
     readonly certificate_subject: FieldRef<"Professional", 'String'>
     readonly certificate_cpf: FieldRef<"Professional", 'String'>
@@ -24022,6 +24061,9 @@ export namespace Prisma {
     admin_fee_percentage: 'admin_fee_percentage',
     status: 'status',
     onboarding_completed: 'onboarding_completed',
+    doc_residence_key: 'doc_residence_key',
+    doc_cnh_key: 'doc_cnh_key',
+    doc_council_key: 'doc_council_key',
     certificate_type: 'certificate_type',
     certificate_subject: 'certificate_subject',
     certificate_cpf: 'certificate_cpf',
@@ -25000,6 +25042,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFilter<"Professional"> | number
     status?: EnumStatusFilter<"Professional"> | $Enums.Status
     onboarding_completed?: BoolFilter<"Professional"> | boolean
+    doc_residence_key?: StringNullableFilter<"Professional"> | string | null
+    doc_cnh_key?: StringNullableFilter<"Professional"> | string | null
+    doc_council_key?: StringNullableFilter<"Professional"> | string | null
     certificate_type?: StringNullableFilter<"Professional"> | string | null
     certificate_subject?: StringNullableFilter<"Professional"> | string | null
     certificate_cpf?: StringNullableFilter<"Professional"> | string | null
@@ -25047,6 +25092,9 @@ export namespace Prisma {
     admin_fee_percentage?: SortOrder
     status?: SortOrder
     onboarding_completed?: SortOrder
+    doc_residence_key?: SortOrderInput | SortOrder
+    doc_cnh_key?: SortOrderInput | SortOrder
+    doc_council_key?: SortOrderInput | SortOrder
     certificate_type?: SortOrderInput | SortOrder
     certificate_subject?: SortOrderInput | SortOrder
     certificate_cpf?: SortOrderInput | SortOrder
@@ -25097,6 +25145,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFilter<"Professional"> | number
     status?: EnumStatusFilter<"Professional"> | $Enums.Status
     onboarding_completed?: BoolFilter<"Professional"> | boolean
+    doc_residence_key?: StringNullableFilter<"Professional"> | string | null
+    doc_cnh_key?: StringNullableFilter<"Professional"> | string | null
+    doc_council_key?: StringNullableFilter<"Professional"> | string | null
     certificate_type?: StringNullableFilter<"Professional"> | string | null
     certificate_subject?: StringNullableFilter<"Professional"> | string | null
     certificate_cpf?: StringNullableFilter<"Professional"> | string | null
@@ -25144,6 +25195,9 @@ export namespace Prisma {
     admin_fee_percentage?: SortOrder
     status?: SortOrder
     onboarding_completed?: SortOrder
+    doc_residence_key?: SortOrderInput | SortOrder
+    doc_cnh_key?: SortOrderInput | SortOrder
+    doc_council_key?: SortOrderInput | SortOrder
     certificate_type?: SortOrderInput | SortOrder
     certificate_subject?: SortOrderInput | SortOrder
     certificate_cpf?: SortOrderInput | SortOrder
@@ -25194,6 +25248,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatWithAggregatesFilter<"Professional"> | number
     status?: EnumStatusWithAggregatesFilter<"Professional"> | $Enums.Status
     onboarding_completed?: BoolWithAggregatesFilter<"Professional"> | boolean
+    doc_residence_key?: StringNullableWithAggregatesFilter<"Professional"> | string | null
+    doc_cnh_key?: StringNullableWithAggregatesFilter<"Professional"> | string | null
+    doc_council_key?: StringNullableWithAggregatesFilter<"Professional"> | string | null
     certificate_type?: StringNullableWithAggregatesFilter<"Professional"> | string | null
     certificate_subject?: StringNullableWithAggregatesFilter<"Professional"> | string | null
     certificate_cpf?: StringNullableWithAggregatesFilter<"Professional"> | string | null
@@ -27220,6 +27277,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -27267,6 +27327,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -27310,6 +27373,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -27357,6 +27423,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -27402,6 +27471,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -27442,6 +27514,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -27484,6 +27559,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -29953,6 +30031,9 @@ export namespace Prisma {
     admin_fee_percentage?: SortOrder
     status?: SortOrder
     onboarding_completed?: SortOrder
+    doc_residence_key?: SortOrder
+    doc_cnh_key?: SortOrder
+    doc_council_key?: SortOrder
     certificate_type?: SortOrder
     certificate_subject?: SortOrder
     certificate_cpf?: SortOrder
@@ -29999,6 +30080,9 @@ export namespace Prisma {
     admin_fee_percentage?: SortOrder
     status?: SortOrder
     onboarding_completed?: SortOrder
+    doc_residence_key?: SortOrder
+    doc_cnh_key?: SortOrder
+    doc_council_key?: SortOrder
     certificate_type?: SortOrder
     certificate_subject?: SortOrder
     certificate_cpf?: SortOrder
@@ -30041,6 +30125,9 @@ export namespace Prisma {
     admin_fee_percentage?: SortOrder
     status?: SortOrder
     onboarding_completed?: SortOrder
+    doc_residence_key?: SortOrder
+    doc_cnh_key?: SortOrder
+    doc_council_key?: SortOrder
     certificate_type?: SortOrder
     certificate_subject?: SortOrder
     certificate_cpf?: SortOrder
@@ -33075,6 +33162,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -33120,6 +33210,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -33544,6 +33637,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFilter<"Professional"> | number
     status?: EnumStatusFilter<"Professional"> | $Enums.Status
     onboarding_completed?: BoolFilter<"Professional"> | boolean
+    doc_residence_key?: StringNullableFilter<"Professional"> | string | null
+    doc_cnh_key?: StringNullableFilter<"Professional"> | string | null
+    doc_council_key?: StringNullableFilter<"Professional"> | string | null
     certificate_type?: StringNullableFilter<"Professional"> | string | null
     certificate_subject?: StringNullableFilter<"Professional"> | string | null
     certificate_cpf?: StringNullableFilter<"Professional"> | string | null
@@ -35791,6 +35887,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -35837,6 +35936,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -36014,6 +36116,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -36060,6 +36165,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37212,6 +37320,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -37258,6 +37369,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -37564,6 +37678,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37610,6 +37727,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37984,6 +38104,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -38029,6 +38152,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -38098,6 +38224,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -38144,6 +38273,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -38202,6 +38334,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38248,6 +38383,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38291,6 +38429,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -38472,6 +38613,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38517,6 +38661,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38561,6 +38708,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39675,6 +39825,9 @@ export namespace Prisma {
     admin_fee_percentage?: number
     status?: $Enums.Status
     onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
     certificate_type?: string | null
     certificate_subject?: string | null
     certificate_cpf?: string | null
@@ -39715,6 +39868,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39760,6 +39916,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39804,6 +39963,9 @@ export namespace Prisma {
     admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
     status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
     onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
     certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null

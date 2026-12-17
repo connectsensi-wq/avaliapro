@@ -22,14 +22,46 @@ import {
   Check,
   CheckCircle2,
   CreditCard,
+  FileText,
   Loader2,
   MapPin,
   Moon,
   Search,
   Sparkles,
   Sun,
+  Upload,
   User,
 } from "lucide-react";
+
+type DocType = "residence" | "cnh" | "council";
+
+const MAX_PDF_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
+
+const REQUIRED_DOCS: Array<{
+  type: DocType;
+  field: "doc_residence_key" | "doc_cnh_key" | "doc_council_key";
+  label: string;
+  description: string;
+}> = [
+  {
+    type: "residence",
+    field: "doc_residence_key",
+    label: "Comprovante de Residência",
+    description: "Conta de água, luz, internet ou contrato recente (PDF)",
+  },
+  {
+    type: "cnh",
+    field: "doc_cnh_key",
+    label: "Carteira Nacional de Habilitação (CNH)",
+    description: "Frente e verso legíveis ou CNH digital (PDF)",
+  },
+  {
+    type: "council",
+    field: "doc_council_key",
+    label: "Carteira do Conselho",
+    description: "CRM, CREFITO, CRP, CRN, COREN, etc. (PDF)",
+  },
+];
 
 interface SpecialtyOption {
   id: string;
@@ -54,6 +86,9 @@ interface OnboardingFormState {
   account_type: string;
   pix_key_type: string;
   pix_key: string;
+  doc_residence_key: string;
+  doc_cnh_key: string;
+  doc_council_key: string;
 }
 
 interface OnboardingWizardProps {
@@ -106,6 +141,7 @@ const STEPS = [
   { id: 1, label: "Dados Pessoais", shortLabel: "Pessoais", icon: User },
   { id: 2, label: "Endereço", shortLabel: "Endereço", icon: MapPin },
   { id: 3, label: "Financeiro", shortLabel: "Financeiro", icon: CreditCard },
+  { id: 4, label: "Documentos", shortLabel: "Docs", icon: FileText },
 ] as const;
 
 export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
@@ -113,10 +149,16 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSearchingCep, setIsSearchingCep] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<
+    Partial<Record<DocType, number>>
+  >({});
+  const [uploadedFileNames, setUploadedFileNames] = useState<
+    Partial<Record<DocType, string>>
+  >({});
 
   const [professionalName, setProfessionalName] = useState("Profissional");
   const [specialties, setSpecialties] = useState<SpecialtyOption[]>([]);
@@ -140,6 +182,9 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
     account_type: "",
     pix_key_type: "",
     pix_key: "",
+    doc_residence_key: "",
+    doc_cnh_key: "",
+    doc_council_key: "",
   });
 
   useEffect(() => {
@@ -186,6 +231,9 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
             account_type: p.account_type || "",
             pix_key_type: p.pix_key_type || "",
             pix_key: p.pix_key || "",
+            doc_residence_key: p.doc_residence_key || "",
+            doc_cnh_key: p.doc_cnh_key || "",
+            doc_council_key: p.doc_council_key || "",
           });
           if (p.cep && p.cep.replace(/\D/g, "").length === 8) {
             lastFetchedCepRef.current = p.cep.replace(/\D/g, "");
@@ -332,6 +380,113 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
     return true;
   };
 
+  const isAnyUploading = Object.values(uploadProgress).some(
+    (pct) => typeof pct === "number" && pct >= 0 && pct < 100
+  );
+
+  const handleUploadPdf = async (
+    docType: DocType,
+    field: "doc_residence_key" | "doc_cnh_key" | "doc_council_key",
+    file: File
+  ) => {
+    const isPdf =
+      file.type === "application/pdf" ||
+      file.name.toLowerCase().endsWith(".pdf");
+    if (!isPdf) {
+      toast.error("Envie apenas arquivos em formato PDF (.pdf).");
+      return;
+    }
+    if (file.size <= 0) {
+      toast.error("O arquivo selecionado está vazio.");
+      return;
+    }
+    if (file.size > MAX_PDF_SIZE_BYTES) {
+      toast.error("O arquivo ultrapassa o limite máximo de 15 MB.");
+      return;
+    }
+
+    setUploadProgress((prev) => ({ ...prev, [docType]: 1 }));
+    try {
+      // 1) Solicita Signed URL de upload ao backend
+      const urlRes = await fetch("/api/professional/onboarding/upload-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          docType,
+          contentType: "application/pdf",
+          fileSize: file.size,
+        }),
+      });
+      const urlData = await urlRes.json();
+      if (!urlRes.ok || !urlData.uploadUrl || !urlData.objectKey) {
+        throw new Error(urlData.error || "Não foi possível iniciar o envio.");
+      }
+
+      // 2) Envia o PDF diretamente para o Google Cloud Storage com barra de progresso
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", urlData.uploadUrl, true);
+        xhr.setRequestHeader("Content-Type", "application/pdf");
+
+        xhr.upload.onprogress = (evt) => {
+          if (evt.lengthComputable && evt.total > 0) {
+            const pct = Math.min(99, Math.round((evt.loaded / evt.total) * 100));
+            setUploadProgress((prev) => ({ ...prev, [docType]: pct }));
+          }
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve();
+          } else {
+            reject(
+              new Error(
+                `Falha no envio do arquivo (HTTP ${xhr.status}). Verifique a configuração de CORS do bucket.`
+              )
+            );
+          }
+        };
+
+        xhr.onerror = () => {
+          reject(
+            new Error(
+              "Erro de rede ao enviar o arquivo. Verifique sua conexão e tente novamente."
+            )
+          );
+        };
+
+        xhr.send(file);
+      });
+
+      setField(field, urlData.objectKey);
+      setUploadedFileNames((prev) => ({ ...prev, [docType]: file.name }));
+      setUploadProgress((prev) => ({ ...prev, [docType]: 100 }));
+      toast.success("Documento enviado com sucesso!");
+    } catch (err: any) {
+      console.error(`Erro ao enviar ${docType}:`, err);
+      toast.error(err?.message || "Erro ao enviar documento.");
+      setUploadProgress((prev) => {
+        const next = { ...prev };
+        delete next[docType];
+        return next;
+      });
+    }
+  };
+
+  const validateStep4 = () => {
+    if (isAnyUploading) {
+      toast.error("Aguarde o término do envio dos documentos.");
+      return false;
+    }
+    if (!form.doc_residence_key || !form.doc_cnh_key || !form.doc_council_key) {
+      toast.error(
+        "Envie os 3 documentos obrigatórios em PDF antes de concluir."
+      );
+      return false;
+    }
+    return true;
+  };
+
   const handleNext = () => {
     if (step === 1 && validateStep1()) {
       setStep(2);
@@ -339,12 +494,16 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
     } else if (step === 2 && validateStep2()) {
       setStep(3);
       window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (step === 3 && validateStep3()) {
+      setStep(4);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const handleBack = () => {
     if (step === 2) setStep(1);
     else if (step === 3) setStep(2);
+    else if (step === 4) setStep(3);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -359,7 +518,11 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
       setStep(2);
       return;
     }
-    if (!validateStep3()) return;
+    if (!validateStep3()) {
+      setStep(3);
+      return;
+    }
+    if (!validateStep4()) return;
 
     setIsSubmitting(true);
     try {
@@ -388,7 +551,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
     clerkUser?.username ||
     professionalName.split(/\s+/).slice(0, 2).join(" ") ||
     "Profissional";
-  const progressPercent = (step / 3) * 100;
+  const progressPercent = (step / 4) * 100;
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans flex flex-col">
@@ -440,7 +603,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold">
                 <Sparkles className="size-3.5" />
-                Primeiro Acesso • Etapa {step} de 3
+                Primeiro Acesso • Etapa {step} de 4
               </div>
               <h1 className="text-xl font-bold tracking-tight text-foreground">
                 Olá, {displayName}!
@@ -459,7 +622,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-4 gap-1.5">
                 {STEPS.map((s) => {
                   const Icon = s.icon;
                   const isActive = step === s.id;
@@ -897,6 +1060,113 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
               </div>
             )}
 
+            {/* ETAPA 4: DOCUMENTOS (PDF) */}
+            {step === 4 && (
+              <div className="space-y-4">
+                <div className="rounded-xl bg-primary/5 border border-primary/20 px-4 py-3 text-xs text-muted-foreground leading-relaxed">
+                  Envie os <strong className="text-foreground">3 documentos obrigatórios em formato PDF (.pdf)</strong>. Tamanho máximo de <strong className="text-foreground">15 MB</strong> por arquivo.
+                </div>
+
+                {REQUIRED_DOCS.map((doc) => {
+                  const objectKey = form[doc.field];
+                  const isUploaded = Boolean(objectKey);
+                  const pct = uploadProgress[doc.type];
+                  const isUploading = typeof pct === "number" && pct >= 0 && pct < 100;
+                  const fileName =
+                    uploadedFileNames[doc.type] ||
+                    (isUploaded ? "Arquivo PDF enviado" : "");
+                  const inputId = `ob_doc_${doc.type}`;
+
+                  return (
+                    <section
+                      key={doc.type}
+                      className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-sm"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 space-y-0.5">
+                          <h3 className="text-sm font-bold text-foreground">
+                            {doc.label} <span className="text-destructive">*</span>
+                          </h3>
+                          <p className="text-[11px] text-muted-foreground">
+                            {doc.description}
+                          </p>
+                        </div>
+                        {isUploaded ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold shrink-0">
+                            <CheckCircle2 className="size-3" />
+                            Enviado
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-muted-foreground shrink-0">
+                            Obrigatório
+                          </span>
+                        )}
+                      </div>
+
+                      {isUploading && (
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Loader2 className="size-3 animate-spin text-primary" />
+                              Enviando PDF...
+                            </span>
+                            <span className="font-semibold text-primary">{pct}%</span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                            <div
+                              className="h-full bg-primary rounded-full transition-all duration-150"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        {isUploaded && !isUploading ? (
+                          <div className="flex items-center gap-2 min-w-0 text-xs text-foreground">
+                            <FileText className="size-4 text-primary shrink-0" />
+                            <span className="truncate font-medium">{fileName}</span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            Nenhum arquivo selecionado
+                          </span>
+                        )}
+
+                        <input
+                          id={inputId}
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          disabled={isUploading || isSubmitting}
+                          className="sr-only"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              handleUploadPdf(doc.type, doc.field, file);
+                            }
+                            e.target.value = "";
+                          }}
+                        />
+                        <Label
+                          htmlFor={inputId}
+                          className={`inline-flex items-center justify-center h-9 px-3.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors shrink-0 ${
+                            isUploading || isSubmitting
+                              ? "opacity-50 pointer-events-none border-border bg-muted text-muted-foreground"
+                              : isUploaded
+                                ? "border-border bg-background hover:bg-muted text-foreground"
+                                : "border-primary/30 bg-primary/10 hover:bg-primary/15 text-primary"
+                          }`}
+                        >
+                          <Upload className="size-3.5 mr-1.5" />
+                          {isUploaded ? "Substituir" : "Selecionar PDF"}
+                        </Label>
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Barra de ações fixa no rodapé (mobile-friendly) */}
             <div className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-md border-t border-border">
               <div className="max-w-lg mx-auto px-4 py-3 flex items-center gap-3">
@@ -913,7 +1183,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                   </Button>
                 )}
 
-                {step < 3 ? (
+                {step < 4 ? (
                   <Button
                     type="button"
                     onClick={handleNext}
@@ -925,7 +1195,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                 ) : (
                   <Button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isAnyUploading}
                     className="h-11 flex-1 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold shadow-sm"
                   >
                     {isSubmitting ? (

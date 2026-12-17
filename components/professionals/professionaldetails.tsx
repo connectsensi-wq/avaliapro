@@ -15,6 +15,9 @@ import {
   Check,
   RefreshCw,
   AlertCircle,
+  FileText,
+  Download,
+  ExternalLink,
 } from "lucide-react";
 import {
   Frame,
@@ -747,6 +750,108 @@ export default function ProfessionalDetails({
               Nenhum certificado digital A1 ou A3 vinculado a este profissional.
             </p>
           )}
+        </FramePanel>
+      </Frame>
+
+      {/* Documentação enviada no Onboarding */}
+      <Frame>
+        <FrameHeader className="py-2.5 flex-row items-center justify-between gap-2">
+          <FrameTitle className="text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <FileText className="size-3.5 text-primary" />
+            Documentação (PDF)
+          </FrameTitle>
+          <StatusBadge
+            tone={
+              professional.doc_residence_key &&
+              professional.doc_cnh_key &&
+              professional.doc_council_key
+                ? "emerald"
+                : "amber"
+            }
+          >
+            {[
+              professional.doc_residence_key,
+              professional.doc_cnh_key,
+              professional.doc_council_key,
+            ].filter(Boolean).length}{" "}
+            / 3 enviados
+          </StatusBadge>
+        </FrameHeader>
+        <FramePanel className="overflow-hidden">
+          <LinearList>
+            {(
+              [
+                {
+                  type: "residence",
+                  label: "Comprovante de Residência",
+                  key: professional.doc_residence_key,
+                },
+                {
+                  type: "cnh",
+                  label: "CNH (Habilitação)",
+                  key: professional.doc_cnh_key,
+                },
+                {
+                  type: "council",
+                  label: "Carteira do Conselho",
+                  key: professional.doc_council_key,
+                },
+              ] as const
+            ).map((doc) => (
+              <LinearRow
+                key={doc.type}
+                interactive={false}
+                className="py-2.5 flex-row items-center justify-between gap-3"
+              >
+                <div className="min-w-0 flex items-center gap-2">
+                  <span className="text-xs font-medium text-foreground truncate">
+                    {doc.label}
+                  </span>
+                  {!doc.key && (
+                    <StatusBadge tone="slate">Pendente</StatusBadge>
+                  )}
+                </div>
+                {doc.key ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Button
+                      asChild
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2.5 rounded-lg text-[11px]"
+                    >
+                      <a
+                        href={`/api/professionals/${professional.id}/documents/${doc.type}?mode=view`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ExternalLink className="size-3 mr-1 text-primary" />
+                        Ver
+                      </a>
+                    </Button>
+                    <Button
+                      asChild
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2.5 rounded-lg text-[11px]"
+                    >
+                      <a
+                        href={`/api/professionals/${professional.id}/documents/${doc.type}?mode=download`}
+                      >
+                        <Download className="size-3 mr-1 text-primary" />
+                        Baixar
+                      </a>
+                    </Button>
+                  </div>
+                ) : (
+                  <span className="text-[11px] text-muted-foreground shrink-0">
+                    —
+                  </span>
+                )}
+              </LinearRow>
+            ))}
+          </LinearList>
         </FramePanel>
       </Frame>
     </div>

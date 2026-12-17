@@ -105,6 +105,9 @@ export async function GET() {
         account_type: primary.account_type || "",
         pix_key_type: primary.pix_key_type || "",
         pix_key: primary.pix_key || "",
+        doc_residence_key: primary.doc_residence_key || "",
+        doc_cnh_key: primary.doc_cnh_key || "",
+        doc_council_key: primary.doc_council_key || "",
       },
       specialties,
     });
@@ -253,6 +256,37 @@ export async function POST(req: Request) {
       );
     }
 
+    // 4) Validação — Documentos obrigatórios (3 PDFs enviados ao GCS)
+    const primaryProf = professionals[0];
+    const allowedPrefix = `professionals/${primaryProf.id.replace(/[^a-zA-Z0-9_-]/g, "")}/`;
+    const docResidenceKey = String(body.doc_residence_key || "").trim();
+    const docCnhKey = String(body.doc_cnh_key || "").trim();
+    const docCouncilKey = String(body.doc_council_key || "").trim();
+
+    if (!docResidenceKey || !docCnhKey || !docCouncilKey) {
+      return NextResponse.json(
+        {
+          error:
+            "Envie todos os 3 documentos obrigatórios em PDF (Comprovante de Residência, CNH e Carteira do Conselho).",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (
+      !docResidenceKey.startsWith(allowedPrefix) ||
+      !docCnhKey.startsWith(allowedPrefix) ||
+      !docCouncilKey.startsWith(allowedPrefix) ||
+      docResidenceKey.includes("..") ||
+      docCnhKey.includes("..") ||
+      docCouncilKey.includes("..")
+    ) {
+      return NextResponse.json(
+        { error: "Referência de documento inválida." },
+        { status: 400 }
+      );
+    }
+
     const now = getBRTDate();
     const professionalIds = professionals.map((p) => p.id);
 
@@ -277,6 +311,9 @@ export async function POST(req: Request) {
         account_type: bankComplete ? accountType : null,
         pix_key_type: pixComplete ? pixKeyType : null,
         pix_key: pixComplete ? pixKey : null,
+        doc_residence_key: docResidenceKey,
+        doc_cnh_key: docCnhKey,
+        doc_council_key: docCouncilKey,
         onboarding_completed: true,
         updated_at: now,
       },

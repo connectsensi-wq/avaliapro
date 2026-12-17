@@ -49,6 +49,11 @@ export interface Professional {
   status: Status;
   onboarding_completed?: boolean;
 
+  // 🔹 Documentos (chaves no Google Cloud Storage)
+  doc_residence_key?: string | null;
+  doc_cnh_key?: string | null;
+  doc_council_key?: string | null;
+
   // 🔹 Certificado Digital
   certificate_type?: "A1" | "A3" | string | null;
   certificate_subject?: string | null;

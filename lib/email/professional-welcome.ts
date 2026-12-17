@@ -104,7 +104,7 @@ export async function sendProfessionalWelcomeEmail({
                   Seu acesso ao <strong>Portal do Profissional VisionMED</strong> foi criado com sucesso. Por lá você acompanha sua produção mensal, suas notas fiscais emitidas, avisos de repasse e mantém seus dados sempre atualizados.
                 </p>
                 <p style="margin:0 0 22px;font-size:14px;line-height:1.65;color:#475550;">
-                  No seu <strong>primeiro acesso</strong>, faremos um rápido cadastro inicial em 3 etapas (dados pessoais, endereço e conta bancária/PIX) para liberar seu painel completo.
+                  No seu <strong>primeiro acesso</strong>, faremos um rápido cadastro inicial em 4 etapas (dados pessoais, endereço, conta bancária/PIX e envio de documentos em PDF) para liberar seu painel completo.
                 </p>
 
                 <!-- Credenciais -->
@@ -183,7 +183,7 @@ export async function sendProfessionalWelcomeEmail({
     `Olá, ${firstName}!`,
     "",
     "Seu acesso ao Portal do Profissional VisionMED foi criado com sucesso.",
-    "No seu primeiro acesso, complete o cadastro inicial em 3 etapas (dados pessoais, endereço e conta bancária/PIX) para liberar seu painel.",
+    "No seu primeiro acesso, complete o cadastro inicial em 4 etapas (dados pessoais, endereço, conta bancária/PIX e envio de documentos em PDF) para liberar seu painel.",
     "",
     "Seus dados de acesso:",
     `- Portal: ${loginUrl}`,
