@@ -71,7 +71,7 @@ export function InvoiceDetailModal({
                       className="!flex-row items-center justify-between py-2.5"
                     >
                       <span className="text-xs text-muted-foreground">
-                        Taxa Admin ({invoice.adminFeePercentage}%)
+                        Impostos+Tax Adm.
                       </span>
                       <span className="text-xs font-medium text-muted-foreground tabular-nums">
                         - R$ {toBRLDecimal(invoice.adminFeeAmount.toFixed(2))}
