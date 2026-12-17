@@ -973,8 +973,10 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                       Tipo de Conta
                     </Label>
                     <Select
-                      value={form.account_type}
-                      onValueChange={(v) => setField("account_type", v)}
+                      value={form.account_type || "__none__"}
+                      onValueChange={(v) =>
+                        setField("account_type", v === "__none__" ? "" : v)
+                      }
                     >
                       <SelectTrigger
                         id="ob_acc_type"
@@ -983,6 +985,12 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                         <SelectValue placeholder="Selecione o tipo de conta..." />
                       </SelectTrigger>
                       <SelectContent className="bg-popover border-border">
+                        <SelectItem
+                          value="__none__"
+                          className="text-sm text-muted-foreground"
+                        >
+                          Não informado (vazio)
+                        </SelectItem>
                         <SelectItem value="corrente" className="text-sm">
                           Corrente
                         </SelectItem>
@@ -1025,8 +1033,10 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                       Tipo de Chave PIX
                     </Label>
                     <Select
-                      value={form.pix_key_type}
-                      onValueChange={(v) => setField("pix_key_type", v)}
+                      value={form.pix_key_type || "__none__"}
+                      onValueChange={(v) =>
+                        setField("pix_key_type", v === "__none__" ? "" : v)
+                      }
                     >
                       <SelectTrigger
                         id="ob_pix_type"
@@ -1035,6 +1045,12 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
                         <SelectValue placeholder="Selecione o tipo de chave..." />
                       </SelectTrigger>
                       <SelectContent className="bg-popover border-border">
+                        <SelectItem
+                          value="__none__"
+                          className="text-sm text-muted-foreground"
+                        >
+                          Não informado (vazio)
+                        </SelectItem>
                         {pixKeyTypes.map((t) => (
                           <SelectItem key={t.value} value={t.value} className="text-sm">
                             {t.label}
