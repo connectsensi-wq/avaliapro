@@ -13,6 +13,9 @@ export default function Page() {
       </div>
 
       <SignIn
+        signUpUrl="/sign-in"
+        withSignUp={false}
+        transferable={false}
         fallbackRedirectUrl="/portal"
         appearance={{
           variables: {

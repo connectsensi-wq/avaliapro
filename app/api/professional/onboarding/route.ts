@@ -319,6 +319,22 @@ export async function POST(req: Request) {
       },
     });
 
+    // Cria notificação para os administradores (nunca bloqueia a conclusão do onboarding)
+    try {
+      await db.adminNotification.createMany({
+        data: professionals.map((p) => ({
+          companyId: p.companyId,
+          professional_id: p.id,
+          type: "ONBOARDING_COMPLETED",
+          title: "Onboarding concluído",
+          message: `${p.name} finalizou o cadastro inicial no portal e enviou os documentos em PDF.`,
+          created_at: now,
+        })),
+      });
+    } catch (notifErr) {
+      console.error("Erro ao criar notificação administrativa de onboarding:", notifErr);
+    }
+
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("POST /api/professional/onboarding error:", error);

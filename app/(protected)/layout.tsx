@@ -39,7 +39,6 @@ import {
   FileText,
   TrendingUp,
   TrendingDown,
-  Bell,
   ChevronDownIcon,
   Menu,
   Grid2x2Plus,
@@ -51,6 +50,7 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
+import { AdminNotificationsBell } from "@/components/admin/admin-notifications-bell";
 
 const registerItems = [
   {
@@ -392,15 +392,7 @@ export default function ProtectedLayout({
               )}
             </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="relative size-9 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted"
-              title="Notificações"
-            >
-              <Bell className="size-4" />
-            </Button>
+            <AdminNotificationsBell companyId={selectedCompany?.id || null} />
 
             <div className="flex items-center justify-center size-9 rounded-full">
               <UserButton />
@@ -423,6 +415,7 @@ export default function ProtectedLayout({
                 <Moon className="size-4" />
               )}
             </Button>
+            <AdminNotificationsBell companyId={selectedCompany?.id || null} />
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}

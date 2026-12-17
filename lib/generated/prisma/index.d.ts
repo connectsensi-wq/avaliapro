@@ -93,6 +93,11 @@ export type Service = $Result.DefaultSelection<Prisma.$ServicePayload>
  * 
  */
 export type ProfessionalNotification = $Result.DefaultSelection<Prisma.$ProfessionalNotificationPayload>
+/**
+ * Model AdminNotification
+ * 
+ */
+export type AdminNotification = $Result.DefaultSelection<Prisma.$AdminNotificationPayload>
 
 /**
  * Enums
@@ -603,6 +608,16 @@ export class PrismaClient<
     * ```
     */
   get professionalNotification(): Prisma.ProfessionalNotificationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.adminNotification`: Exposes CRUD operations for the **AdminNotification** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AdminNotifications
+    * const adminNotifications = await prisma.adminNotification.findMany()
+    * ```
+    */
+  get adminNotification(): Prisma.AdminNotificationDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1059,7 +1074,8 @@ export namespace Prisma {
     PaymentPayableInstallment: 'PaymentPayableInstallment',
     Specialty: 'Specialty',
     Service: 'Service',
-    ProfessionalNotification: 'ProfessionalNotification'
+    ProfessionalNotification: 'ProfessionalNotification',
+    AdminNotification: 'AdminNotification'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1078,7 +1094,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "company" | "companyCertificate" | "professional" | "client" | "clientContact" | "invoice" | "invoiceServiceItem" | "retentions" | "accountsReceivable" | "accountsPayable" | "paymentInstallment" | "receivableRetention" | "paymentPayableInstallment" | "specialty" | "service" | "professionalNotification"
+      modelProps: "company" | "companyCertificate" | "professional" | "client" | "clientContact" | "invoice" | "invoiceServiceItem" | "retentions" | "accountsReceivable" | "accountsPayable" | "paymentInstallment" | "receivableRetention" | "paymentPayableInstallment" | "specialty" | "service" | "professionalNotification" | "adminNotification"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2266,6 +2282,80 @@ export namespace Prisma {
           }
         }
       }
+      AdminNotification: {
+        payload: Prisma.$AdminNotificationPayload<ExtArgs>
+        fields: Prisma.AdminNotificationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AdminNotificationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AdminNotificationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload>
+          }
+          findFirst: {
+            args: Prisma.AdminNotificationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AdminNotificationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload>
+          }
+          findMany: {
+            args: Prisma.AdminNotificationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload>[]
+          }
+          create: {
+            args: Prisma.AdminNotificationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload>
+          }
+          createMany: {
+            args: Prisma.AdminNotificationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AdminNotificationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload>[]
+          }
+          delete: {
+            args: Prisma.AdminNotificationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload>
+          }
+          update: {
+            args: Prisma.AdminNotificationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload>
+          }
+          deleteMany: {
+            args: Prisma.AdminNotificationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AdminNotificationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AdminNotificationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload>[]
+          }
+          upsert: {
+            args: Prisma.AdminNotificationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AdminNotificationPayload>
+          }
+          aggregate: {
+            args: Prisma.AdminNotificationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAdminNotification>
+          }
+          groupBy: {
+            args: Prisma.AdminNotificationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AdminNotificationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AdminNotificationCountArgs<ExtArgs>
+            result: $Utils.Optional<AdminNotificationCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2378,6 +2468,7 @@ export namespace Prisma {
     specialty?: SpecialtyOmit
     service?: ServiceOmit
     professionalNotification?: ProfessionalNotificationOmit
+    adminNotification?: AdminNotificationOmit
   }
 
   /* Types for Logging */
@@ -2537,12 +2628,14 @@ export namespace Prisma {
     invoiceServiceItems: number
     accounts_payable: number
     notifications: number
+    admin_notifications: number
   }
 
   export type ProfessionalCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     invoiceServiceItems?: boolean | ProfessionalCountOutputTypeCountInvoiceServiceItemsArgs
     accounts_payable?: boolean | ProfessionalCountOutputTypeCountAccounts_payableArgs
     notifications?: boolean | ProfessionalCountOutputTypeCountNotificationsArgs
+    admin_notifications?: boolean | ProfessionalCountOutputTypeCountAdmin_notificationsArgs
   }
 
   // Custom InputTypes
@@ -2575,6 +2668,13 @@ export namespace Prisma {
    */
   export type ProfessionalCountOutputTypeCountNotificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProfessionalNotificationWhereInput
+  }
+
+  /**
+   * ProfessionalCountOutputType without action
+   */
+  export type ProfessionalCountOutputTypeCountAdmin_notificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AdminNotificationWhereInput
   }
 
 
@@ -6132,6 +6232,7 @@ export namespace Prisma {
     invoiceServiceItems?: boolean | Professional$invoiceServiceItemsArgs<ExtArgs>
     accounts_payable?: boolean | Professional$accounts_payableArgs<ExtArgs>
     notifications?: boolean | Professional$notificationsArgs<ExtArgs>
+    admin_notifications?: boolean | Professional$admin_notificationsArgs<ExtArgs>
     _count?: boolean | ProfessionalCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["professional"]>
 
@@ -6281,6 +6382,7 @@ export namespace Prisma {
     invoiceServiceItems?: boolean | Professional$invoiceServiceItemsArgs<ExtArgs>
     accounts_payable?: boolean | Professional$accounts_payableArgs<ExtArgs>
     notifications?: boolean | Professional$notificationsArgs<ExtArgs>
+    admin_notifications?: boolean | Professional$admin_notificationsArgs<ExtArgs>
     _count?: boolean | ProfessionalCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfessionalIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6300,6 +6402,7 @@ export namespace Prisma {
       invoiceServiceItems: Prisma.$InvoiceServiceItemPayload<ExtArgs>[]
       accounts_payable: Prisma.$AccountsPayablePayload<ExtArgs>[]
       notifications: Prisma.$ProfessionalNotificationPayload<ExtArgs>[]
+      admin_notifications: Prisma.$AdminNotificationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -6743,6 +6846,7 @@ export namespace Prisma {
     invoiceServiceItems<T extends Professional$invoiceServiceItemsArgs<ExtArgs> = {}>(args?: Subset<T, Professional$invoiceServiceItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoiceServiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     accounts_payable<T extends Professional$accounts_payableArgs<ExtArgs> = {}>(args?: Subset<T, Professional$accounts_payableArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountsPayablePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     notifications<T extends Professional$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, Professional$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfessionalNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    admin_notifications<T extends Professional$admin_notificationsArgs<ExtArgs> = {}>(args?: Subset<T, Professional$admin_notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7298,6 +7402,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ProfessionalNotificationScalarFieldEnum | ProfessionalNotificationScalarFieldEnum[]
+  }
+
+  /**
+   * Professional.admin_notifications
+   */
+  export type Professional$admin_notificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+    where?: AdminNotificationWhereInput
+    orderBy?: AdminNotificationOrderByWithRelationInput | AdminNotificationOrderByWithRelationInput[]
+    cursor?: AdminNotificationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AdminNotificationScalarFieldEnum | AdminNotificationScalarFieldEnum[]
   }
 
   /**
@@ -23954,6 +24082,1122 @@ export namespace Prisma {
 
 
   /**
+   * Model AdminNotification
+   */
+
+  export type AggregateAdminNotification = {
+    _count: AdminNotificationCountAggregateOutputType | null
+    _min: AdminNotificationMinAggregateOutputType | null
+    _max: AdminNotificationMaxAggregateOutputType | null
+  }
+
+  export type AdminNotificationMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    professional_id: string | null
+    type: string | null
+    title: string | null
+    message: string | null
+    read_at: Date | null
+    created_at: Date | null
+  }
+
+  export type AdminNotificationMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    professional_id: string | null
+    type: string | null
+    title: string | null
+    message: string | null
+    read_at: Date | null
+    created_at: Date | null
+  }
+
+  export type AdminNotificationCountAggregateOutputType = {
+    id: number
+    companyId: number
+    professional_id: number
+    type: number
+    title: number
+    message: number
+    read_at: number
+    created_at: number
+    _all: number
+  }
+
+
+  export type AdminNotificationMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    professional_id?: true
+    type?: true
+    title?: true
+    message?: true
+    read_at?: true
+    created_at?: true
+  }
+
+  export type AdminNotificationMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    professional_id?: true
+    type?: true
+    title?: true
+    message?: true
+    read_at?: true
+    created_at?: true
+  }
+
+  export type AdminNotificationCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    professional_id?: true
+    type?: true
+    title?: true
+    message?: true
+    read_at?: true
+    created_at?: true
+    _all?: true
+  }
+
+  export type AdminNotificationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AdminNotification to aggregate.
+     */
+    where?: AdminNotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminNotifications to fetch.
+     */
+    orderBy?: AdminNotificationOrderByWithRelationInput | AdminNotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AdminNotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminNotifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminNotifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AdminNotifications
+    **/
+    _count?: true | AdminNotificationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AdminNotificationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AdminNotificationMaxAggregateInputType
+  }
+
+  export type GetAdminNotificationAggregateType<T extends AdminNotificationAggregateArgs> = {
+        [P in keyof T & keyof AggregateAdminNotification]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAdminNotification[P]>
+      : GetScalarType<T[P], AggregateAdminNotification[P]>
+  }
+
+
+
+
+  export type AdminNotificationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AdminNotificationWhereInput
+    orderBy?: AdminNotificationOrderByWithAggregationInput | AdminNotificationOrderByWithAggregationInput[]
+    by: AdminNotificationScalarFieldEnum[] | AdminNotificationScalarFieldEnum
+    having?: AdminNotificationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AdminNotificationCountAggregateInputType | true
+    _min?: AdminNotificationMinAggregateInputType
+    _max?: AdminNotificationMaxAggregateInputType
+  }
+
+  export type AdminNotificationGroupByOutputType = {
+    id: string
+    companyId: string | null
+    professional_id: string | null
+    type: string
+    title: string
+    message: string
+    read_at: Date | null
+    created_at: Date
+    _count: AdminNotificationCountAggregateOutputType | null
+    _min: AdminNotificationMinAggregateOutputType | null
+    _max: AdminNotificationMaxAggregateOutputType | null
+  }
+
+  type GetAdminNotificationGroupByPayload<T extends AdminNotificationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AdminNotificationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AdminNotificationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AdminNotificationGroupByOutputType[P]>
+            : GetScalarType<T[P], AdminNotificationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AdminNotificationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    professional_id?: boolean
+    type?: boolean
+    title?: boolean
+    message?: boolean
+    read_at?: boolean
+    created_at?: boolean
+    professional?: boolean | AdminNotification$professionalArgs<ExtArgs>
+  }, ExtArgs["result"]["adminNotification"]>
+
+  export type AdminNotificationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    professional_id?: boolean
+    type?: boolean
+    title?: boolean
+    message?: boolean
+    read_at?: boolean
+    created_at?: boolean
+    professional?: boolean | AdminNotification$professionalArgs<ExtArgs>
+  }, ExtArgs["result"]["adminNotification"]>
+
+  export type AdminNotificationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    professional_id?: boolean
+    type?: boolean
+    title?: boolean
+    message?: boolean
+    read_at?: boolean
+    created_at?: boolean
+    professional?: boolean | AdminNotification$professionalArgs<ExtArgs>
+  }, ExtArgs["result"]["adminNotification"]>
+
+  export type AdminNotificationSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    professional_id?: boolean
+    type?: boolean
+    title?: boolean
+    message?: boolean
+    read_at?: boolean
+    created_at?: boolean
+  }
+
+  export type AdminNotificationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "companyId" | "professional_id" | "type" | "title" | "message" | "read_at" | "created_at", ExtArgs["result"]["adminNotification"]>
+  export type AdminNotificationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    professional?: boolean | AdminNotification$professionalArgs<ExtArgs>
+  }
+  export type AdminNotificationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    professional?: boolean | AdminNotification$professionalArgs<ExtArgs>
+  }
+  export type AdminNotificationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    professional?: boolean | AdminNotification$professionalArgs<ExtArgs>
+  }
+
+  export type $AdminNotificationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AdminNotification"
+    objects: {
+      professional: Prisma.$ProfessionalPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string | null
+      professional_id: string | null
+      type: string
+      title: string
+      message: string
+      read_at: Date | null
+      created_at: Date
+    }, ExtArgs["result"]["adminNotification"]>
+    composites: {}
+  }
+
+  type AdminNotificationGetPayload<S extends boolean | null | undefined | AdminNotificationDefaultArgs> = $Result.GetResult<Prisma.$AdminNotificationPayload, S>
+
+  type AdminNotificationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AdminNotificationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AdminNotificationCountAggregateInputType | true
+    }
+
+  export interface AdminNotificationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AdminNotification'], meta: { name: 'AdminNotification' } }
+    /**
+     * Find zero or one AdminNotification that matches the filter.
+     * @param {AdminNotificationFindUniqueArgs} args - Arguments to find a AdminNotification
+     * @example
+     * // Get one AdminNotification
+     * const adminNotification = await prisma.adminNotification.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AdminNotificationFindUniqueArgs>(args: SelectSubset<T, AdminNotificationFindUniqueArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AdminNotification that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AdminNotificationFindUniqueOrThrowArgs} args - Arguments to find a AdminNotification
+     * @example
+     * // Get one AdminNotification
+     * const adminNotification = await prisma.adminNotification.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AdminNotificationFindUniqueOrThrowArgs>(args: SelectSubset<T, AdminNotificationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AdminNotification that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationFindFirstArgs} args - Arguments to find a AdminNotification
+     * @example
+     * // Get one AdminNotification
+     * const adminNotification = await prisma.adminNotification.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AdminNotificationFindFirstArgs>(args?: SelectSubset<T, AdminNotificationFindFirstArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AdminNotification that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationFindFirstOrThrowArgs} args - Arguments to find a AdminNotification
+     * @example
+     * // Get one AdminNotification
+     * const adminNotification = await prisma.adminNotification.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AdminNotificationFindFirstOrThrowArgs>(args?: SelectSubset<T, AdminNotificationFindFirstOrThrowArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AdminNotifications that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AdminNotifications
+     * const adminNotifications = await prisma.adminNotification.findMany()
+     * 
+     * // Get first 10 AdminNotifications
+     * const adminNotifications = await prisma.adminNotification.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const adminNotificationWithIdOnly = await prisma.adminNotification.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AdminNotificationFindManyArgs>(args?: SelectSubset<T, AdminNotificationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AdminNotification.
+     * @param {AdminNotificationCreateArgs} args - Arguments to create a AdminNotification.
+     * @example
+     * // Create one AdminNotification
+     * const AdminNotification = await prisma.adminNotification.create({
+     *   data: {
+     *     // ... data to create a AdminNotification
+     *   }
+     * })
+     * 
+     */
+    create<T extends AdminNotificationCreateArgs>(args: SelectSubset<T, AdminNotificationCreateArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AdminNotifications.
+     * @param {AdminNotificationCreateManyArgs} args - Arguments to create many AdminNotifications.
+     * @example
+     * // Create many AdminNotifications
+     * const adminNotification = await prisma.adminNotification.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AdminNotificationCreateManyArgs>(args?: SelectSubset<T, AdminNotificationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AdminNotifications and returns the data saved in the database.
+     * @param {AdminNotificationCreateManyAndReturnArgs} args - Arguments to create many AdminNotifications.
+     * @example
+     * // Create many AdminNotifications
+     * const adminNotification = await prisma.adminNotification.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AdminNotifications and only return the `id`
+     * const adminNotificationWithIdOnly = await prisma.adminNotification.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AdminNotificationCreateManyAndReturnArgs>(args?: SelectSubset<T, AdminNotificationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AdminNotification.
+     * @param {AdminNotificationDeleteArgs} args - Arguments to delete one AdminNotification.
+     * @example
+     * // Delete one AdminNotification
+     * const AdminNotification = await prisma.adminNotification.delete({
+     *   where: {
+     *     // ... filter to delete one AdminNotification
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AdminNotificationDeleteArgs>(args: SelectSubset<T, AdminNotificationDeleteArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AdminNotification.
+     * @param {AdminNotificationUpdateArgs} args - Arguments to update one AdminNotification.
+     * @example
+     * // Update one AdminNotification
+     * const adminNotification = await prisma.adminNotification.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AdminNotificationUpdateArgs>(args: SelectSubset<T, AdminNotificationUpdateArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AdminNotifications.
+     * @param {AdminNotificationDeleteManyArgs} args - Arguments to filter AdminNotifications to delete.
+     * @example
+     * // Delete a few AdminNotifications
+     * const { count } = await prisma.adminNotification.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AdminNotificationDeleteManyArgs>(args?: SelectSubset<T, AdminNotificationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AdminNotifications.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AdminNotifications
+     * const adminNotification = await prisma.adminNotification.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AdminNotificationUpdateManyArgs>(args: SelectSubset<T, AdminNotificationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AdminNotifications and returns the data updated in the database.
+     * @param {AdminNotificationUpdateManyAndReturnArgs} args - Arguments to update many AdminNotifications.
+     * @example
+     * // Update many AdminNotifications
+     * const adminNotification = await prisma.adminNotification.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AdminNotifications and only return the `id`
+     * const adminNotificationWithIdOnly = await prisma.adminNotification.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AdminNotificationUpdateManyAndReturnArgs>(args: SelectSubset<T, AdminNotificationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AdminNotification.
+     * @param {AdminNotificationUpsertArgs} args - Arguments to update or create a AdminNotification.
+     * @example
+     * // Update or create a AdminNotification
+     * const adminNotification = await prisma.adminNotification.upsert({
+     *   create: {
+     *     // ... data to create a AdminNotification
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AdminNotification we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AdminNotificationUpsertArgs>(args: SelectSubset<T, AdminNotificationUpsertArgs<ExtArgs>>): Prisma__AdminNotificationClient<$Result.GetResult<Prisma.$AdminNotificationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AdminNotifications.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationCountArgs} args - Arguments to filter AdminNotifications to count.
+     * @example
+     * // Count the number of AdminNotifications
+     * const count = await prisma.adminNotification.count({
+     *   where: {
+     *     // ... the filter for the AdminNotifications we want to count
+     *   }
+     * })
+    **/
+    count<T extends AdminNotificationCountArgs>(
+      args?: Subset<T, AdminNotificationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AdminNotificationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AdminNotification.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AdminNotificationAggregateArgs>(args: Subset<T, AdminNotificationAggregateArgs>): Prisma.PrismaPromise<GetAdminNotificationAggregateType<T>>
+
+    /**
+     * Group by AdminNotification.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AdminNotificationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AdminNotificationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AdminNotificationGroupByArgs['orderBy'] }
+        : { orderBy?: AdminNotificationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AdminNotificationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAdminNotificationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AdminNotification model
+   */
+  readonly fields: AdminNotificationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AdminNotification.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AdminNotificationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    professional<T extends AdminNotification$professionalArgs<ExtArgs> = {}>(args?: Subset<T, AdminNotification$professionalArgs<ExtArgs>>): Prisma__ProfessionalClient<$Result.GetResult<Prisma.$ProfessionalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AdminNotification model
+   */
+  interface AdminNotificationFieldRefs {
+    readonly id: FieldRef<"AdminNotification", 'String'>
+    readonly companyId: FieldRef<"AdminNotification", 'String'>
+    readonly professional_id: FieldRef<"AdminNotification", 'String'>
+    readonly type: FieldRef<"AdminNotification", 'String'>
+    readonly title: FieldRef<"AdminNotification", 'String'>
+    readonly message: FieldRef<"AdminNotification", 'String'>
+    readonly read_at: FieldRef<"AdminNotification", 'DateTime'>
+    readonly created_at: FieldRef<"AdminNotification", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AdminNotification findUnique
+   */
+  export type AdminNotificationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which AdminNotification to fetch.
+     */
+    where: AdminNotificationWhereUniqueInput
+  }
+
+  /**
+   * AdminNotification findUniqueOrThrow
+   */
+  export type AdminNotificationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which AdminNotification to fetch.
+     */
+    where: AdminNotificationWhereUniqueInput
+  }
+
+  /**
+   * AdminNotification findFirst
+   */
+  export type AdminNotificationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which AdminNotification to fetch.
+     */
+    where?: AdminNotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminNotifications to fetch.
+     */
+    orderBy?: AdminNotificationOrderByWithRelationInput | AdminNotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AdminNotifications.
+     */
+    cursor?: AdminNotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminNotifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminNotifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AdminNotifications.
+     */
+    distinct?: AdminNotificationScalarFieldEnum | AdminNotificationScalarFieldEnum[]
+  }
+
+  /**
+   * AdminNotification findFirstOrThrow
+   */
+  export type AdminNotificationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which AdminNotification to fetch.
+     */
+    where?: AdminNotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminNotifications to fetch.
+     */
+    orderBy?: AdminNotificationOrderByWithRelationInput | AdminNotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AdminNotifications.
+     */
+    cursor?: AdminNotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminNotifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminNotifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AdminNotifications.
+     */
+    distinct?: AdminNotificationScalarFieldEnum | AdminNotificationScalarFieldEnum[]
+  }
+
+  /**
+   * AdminNotification findMany
+   */
+  export type AdminNotificationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which AdminNotifications to fetch.
+     */
+    where?: AdminNotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AdminNotifications to fetch.
+     */
+    orderBy?: AdminNotificationOrderByWithRelationInput | AdminNotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AdminNotifications.
+     */
+    cursor?: AdminNotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AdminNotifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AdminNotifications.
+     */
+    skip?: number
+    distinct?: AdminNotificationScalarFieldEnum | AdminNotificationScalarFieldEnum[]
+  }
+
+  /**
+   * AdminNotification create
+   */
+  export type AdminNotificationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AdminNotification.
+     */
+    data: XOR<AdminNotificationCreateInput, AdminNotificationUncheckedCreateInput>
+  }
+
+  /**
+   * AdminNotification createMany
+   */
+  export type AdminNotificationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AdminNotifications.
+     */
+    data: AdminNotificationCreateManyInput | AdminNotificationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AdminNotification createManyAndReturn
+   */
+  export type AdminNotificationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * The data used to create many AdminNotifications.
+     */
+    data: AdminNotificationCreateManyInput | AdminNotificationCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AdminNotification update
+   */
+  export type AdminNotificationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AdminNotification.
+     */
+    data: XOR<AdminNotificationUpdateInput, AdminNotificationUncheckedUpdateInput>
+    /**
+     * Choose, which AdminNotification to update.
+     */
+    where: AdminNotificationWhereUniqueInput
+  }
+
+  /**
+   * AdminNotification updateMany
+   */
+  export type AdminNotificationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AdminNotifications.
+     */
+    data: XOR<AdminNotificationUpdateManyMutationInput, AdminNotificationUncheckedUpdateManyInput>
+    /**
+     * Filter which AdminNotifications to update
+     */
+    where?: AdminNotificationWhereInput
+    /**
+     * Limit how many AdminNotifications to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AdminNotification updateManyAndReturn
+   */
+  export type AdminNotificationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * The data used to update AdminNotifications.
+     */
+    data: XOR<AdminNotificationUpdateManyMutationInput, AdminNotificationUncheckedUpdateManyInput>
+    /**
+     * Filter which AdminNotifications to update
+     */
+    where?: AdminNotificationWhereInput
+    /**
+     * Limit how many AdminNotifications to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AdminNotification upsert
+   */
+  export type AdminNotificationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AdminNotification to update in case it exists.
+     */
+    where: AdminNotificationWhereUniqueInput
+    /**
+     * In case the AdminNotification found by the `where` argument doesn't exist, create a new AdminNotification with this data.
+     */
+    create: XOR<AdminNotificationCreateInput, AdminNotificationUncheckedCreateInput>
+    /**
+     * In case the AdminNotification was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AdminNotificationUpdateInput, AdminNotificationUncheckedUpdateInput>
+  }
+
+  /**
+   * AdminNotification delete
+   */
+  export type AdminNotificationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+    /**
+     * Filter which AdminNotification to delete.
+     */
+    where: AdminNotificationWhereUniqueInput
+  }
+
+  /**
+   * AdminNotification deleteMany
+   */
+  export type AdminNotificationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AdminNotifications to delete
+     */
+    where?: AdminNotificationWhereInput
+    /**
+     * Limit how many AdminNotifications to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AdminNotification.professional
+   */
+  export type AdminNotification$professionalArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Professional
+     */
+    select?: ProfessionalSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Professional
+     */
+    omit?: ProfessionalOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProfessionalInclude<ExtArgs> | null
+    where?: ProfessionalWhereInput
+  }
+
+  /**
+   * AdminNotification without action
+   */
+  export type AdminNotificationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminNotification
+     */
+    select?: AdminNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminNotification
+     */
+    omit?: AdminNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminNotificationInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -24375,6 +25619,20 @@ export namespace Prisma {
   };
 
   export type ProfessionalNotificationScalarFieldEnum = (typeof ProfessionalNotificationScalarFieldEnum)[keyof typeof ProfessionalNotificationScalarFieldEnum]
+
+
+  export const AdminNotificationScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    professional_id: 'professional_id',
+    type: 'type',
+    title: 'title',
+    message: 'message',
+    read_at: 'read_at',
+    created_at: 'created_at'
+  };
+
+  export type AdminNotificationScalarFieldEnum = (typeof AdminNotificationScalarFieldEnum)[keyof typeof AdminNotificationScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -25061,6 +26319,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemListRelationFilter
     accounts_payable?: AccountsPayableListRelationFilter
     notifications?: ProfessionalNotificationListRelationFilter
+    admin_notifications?: AdminNotificationListRelationFilter
   }
 
   export type ProfessionalOrderByWithRelationInput = {
@@ -25111,6 +26370,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemOrderByRelationAggregateInput
     accounts_payable?: AccountsPayableOrderByRelationAggregateInput
     notifications?: ProfessionalNotificationOrderByRelationAggregateInput
+    admin_notifications?: AdminNotificationOrderByRelationAggregateInput
   }
 
   export type ProfessionalWhereUniqueInput = Prisma.AtLeast<{
@@ -25164,6 +26424,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemListRelationFilter
     accounts_payable?: AccountsPayableListRelationFilter
     notifications?: ProfessionalNotificationListRelationFilter
+    admin_notifications?: AdminNotificationListRelationFilter
   }, "id">
 
   export type ProfessionalOrderByWithAggregationInput = {
@@ -26814,6 +28075,76 @@ export namespace Prisma {
     created_at?: DateTimeWithAggregatesFilter<"ProfessionalNotification"> | Date | string
   }
 
+  export type AdminNotificationWhereInput = {
+    AND?: AdminNotificationWhereInput | AdminNotificationWhereInput[]
+    OR?: AdminNotificationWhereInput[]
+    NOT?: AdminNotificationWhereInput | AdminNotificationWhereInput[]
+    id?: StringFilter<"AdminNotification"> | string
+    companyId?: StringNullableFilter<"AdminNotification"> | string | null
+    professional_id?: StringNullableFilter<"AdminNotification"> | string | null
+    type?: StringFilter<"AdminNotification"> | string
+    title?: StringFilter<"AdminNotification"> | string
+    message?: StringFilter<"AdminNotification"> | string
+    read_at?: DateTimeNullableFilter<"AdminNotification"> | Date | string | null
+    created_at?: DateTimeFilter<"AdminNotification"> | Date | string
+    professional?: XOR<ProfessionalNullableScalarRelationFilter, ProfessionalWhereInput> | null
+  }
+
+  export type AdminNotificationOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrderInput | SortOrder
+    professional_id?: SortOrderInput | SortOrder
+    type?: SortOrder
+    title?: SortOrder
+    message?: SortOrder
+    read_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    professional?: ProfessionalOrderByWithRelationInput
+  }
+
+  export type AdminNotificationWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AdminNotificationWhereInput | AdminNotificationWhereInput[]
+    OR?: AdminNotificationWhereInput[]
+    NOT?: AdminNotificationWhereInput | AdminNotificationWhereInput[]
+    companyId?: StringNullableFilter<"AdminNotification"> | string | null
+    professional_id?: StringNullableFilter<"AdminNotification"> | string | null
+    type?: StringFilter<"AdminNotification"> | string
+    title?: StringFilter<"AdminNotification"> | string
+    message?: StringFilter<"AdminNotification"> | string
+    read_at?: DateTimeNullableFilter<"AdminNotification"> | Date | string | null
+    created_at?: DateTimeFilter<"AdminNotification"> | Date | string
+    professional?: XOR<ProfessionalNullableScalarRelationFilter, ProfessionalWhereInput> | null
+  }, "id">
+
+  export type AdminNotificationOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrderInput | SortOrder
+    professional_id?: SortOrderInput | SortOrder
+    type?: SortOrder
+    title?: SortOrder
+    message?: SortOrder
+    read_at?: SortOrderInput | SortOrder
+    created_at?: SortOrder
+    _count?: AdminNotificationCountOrderByAggregateInput
+    _max?: AdminNotificationMaxOrderByAggregateInput
+    _min?: AdminNotificationMinOrderByAggregateInput
+  }
+
+  export type AdminNotificationScalarWhereWithAggregatesInput = {
+    AND?: AdminNotificationScalarWhereWithAggregatesInput | AdminNotificationScalarWhereWithAggregatesInput[]
+    OR?: AdminNotificationScalarWhereWithAggregatesInput[]
+    NOT?: AdminNotificationScalarWhereWithAggregatesInput | AdminNotificationScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AdminNotification"> | string
+    companyId?: StringNullableWithAggregatesFilter<"AdminNotification"> | string | null
+    professional_id?: StringNullableWithAggregatesFilter<"AdminNotification"> | string | null
+    type?: StringWithAggregatesFilter<"AdminNotification"> | string
+    title?: StringWithAggregatesFilter<"AdminNotification"> | string
+    message?: StringWithAggregatesFilter<"AdminNotification"> | string
+    read_at?: DateTimeNullableWithAggregatesFilter<"AdminNotification"> | Date | string | null
+    created_at?: DateTimeWithAggregatesFilter<"AdminNotification"> | Date | string
+  }
+
   export type CompanyCreateInput = {
     id?: string
     code: string
@@ -27296,6 +28627,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemCreateNestedManyWithoutProfessionalInput
     accounts_payable?: AccountsPayableCreateNestedManyWithoutProfessionalInput
     notifications?: ProfessionalNotificationCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalUncheckedCreateInput = {
@@ -27344,6 +28676,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemUncheckedCreateNestedManyWithoutProfessionalInput
     accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutProfessionalInput
     notifications?: ProfessionalNotificationUncheckedCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationUncheckedCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalUpdateInput = {
@@ -27392,6 +28725,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemUpdateManyWithoutProfessionalNestedInput
     accounts_payable?: AccountsPayableUpdateManyWithoutProfessionalNestedInput
     notifications?: ProfessionalNotificationUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUpdateManyWithoutProfessionalNestedInput
   }
 
   export type ProfessionalUncheckedUpdateInput = {
@@ -27440,6 +28774,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemUncheckedUpdateManyWithoutProfessionalNestedInput
     accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutProfessionalNestedInput
     notifications?: ProfessionalNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
   }
 
   export type ProfessionalCreateManyInput = {
@@ -29408,6 +30743,82 @@ export namespace Prisma {
     created_at?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AdminNotificationCreateInput = {
+    id?: string
+    companyId?: string | null
+    type: string
+    title: string
+    message: string
+    read_at?: Date | string | null
+    created_at?: Date | string
+    professional?: ProfessionalCreateNestedOneWithoutAdmin_notificationsInput
+  }
+
+  export type AdminNotificationUncheckedCreateInput = {
+    id?: string
+    companyId?: string | null
+    professional_id?: string | null
+    type: string
+    title: string
+    message: string
+    read_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type AdminNotificationUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    read_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+    professional?: ProfessionalUpdateOneWithoutAdmin_notificationsNestedInput
+  }
+
+  export type AdminNotificationUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    professional_id?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    read_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminNotificationCreateManyInput = {
+    id?: string
+    companyId?: string | null
+    professional_id?: string | null
+    type: string
+    title: string
+    message: string
+    read_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type AdminNotificationUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    read_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminNotificationUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    professional_id?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    read_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -29994,11 +31405,21 @@ export namespace Prisma {
     none?: ProfessionalNotificationWhereInput
   }
 
+  export type AdminNotificationListRelationFilter = {
+    every?: AdminNotificationWhereInput
+    some?: AdminNotificationWhereInput
+    none?: AdminNotificationWhereInput
+  }
+
   export type InvoiceServiceItemOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
   export type ProfessionalNotificationOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AdminNotificationOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -31397,6 +32818,39 @@ export namespace Prisma {
     created_at?: SortOrder
   }
 
+  export type AdminNotificationCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    professional_id?: SortOrder
+    type?: SortOrder
+    title?: SortOrder
+    message?: SortOrder
+    read_at?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type AdminNotificationMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    professional_id?: SortOrder
+    type?: SortOrder
+    title?: SortOrder
+    message?: SortOrder
+    read_at?: SortOrder
+    created_at?: SortOrder
+  }
+
+  export type AdminNotificationMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    professional_id?: SortOrder
+    type?: SortOrder
+    title?: SortOrder
+    message?: SortOrder
+    read_at?: SortOrder
+    created_at?: SortOrder
+  }
+
   export type ProfessionalCreateNestedManyWithoutCompanyInput = {
     create?: XOR<ProfessionalCreateWithoutCompanyInput, ProfessionalUncheckedCreateWithoutCompanyInput> | ProfessionalCreateWithoutCompanyInput[] | ProfessionalUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: ProfessionalCreateOrConnectWithoutCompanyInput | ProfessionalCreateOrConnectWithoutCompanyInput[]
@@ -31756,6 +33210,13 @@ export namespace Prisma {
     connect?: ProfessionalNotificationWhereUniqueInput | ProfessionalNotificationWhereUniqueInput[]
   }
 
+  export type AdminNotificationCreateNestedManyWithoutProfessionalInput = {
+    create?: XOR<AdminNotificationCreateWithoutProfessionalInput, AdminNotificationUncheckedCreateWithoutProfessionalInput> | AdminNotificationCreateWithoutProfessionalInput[] | AdminNotificationUncheckedCreateWithoutProfessionalInput[]
+    connectOrCreate?: AdminNotificationCreateOrConnectWithoutProfessionalInput | AdminNotificationCreateOrConnectWithoutProfessionalInput[]
+    createMany?: AdminNotificationCreateManyProfessionalInputEnvelope
+    connect?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+  }
+
   export type InvoiceServiceItemUncheckedCreateNestedManyWithoutProfessionalInput = {
     create?: XOR<InvoiceServiceItemCreateWithoutProfessionalInput, InvoiceServiceItemUncheckedCreateWithoutProfessionalInput> | InvoiceServiceItemCreateWithoutProfessionalInput[] | InvoiceServiceItemUncheckedCreateWithoutProfessionalInput[]
     connectOrCreate?: InvoiceServiceItemCreateOrConnectWithoutProfessionalInput | InvoiceServiceItemCreateOrConnectWithoutProfessionalInput[]
@@ -31775,6 +33236,13 @@ export namespace Prisma {
     connectOrCreate?: ProfessionalNotificationCreateOrConnectWithoutProfessionalInput | ProfessionalNotificationCreateOrConnectWithoutProfessionalInput[]
     createMany?: ProfessionalNotificationCreateManyProfessionalInputEnvelope
     connect?: ProfessionalNotificationWhereUniqueInput | ProfessionalNotificationWhereUniqueInput[]
+  }
+
+  export type AdminNotificationUncheckedCreateNestedManyWithoutProfessionalInput = {
+    create?: XOR<AdminNotificationCreateWithoutProfessionalInput, AdminNotificationUncheckedCreateWithoutProfessionalInput> | AdminNotificationCreateWithoutProfessionalInput[] | AdminNotificationUncheckedCreateWithoutProfessionalInput[]
+    connectOrCreate?: AdminNotificationCreateOrConnectWithoutProfessionalInput | AdminNotificationCreateOrConnectWithoutProfessionalInput[]
+    createMany?: AdminNotificationCreateManyProfessionalInputEnvelope
+    connect?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
   }
 
   export type NullableEnumAccountTypeFieldUpdateOperationsInput = {
@@ -31853,6 +33321,20 @@ export namespace Prisma {
     deleteMany?: ProfessionalNotificationScalarWhereInput | ProfessionalNotificationScalarWhereInput[]
   }
 
+  export type AdminNotificationUpdateManyWithoutProfessionalNestedInput = {
+    create?: XOR<AdminNotificationCreateWithoutProfessionalInput, AdminNotificationUncheckedCreateWithoutProfessionalInput> | AdminNotificationCreateWithoutProfessionalInput[] | AdminNotificationUncheckedCreateWithoutProfessionalInput[]
+    connectOrCreate?: AdminNotificationCreateOrConnectWithoutProfessionalInput | AdminNotificationCreateOrConnectWithoutProfessionalInput[]
+    upsert?: AdminNotificationUpsertWithWhereUniqueWithoutProfessionalInput | AdminNotificationUpsertWithWhereUniqueWithoutProfessionalInput[]
+    createMany?: AdminNotificationCreateManyProfessionalInputEnvelope
+    set?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+    disconnect?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+    delete?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+    connect?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+    update?: AdminNotificationUpdateWithWhereUniqueWithoutProfessionalInput | AdminNotificationUpdateWithWhereUniqueWithoutProfessionalInput[]
+    updateMany?: AdminNotificationUpdateManyWithWhereWithoutProfessionalInput | AdminNotificationUpdateManyWithWhereWithoutProfessionalInput[]
+    deleteMany?: AdminNotificationScalarWhereInput | AdminNotificationScalarWhereInput[]
+  }
+
   export type InvoiceServiceItemUncheckedUpdateManyWithoutProfessionalNestedInput = {
     create?: XOR<InvoiceServiceItemCreateWithoutProfessionalInput, InvoiceServiceItemUncheckedCreateWithoutProfessionalInput> | InvoiceServiceItemCreateWithoutProfessionalInput[] | InvoiceServiceItemUncheckedCreateWithoutProfessionalInput[]
     connectOrCreate?: InvoiceServiceItemCreateOrConnectWithoutProfessionalInput | InvoiceServiceItemCreateOrConnectWithoutProfessionalInput[]
@@ -31893,6 +33375,20 @@ export namespace Prisma {
     update?: ProfessionalNotificationUpdateWithWhereUniqueWithoutProfessionalInput | ProfessionalNotificationUpdateWithWhereUniqueWithoutProfessionalInput[]
     updateMany?: ProfessionalNotificationUpdateManyWithWhereWithoutProfessionalInput | ProfessionalNotificationUpdateManyWithWhereWithoutProfessionalInput[]
     deleteMany?: ProfessionalNotificationScalarWhereInput | ProfessionalNotificationScalarWhereInput[]
+  }
+
+  export type AdminNotificationUncheckedUpdateManyWithoutProfessionalNestedInput = {
+    create?: XOR<AdminNotificationCreateWithoutProfessionalInput, AdminNotificationUncheckedCreateWithoutProfessionalInput> | AdminNotificationCreateWithoutProfessionalInput[] | AdminNotificationUncheckedCreateWithoutProfessionalInput[]
+    connectOrCreate?: AdminNotificationCreateOrConnectWithoutProfessionalInput | AdminNotificationCreateOrConnectWithoutProfessionalInput[]
+    upsert?: AdminNotificationUpsertWithWhereUniqueWithoutProfessionalInput | AdminNotificationUpsertWithWhereUniqueWithoutProfessionalInput[]
+    createMany?: AdminNotificationCreateManyProfessionalInputEnvelope
+    set?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+    disconnect?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+    delete?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+    connect?: AdminNotificationWhereUniqueInput | AdminNotificationWhereUniqueInput[]
+    update?: AdminNotificationUpdateWithWhereUniqueWithoutProfessionalInput | AdminNotificationUpdateWithWhereUniqueWithoutProfessionalInput[]
+    updateMany?: AdminNotificationUpdateManyWithWhereWithoutProfessionalInput | AdminNotificationUpdateManyWithWhereWithoutProfessionalInput[]
+    deleteMany?: AdminNotificationScalarWhereInput | AdminNotificationScalarWhereInput[]
   }
 
   export type CompanyCreateNestedOneWithoutClientsInput = {
@@ -32617,6 +34113,22 @@ export namespace Prisma {
     update?: XOR<XOR<ProfessionalUpdateToOneWithWhereWithoutNotificationsInput, ProfessionalUpdateWithoutNotificationsInput>, ProfessionalUncheckedUpdateWithoutNotificationsInput>
   }
 
+  export type ProfessionalCreateNestedOneWithoutAdmin_notificationsInput = {
+    create?: XOR<ProfessionalCreateWithoutAdmin_notificationsInput, ProfessionalUncheckedCreateWithoutAdmin_notificationsInput>
+    connectOrCreate?: ProfessionalCreateOrConnectWithoutAdmin_notificationsInput
+    connect?: ProfessionalWhereUniqueInput
+  }
+
+  export type ProfessionalUpdateOneWithoutAdmin_notificationsNestedInput = {
+    create?: XOR<ProfessionalCreateWithoutAdmin_notificationsInput, ProfessionalUncheckedCreateWithoutAdmin_notificationsInput>
+    connectOrCreate?: ProfessionalCreateOrConnectWithoutAdmin_notificationsInput
+    upsert?: ProfessionalUpsertWithoutAdmin_notificationsInput
+    disconnect?: ProfessionalWhereInput | boolean
+    delete?: ProfessionalWhereInput | boolean
+    connect?: ProfessionalWhereUniqueInput
+    update?: XOR<XOR<ProfessionalUpdateToOneWithWhereWithoutAdmin_notificationsInput, ProfessionalUpdateWithoutAdmin_notificationsInput>, ProfessionalUncheckedUpdateWithoutAdmin_notificationsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -33180,6 +34692,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemCreateNestedManyWithoutProfessionalInput
     accounts_payable?: AccountsPayableCreateNestedManyWithoutProfessionalInput
     notifications?: ProfessionalNotificationCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalUncheckedCreateWithoutCompanyInput = {
@@ -33227,6 +34740,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemUncheckedCreateNestedManyWithoutProfessionalInput
     accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutProfessionalInput
     notifications?: ProfessionalNotificationUncheckedCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationUncheckedCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalCreateOrConnectWithoutCompanyInput = {
@@ -34294,6 +35808,36 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type AdminNotificationCreateWithoutProfessionalInput = {
+    id?: string
+    companyId?: string | null
+    type: string
+    title: string
+    message: string
+    read_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type AdminNotificationUncheckedCreateWithoutProfessionalInput = {
+    id?: string
+    companyId?: string | null
+    type: string
+    title: string
+    message: string
+    read_at?: Date | string | null
+    created_at?: Date | string
+  }
+
+  export type AdminNotificationCreateOrConnectWithoutProfessionalInput = {
+    where: AdminNotificationWhereUniqueInput
+    create: XOR<AdminNotificationCreateWithoutProfessionalInput, AdminNotificationUncheckedCreateWithoutProfessionalInput>
+  }
+
+  export type AdminNotificationCreateManyProfessionalInputEnvelope = {
+    data: AdminNotificationCreateManyProfessionalInput | AdminNotificationCreateManyProfessionalInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CompanyUpsertWithoutProfessionalsInput = {
     update: XOR<CompanyUpdateWithoutProfessionalsInput, CompanyUncheckedUpdateWithoutProfessionalsInput>
     create: XOR<CompanyCreateWithoutProfessionalsInput, CompanyUncheckedCreateWithoutProfessionalsInput>
@@ -34494,6 +36038,36 @@ export namespace Prisma {
     message?: StringFilter<"ProfessionalNotification"> | string
     read_at?: DateTimeNullableFilter<"ProfessionalNotification"> | Date | string | null
     created_at?: DateTimeFilter<"ProfessionalNotification"> | Date | string
+  }
+
+  export type AdminNotificationUpsertWithWhereUniqueWithoutProfessionalInput = {
+    where: AdminNotificationWhereUniqueInput
+    update: XOR<AdminNotificationUpdateWithoutProfessionalInput, AdminNotificationUncheckedUpdateWithoutProfessionalInput>
+    create: XOR<AdminNotificationCreateWithoutProfessionalInput, AdminNotificationUncheckedCreateWithoutProfessionalInput>
+  }
+
+  export type AdminNotificationUpdateWithWhereUniqueWithoutProfessionalInput = {
+    where: AdminNotificationWhereUniqueInput
+    data: XOR<AdminNotificationUpdateWithoutProfessionalInput, AdminNotificationUncheckedUpdateWithoutProfessionalInput>
+  }
+
+  export type AdminNotificationUpdateManyWithWhereWithoutProfessionalInput = {
+    where: AdminNotificationScalarWhereInput
+    data: XOR<AdminNotificationUpdateManyMutationInput, AdminNotificationUncheckedUpdateManyWithoutProfessionalInput>
+  }
+
+  export type AdminNotificationScalarWhereInput = {
+    AND?: AdminNotificationScalarWhereInput | AdminNotificationScalarWhereInput[]
+    OR?: AdminNotificationScalarWhereInput[]
+    NOT?: AdminNotificationScalarWhereInput | AdminNotificationScalarWhereInput[]
+    id?: StringFilter<"AdminNotification"> | string
+    companyId?: StringNullableFilter<"AdminNotification"> | string | null
+    professional_id?: StringNullableFilter<"AdminNotification"> | string | null
+    type?: StringFilter<"AdminNotification"> | string
+    title?: StringFilter<"AdminNotification"> | string
+    message?: StringFilter<"AdminNotification"> | string
+    read_at?: DateTimeNullableFilter<"AdminNotification"> | Date | string | null
+    created_at?: DateTimeFilter<"AdminNotification"> | Date | string
   }
 
   export type CompanyCreateWithoutClientsInput = {
@@ -35905,6 +37479,7 @@ export namespace Prisma {
     specialty?: SpecialtyCreateNestedOneWithoutProfessionalsInput
     accounts_payable?: AccountsPayableCreateNestedManyWithoutProfessionalInput
     notifications?: ProfessionalNotificationCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalUncheckedCreateWithoutInvoiceServiceItemsInput = {
@@ -35952,6 +37527,7 @@ export namespace Prisma {
     updated_at?: Date | string | null
     accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutProfessionalInput
     notifications?: ProfessionalNotificationUncheckedCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationUncheckedCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalCreateOrConnectWithoutInvoiceServiceItemsInput = {
@@ -36134,6 +37710,7 @@ export namespace Prisma {
     specialty?: SpecialtyUpdateOneWithoutProfessionalsNestedInput
     accounts_payable?: AccountsPayableUpdateManyWithoutProfessionalNestedInput
     notifications?: ProfessionalNotificationUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUpdateManyWithoutProfessionalNestedInput
   }
 
   export type ProfessionalUncheckedUpdateWithoutInvoiceServiceItemsInput = {
@@ -36181,6 +37758,7 @@ export namespace Prisma {
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutProfessionalNestedInput
     notifications?: ProfessionalNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
   }
 
   export type InvoiceCreateWithoutRetentionsInput = {
@@ -37338,6 +38916,7 @@ export namespace Prisma {
     specialty?: SpecialtyCreateNestedOneWithoutProfessionalsInput
     invoiceServiceItems?: InvoiceServiceItemCreateNestedManyWithoutProfessionalInput
     notifications?: ProfessionalNotificationCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalUncheckedCreateWithoutAccounts_payableInput = {
@@ -37385,6 +38964,7 @@ export namespace Prisma {
     updated_at?: Date | string | null
     invoiceServiceItems?: InvoiceServiceItemUncheckedCreateNestedManyWithoutProfessionalInput
     notifications?: ProfessionalNotificationUncheckedCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationUncheckedCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalCreateOrConnectWithoutAccounts_payableInput = {
@@ -37696,6 +39276,7 @@ export namespace Prisma {
     specialty?: SpecialtyUpdateOneWithoutProfessionalsNestedInput
     invoiceServiceItems?: InvoiceServiceItemUpdateManyWithoutProfessionalNestedInput
     notifications?: ProfessionalNotificationUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUpdateManyWithoutProfessionalNestedInput
   }
 
   export type ProfessionalUncheckedUpdateWithoutAccounts_payableInput = {
@@ -37743,6 +39324,7 @@ export namespace Prisma {
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     invoiceServiceItems?: InvoiceServiceItemUncheckedUpdateManyWithoutProfessionalNestedInput
     notifications?: ProfessionalNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
   }
 
   export type PaymentPayableInstallmentUpsertWithWhereUniqueWithoutAccounts_payableInput = {
@@ -38122,6 +39704,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemCreateNestedManyWithoutProfessionalInput
     accounts_payable?: AccountsPayableCreateNestedManyWithoutProfessionalInput
     notifications?: ProfessionalNotificationCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalUncheckedCreateWithoutSpecialtyInput = {
@@ -38169,6 +39752,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemUncheckedCreateNestedManyWithoutProfessionalInput
     accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutProfessionalInput
     notifications?: ProfessionalNotificationUncheckedCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationUncheckedCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalCreateOrConnectWithoutSpecialtyInput = {
@@ -38242,6 +39826,7 @@ export namespace Prisma {
     specialty?: SpecialtyCreateNestedOneWithoutProfessionalsInput
     invoiceServiceItems?: InvoiceServiceItemCreateNestedManyWithoutProfessionalInput
     accounts_payable?: AccountsPayableCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalUncheckedCreateWithoutNotificationsInput = {
@@ -38289,6 +39874,7 @@ export namespace Prisma {
     updated_at?: Date | string | null
     invoiceServiceItems?: InvoiceServiceItemUncheckedCreateNestedManyWithoutProfessionalInput
     accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutProfessionalInput
+    admin_notifications?: AdminNotificationUncheckedCreateNestedManyWithoutProfessionalInput
   }
 
   export type ProfessionalCreateOrConnectWithoutNotificationsInput = {
@@ -38352,6 +39938,7 @@ export namespace Prisma {
     specialty?: SpecialtyUpdateOneWithoutProfessionalsNestedInput
     invoiceServiceItems?: InvoiceServiceItemUpdateManyWithoutProfessionalNestedInput
     accounts_payable?: AccountsPayableUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUpdateManyWithoutProfessionalNestedInput
   }
 
   export type ProfessionalUncheckedUpdateWithoutNotificationsInput = {
@@ -38399,6 +39986,215 @@ export namespace Prisma {
     updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     invoiceServiceItems?: InvoiceServiceItemUncheckedUpdateManyWithoutProfessionalNestedInput
     accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
+  }
+
+  export type ProfessionalCreateWithoutAdmin_notificationsInput = {
+    id?: string
+    code: string
+    clerkUserId?: string | null
+    name: string
+    cpf: string
+    registration_number?: string | null
+    phone?: string | null
+    birthday?: Date | string | null
+    email?: string | null
+    bank?: string | null
+    agency?: string | null
+    account?: string | null
+    account_type?: $Enums.AccountType | null
+    pix_key_type?: $Enums.PixKeyType | null
+    pix_key?: string | null
+    address_type?: $Enums.AddressType | null
+    street?: string | null
+    number?: string | null
+    complement?: string | null
+    neighborhood?: string | null
+    city?: string | null
+    cep?: string | null
+    state?: $Enums.State | null
+    admin_fee_percentage?: number
+    status?: $Enums.Status
+    onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
+    certificate_type?: string | null
+    certificate_subject?: string | null
+    certificate_cpf?: string | null
+    certificate_issuer?: string | null
+    certificate_serial_number?: string | null
+    certificate_valid_from?: Date | string | null
+    certificate_valid_to?: Date | string | null
+    created_by?: string | null
+    updated_by?: string | null
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+    company: CompanyCreateNestedOneWithoutProfessionalsInput
+    specialty?: SpecialtyCreateNestedOneWithoutProfessionalsInput
+    invoiceServiceItems?: InvoiceServiceItemCreateNestedManyWithoutProfessionalInput
+    accounts_payable?: AccountsPayableCreateNestedManyWithoutProfessionalInput
+    notifications?: ProfessionalNotificationCreateNestedManyWithoutProfessionalInput
+  }
+
+  export type ProfessionalUncheckedCreateWithoutAdmin_notificationsInput = {
+    id?: string
+    companyId: string
+    code: string
+    clerkUserId?: string | null
+    name: string
+    cpf: string
+    registration_number?: string | null
+    specialtyId?: string | null
+    phone?: string | null
+    birthday?: Date | string | null
+    email?: string | null
+    bank?: string | null
+    agency?: string | null
+    account?: string | null
+    account_type?: $Enums.AccountType | null
+    pix_key_type?: $Enums.PixKeyType | null
+    pix_key?: string | null
+    address_type?: $Enums.AddressType | null
+    street?: string | null
+    number?: string | null
+    complement?: string | null
+    neighborhood?: string | null
+    city?: string | null
+    cep?: string | null
+    state?: $Enums.State | null
+    admin_fee_percentage?: number
+    status?: $Enums.Status
+    onboarding_completed?: boolean
+    doc_residence_key?: string | null
+    doc_cnh_key?: string | null
+    doc_council_key?: string | null
+    certificate_type?: string | null
+    certificate_subject?: string | null
+    certificate_cpf?: string | null
+    certificate_issuer?: string | null
+    certificate_serial_number?: string | null
+    certificate_valid_from?: Date | string | null
+    certificate_valid_to?: Date | string | null
+    created_by?: string | null
+    updated_by?: string | null
+    created_at?: Date | string | null
+    updated_at?: Date | string | null
+    invoiceServiceItems?: InvoiceServiceItemUncheckedCreateNestedManyWithoutProfessionalInput
+    accounts_payable?: AccountsPayableUncheckedCreateNestedManyWithoutProfessionalInput
+    notifications?: ProfessionalNotificationUncheckedCreateNestedManyWithoutProfessionalInput
+  }
+
+  export type ProfessionalCreateOrConnectWithoutAdmin_notificationsInput = {
+    where: ProfessionalWhereUniqueInput
+    create: XOR<ProfessionalCreateWithoutAdmin_notificationsInput, ProfessionalUncheckedCreateWithoutAdmin_notificationsInput>
+  }
+
+  export type ProfessionalUpsertWithoutAdmin_notificationsInput = {
+    update: XOR<ProfessionalUpdateWithoutAdmin_notificationsInput, ProfessionalUncheckedUpdateWithoutAdmin_notificationsInput>
+    create: XOR<ProfessionalCreateWithoutAdmin_notificationsInput, ProfessionalUncheckedCreateWithoutAdmin_notificationsInput>
+    where?: ProfessionalWhereInput
+  }
+
+  export type ProfessionalUpdateToOneWithWhereWithoutAdmin_notificationsInput = {
+    where?: ProfessionalWhereInput
+    data: XOR<ProfessionalUpdateWithoutAdmin_notificationsInput, ProfessionalUncheckedUpdateWithoutAdmin_notificationsInput>
+  }
+
+  export type ProfessionalUpdateWithoutAdmin_notificationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    clerkUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    cpf?: StringFieldUpdateOperationsInput | string
+    registration_number?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    bank?: NullableStringFieldUpdateOperationsInput | string | null
+    agency?: NullableStringFieldUpdateOperationsInput | string | null
+    account?: NullableStringFieldUpdateOperationsInput | string | null
+    account_type?: NullableEnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType | null
+    pix_key_type?: NullableEnumPixKeyTypeFieldUpdateOperationsInput | $Enums.PixKeyType | null
+    pix_key?: NullableStringFieldUpdateOperationsInput | string | null
+    address_type?: NullableEnumAddressTypeFieldUpdateOperationsInput | $Enums.AddressType | null
+    street?: NullableStringFieldUpdateOperationsInput | string | null
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    complement?: NullableStringFieldUpdateOperationsInput | string | null
+    neighborhood?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    cep?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
+    admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_issuer?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_serial_number?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_valid_from?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    certificate_valid_to?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    company?: CompanyUpdateOneRequiredWithoutProfessionalsNestedInput
+    specialty?: SpecialtyUpdateOneWithoutProfessionalsNestedInput
+    invoiceServiceItems?: InvoiceServiceItemUpdateManyWithoutProfessionalNestedInput
+    accounts_payable?: AccountsPayableUpdateManyWithoutProfessionalNestedInput
+    notifications?: ProfessionalNotificationUpdateManyWithoutProfessionalNestedInput
+  }
+
+  export type ProfessionalUncheckedUpdateWithoutAdmin_notificationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    clerkUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    cpf?: StringFieldUpdateOperationsInput | string
+    registration_number?: NullableStringFieldUpdateOperationsInput | string | null
+    specialtyId?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    bank?: NullableStringFieldUpdateOperationsInput | string | null
+    agency?: NullableStringFieldUpdateOperationsInput | string | null
+    account?: NullableStringFieldUpdateOperationsInput | string | null
+    account_type?: NullableEnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType | null
+    pix_key_type?: NullableEnumPixKeyTypeFieldUpdateOperationsInput | $Enums.PixKeyType | null
+    pix_key?: NullableStringFieldUpdateOperationsInput | string | null
+    address_type?: NullableEnumAddressTypeFieldUpdateOperationsInput | $Enums.AddressType | null
+    street?: NullableStringFieldUpdateOperationsInput | string | null
+    number?: NullableStringFieldUpdateOperationsInput | string | null
+    complement?: NullableStringFieldUpdateOperationsInput | string | null
+    neighborhood?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    cep?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableEnumStateFieldUpdateOperationsInput | $Enums.State | null
+    admin_fee_percentage?: FloatFieldUpdateOperationsInput | number
+    status?: EnumStatusFieldUpdateOperationsInput | $Enums.Status
+    onboarding_completed?: BoolFieldUpdateOperationsInput | boolean
+    doc_residence_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_cnh_key?: NullableStringFieldUpdateOperationsInput | string | null
+    doc_council_key?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_type?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_subject?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_cpf?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_issuer?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_serial_number?: NullableStringFieldUpdateOperationsInput | string | null
+    certificate_valid_from?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    certificate_valid_to?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_by?: NullableStringFieldUpdateOperationsInput | string | null
+    updated_by?: NullableStringFieldUpdateOperationsInput | string | null
+    created_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    updated_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    invoiceServiceItems?: InvoiceServiceItemUncheckedUpdateManyWithoutProfessionalNestedInput
+    accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutProfessionalNestedInput
+    notifications?: ProfessionalNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
   }
 
   export type ProfessionalCreateManyCompanyInput = {
@@ -38631,6 +40427,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemUpdateManyWithoutProfessionalNestedInput
     accounts_payable?: AccountsPayableUpdateManyWithoutProfessionalNestedInput
     notifications?: ProfessionalNotificationUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUpdateManyWithoutProfessionalNestedInput
   }
 
   export type ProfessionalUncheckedUpdateWithoutCompanyInput = {
@@ -38678,6 +40475,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemUncheckedUpdateManyWithoutProfessionalNestedInput
     accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutProfessionalNestedInput
     notifications?: ProfessionalNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
   }
 
   export type ProfessionalUncheckedUpdateManyWithoutCompanyInput = {
@@ -39200,6 +40998,16 @@ export namespace Prisma {
     created_at?: Date | string
   }
 
+  export type AdminNotificationCreateManyProfessionalInput = {
+    id?: string
+    companyId?: string | null
+    type: string
+    title: string
+    message: string
+    read_at?: Date | string | null
+    created_at?: Date | string
+  }
+
   export type InvoiceServiceItemUpdateWithoutProfessionalInput = {
     id?: StringFieldUpdateOperationsInput | string
     professional_name?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39300,6 +41108,36 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     invoice_id?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    read_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminNotificationUpdateWithoutProfessionalInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    read_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminNotificationUncheckedUpdateWithoutProfessionalInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    read_at?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    created_at?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminNotificationUncheckedUpdateManyWithoutProfessionalInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
     type?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     message?: StringFieldUpdateOperationsInput | string
@@ -39886,6 +41724,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemUpdateManyWithoutProfessionalNestedInput
     accounts_payable?: AccountsPayableUpdateManyWithoutProfessionalNestedInput
     notifications?: ProfessionalNotificationUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUpdateManyWithoutProfessionalNestedInput
   }
 
   export type ProfessionalUncheckedUpdateWithoutSpecialtyInput = {
@@ -39933,6 +41772,7 @@ export namespace Prisma {
     invoiceServiceItems?: InvoiceServiceItemUncheckedUpdateManyWithoutProfessionalNestedInput
     accounts_payable?: AccountsPayableUncheckedUpdateManyWithoutProfessionalNestedInput
     notifications?: ProfessionalNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
+    admin_notifications?: AdminNotificationUncheckedUpdateManyWithoutProfessionalNestedInput
   }
 
   export type ProfessionalUncheckedUpdateManyWithoutSpecialtyInput = {

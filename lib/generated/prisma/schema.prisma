@@ -271,6 +271,7 @@ model Professional {
   invoiceServiceItems InvoiceServiceItem[]
   accounts_payable    AccountsPayable[]
   notifications       ProfessionalNotification[]
+  admin_notifications AdminNotification[]
 
   @@map("professionals")
 }
@@ -606,4 +607,20 @@ model ProfessionalNotification {
 
   @@index([professional_id, created_at(sort: Desc)])
   @@map("professional_notifications")
+}
+
+model AdminNotification {
+  id              String        @id @default(uuid())
+  companyId       String?
+  professional    Professional? @relation(fields: [professional_id], references: [id], onDelete: Cascade)
+  professional_id String?
+  type            String // "ONBOARDING_COMPLETED"
+  title           String
+  message         String
+  read_at         DateTime?
+  created_at      DateTime      @default(now())
+
+  @@index([created_at(sort: Desc)])
+  @@index([companyId, created_at(sort: Desc)])
+  @@map("admin_notifications")
 }

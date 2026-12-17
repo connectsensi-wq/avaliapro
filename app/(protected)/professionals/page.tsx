@@ -110,6 +110,18 @@ export default function ProfessionalsPage() {
 
         setProfessionals(Array.isArray(profData) ? profData : []);
         setSpecialties(Array.isArray(specData) ? specData : []);
+
+        // Abre automaticamente o detalhe se vier ?id=... (ex: clique em notificação de onboarding)
+        if (typeof window !== "undefined") {
+          const targetId = new URLSearchParams(window.location.search).get("id");
+          if (targetId && Array.isArray(profData)) {
+            const match = profData.find((p: Professional) => p.id === targetId);
+            if (match) {
+              setSelectedProfessional(match);
+              window.history.replaceState({}, "", "/professionals");
+            }
+          }
+        }
       } else {
         setProfessionals([]);
       }
